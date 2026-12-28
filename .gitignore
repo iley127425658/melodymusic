@@ -1,0 +1,35 @@
+# Build outputs and local caches
+build/
+build_mod/
+patch_build/
+out/
+*.apk
+*.aab
+
+# Signing secrets & binaries (keep locally)
+*.keystore
+*.jks
+keystore.properties
+local.properties
+tools/*.jar
+tools/*.zip
+tools/*.keystore
+tools/jadx/
+tools/jadx-*/
+tools/**/*.class
+*.class
+
+# Decompiled / extracted / verification trees
+apk_decoded/
+jadx_out/
+analysis_tmp/mod*_*/
+analysis_tmp/fix*/
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
+.vscode/
