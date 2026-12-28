@@ -1,8 +1,28 @@
 # MelodyMusic
 
-MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」的深度定制版，集成 QQ 音乐、网易云音乐、酷狗等多音源能力，并针对界面材质、动效、多音源体验、灵动岛/锁屏歌词、听歌报告、检查更新等做了大量定制。
+MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」的二次修改版本，**并非原创项目**。本项目的基础框架与绝大部分功能来源于上游开源播放器 **[Aura Player](https://github.com/ColdP/AuraPlayer)**（作者 **ColdP / btm_m**），并基于其二改分支 **[AliveSmusic](https://github.com/1989930042-pixel/AliveSmusic)** 系列版本继续深度定制，集成 QQ 音乐、网易云音乐、酷狗等多音源能力，对界面材质、动画、多音源体验、灵动岛/锁屏歌词、人声伴奏分离与检查更新等进行了大量改造。
 
 本仓库托管项目的**定制 Java 源码模块、构建/签名/校验脚本、历史补丁脚本、设计与交接文档**，并通过 **GitHub Releases** 分发两个已签名的最新安装包。
+
+## 二次修改说明与致谢
+
+本项目的代码与功能来源关系如下：
+
+- **原始上游：Aura Player**
+  - 作者：**ColdP**（GitHub 显示名 `btm_m`），仓库 [`ColdP/AuraPlayer`](https://github.com/ColdP/AuraPlayer)，包名 `btm.m.auraplayer`，采用 `AGPL-3.0-or-later` 开源。
+  - 贡献范围：提供项目的基础框架与绝大部分功能来源（本地媒体库、云端连接架构、MIUIX 界面体系、播放页与歌词引擎、3D Cover Flow 与体感视差、Aura Sing 人声分离等核心能力）。
+- **二改基础：AliveSmusic**
+  - 二改作者：GitHub [`1989930042-pixel`](https://github.com/1989930042-pixel/AliveSmusic)（酷安 `u/5232499`）。AliveSmusic 本身也是 Aura Player 的二次修改版。
+  - 贡献范围：本项目直接在其系列分支（QQ 音乐 `com.tencent.qqmusic` 包名适配底包）之上继续修改；**酷狗音乐协议服务接入**与**Alive 材质**参考并沿用自 AliveSmusic 二改分支——酷狗 Rust 协议服务（`libkugou_server.so`）原始来源于 [`zzyoxml/md3Music`](https://github.com/zzyoxml/md3Music) 并由 AliveSmusic 作者集成，Alive 材质由 AliveSmusic 作者在 Aura Player 原有 HyperOS 玻璃底栏材质基础上改造新增。
+- **上游关联组件**
+  - 玻璃组件、导航动画、关于/捐赠页布局与空间封面视差管线参考了 ColdP 的 [HyperChanger](https://github.com/ColdP/HyperChanger) 与 [HyperChanger Depth Wallpaper](https://github.com/ColdP/HyperChanger-Depth-Wallpaper)。
+  - 逐字歌词与动态封面、歌词匹配参考了 [HyperMusicCover](https://github.com/zyl6932/HyperMusicCover) 与 [HyperLyrics Enhanced](https://github.com/juren233/HyperLyrics-Enhanced)。
+  - 界面与材质基于 [MIUIX](https://github.com/compose-miuix-ui/miuix)、[Backdrop / Shapes](https://github.com/Kyant0/AndroidLiquidGlass)、[Mochi Compose](https://github.com/feice11/mochi-compose)、[SoftGlass](https://github.com/ColdP/SoftGlass)、[COUI-Kit](https://github.com/ItosEO/COUI-Kit)、[OneUI_Kit](https://github.com/TGP258/OneUI_Kit) 等开源组件；首页结构与排序参考 [Retro Music](https://github.com/RetroMusicPlayer/RetroMusicPlayer)。
+  - 云端接口参考 [NeteaseCloudMusicApiEnhanced](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced) 与 [QQMusicApi](https://github.com/jsososo/QQMusicApi)；人声分离相关涉及 Demucs、UVR / MDX-Net 等开源模型生态与端侧推理运行库。
+- **MelodyMusic 自身的修改部分**
+  - 本仓库由 `iley127425658` 维护，自行修改和新增的代码集中在三音源切换与统计合并、浅色渐变胶囊、花体品牌视觉、一镜展开路由扩展与动画调校、冷启动人声分离无杂音保护、在线检查更新、闪退修复以及共存版构建链等方面。
+
+完整的逐项归属、作者与许可证对照见 [`NOTICE.md`](NOTICE.md)。
 
 ## 下载与版本（V4.0.0 系列）
 
@@ -40,6 +60,8 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 ```
 melodymusic/
 ├── README.md                      # 项目说明（本文件）
+├── LICENSE                        # GNU AGPL-3.0-or-later 许可证全文
+├── NOTICE.md                      # 上游来源、第三方归属与开源声明
 ├── .gitignore
 ├── patch_src/
 │   ├── src/aurabuyfix/            # 全部 46 个自定义 Java 注入模块源码
@@ -78,8 +100,12 @@ python scripts/build_both_v40.py
 
 - **不包含**完整反编译产物 `apk_decoded/`（体量大且属于原始宿主 APK 的反编译内容，本仓库托管的是自研注入源码与补丁/构建链）、第三方工具二进制 jar/zip、`.class` 编译产物、临时解包校验目录（`analysis_tmp` 下的解包副本）。
 - **不提交 keystore 签名文件**（如 `tools/AliveSmusic_debug.keystore` 等）与任何账号令牌；签名私钥请在本机 `tools/` 目录自行保管。当前构建使用的是 Android 调试证书（alias `androiddebugkey`），用于保证同签名覆盖安装兼容。
-- **手机操作边界**：真机调试阶段只通过 ADB 执行 `adb install -r` 覆盖安装，界面点击、启动、截图验收由本人操作。
 
-## 版权与用途说明
+## 许可证与免责声明
 
-本项目为个人学习与深度定制用途的改包工程，仅包含自研修改代码与工具脚本。宿主应用及相关商标归其原权利方所有。请勿用于商业分发或侵犯原软件权益的用途。
+本项目是 **Aura Player**（作者 ColdP / btm_m）及其二改版本 **AliveSmusic** 的衍生修改作品，整体沿用 **GNU Affero General Public License v3.0 or later（AGPL-3.0-or-later）** 许可证开源，全文见 [`LICENSE`](LICENSE)，第三方组件归属见 [`NOTICE.md`](NOTICE.md)。
+
+- 上游 Aura Player 代码版权归 ColdP 及各贡献者所有；AliveSmusic 二改部分版权归 AliveSmusic 作者所有；其余第三方开源组件版权归各自作者所有。本项目仅对自身新增与修改的部分在 AGPL-3.0-or-later 许可下主张权利。
+- 依据 AGPL-3.0-or-later，任何再分发本项目修改版 APK 或衍生版本的行为都必须保留许可证与上游署名、开放对应源代码并注明修改来源。本仓库公开的自研源码、补丁与构建脚本同样按 AGPL-3.0-or-later 提供。
+- 本软件为个人兴趣制作的**非官方修改版**，与腾讯 QQ 音乐、网易云音乐、酷狗音乐及相关公司无任何隶属、授权或合作关系，也未经上游作者官方背书。「QQ 音乐」「网易云音乐」「酷狗音乐」等名称与商标归原权利方所有。
+- 本项目不破解 VIP、付费曲库或其他会员权益，云端音源可用性取决于各平台接口与用户自身账号权限。仅限学习、研究与个人交流使用，请勿用于商业售卖、打包倒卖或其他侵权用途；使用者需自行承担使用第三方修改包的风险。
