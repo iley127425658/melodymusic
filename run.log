@@ -1,0 +1,36 @@
+Probe IP 98.96.242.53 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 98.96.213.145 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 113.105.156.187 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 113.105.156.188 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 113.96.130.61 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 113.96.130.62 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 113.96.130.63 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 113.96.130.64 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 121.14.134.109 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 121.14.134.110 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 14.17.82.53 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 14.17.82.54 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 14.29.32.68 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 14.29.32.69 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 183.3.203.10 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 183.3.203.11 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 183.3.203.9 -> 206 final_host: p9-flow-sign.byteimg.com
+Probe IP 183.61.236.63 -> 206 final_host: p9-flow-sign.byteimg.com
+Reachable CDN IPs (end-to-end): ['98.96.242.53', '98.96.213.145', '113.105.156.187', '113.105.156.188', '113.96.130.61', '113.96.130.62', '113.96.130.63', '113.96.130.64', '121.14.134.109', '121.14.134.110', '14.17.82.53', '14.17.82.54', '14.29.32.68', '14.29.32.69', '183.3.203.10', '183.3.203.11', '183.3.203.9', '183.61.236.63']
+Downloaded MelodyMusicV4.0.2-qq.apk via IP 98.96.242.53 size 36044007 sha256 a377ff2008aaa4b239302abbb2e65cdc9fb89a17fe34c91ec73e175d9b808c38
+Downloaded MelodyMusicV4.0.2-coexist.apk via IP 98.96.242.53 size 36044007 sha256 358a83a4fa6de77577ce5e2293a093e77e8066ce35e1dc2d24362b2b4a68a832
+Downloaded sync_main_v402.zip via IP 98.96.242.53 size 247787 sha256 f9fa6ea9da9667ef248176e2c3be8621544213584a1293a45c971c4afd611b4d
+Downloaded index.html via IP 98.96.242.53 size 95230 sha256 71be4d0a294c8e9cf4bcbd72eb0bdaa6cdcd736f73e1c0ece5f992c77966ae86
+ALL CDN PAYLOADS SHA256 VERIFIED
+/tmp/v402_publish/main_repo/scripts/build_v402_both.py:8: SyntaxWarning: "\m" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\m"? A raw string is also an option.
+  MELODY_WORK        (default D:\melody_final_work\singfix_v3)
+Pushed to main chore: release MelodyMusic V4.0.2 source and README
+MAIN updated at commit 252861abeff98234697843351fab01893c7d17e9
+Created Release V4.0.2 id 502425276
+Uploaded asset MelodyMusicV4.0.2-qq.apk 36044007 https://github.com/iley127425658/melodymusic/releases/download/V4.0.2/MelodyMusicV4.0.2-qq.apk
+Round-trip download SHA256 verified for MelodyMusicV4.0.2-qq.apk
+Uploaded asset MelodyMusicV4.0.2-coexist.apk 36044007 https://github.com/iley127425658/melodymusic/releases/download/V4.0.2/MelodyMusicV4.0.2-coexist.apk
+Round-trip download SHA256 verified for MelodyMusicV4.0.2-coexist.apk
+Pushed to gh-pages deploy MelodyMusic V4.0.2 website index.html
+Cleaned up temporary workflow files from main
+V4.0.2 RELEASE, MAIN SYNC AND WEBSITE DEPLOY ALL SUCCEEDED
