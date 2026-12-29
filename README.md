@@ -48,11 +48,18 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 
 ## 本版本（V4.0.0）近期改动摘要
 
+- 伴听氛围声原生归位：重做为贴近原生的暖米色贴底底部面板，撤掉播放页浮动小胶囊，入口放入播放页「...」菜单「音效」行下方；名称统一为「伴听氛围声」，支持跟随播放开关与黑胶/雨夜/冬日/深海预设，USB DAC 独占等导致环境声通道初始化失败时显示提示并退避重试，避免反复重建线程。
+- 音频可视化修复与停帧省电：封面态实时更新 `PlayerMode` 判定并唤醒频谱视图，封面下正常绘制；进入歌词、播放队列或列表页立即隐藏并停止帧重绘，同时移除每帧 View 树扫描与逐帧调试日志拼接。
+- 播放页菜单与设置页瘦身：「批量下载歌曲」「批量补全歌曲信息」移至播放页菜单原生行，移除「混音交接保护」入口与底包未命中的占位卡片，清理 `#编号`、LRU、vkey、底包锚点等调试文案。
+- 三平台登录态自检：新增原生「三平台登录状态」设置行与底部自检面板，显示 QQ 音乐、酷狗、网易云当前登录状态，支持直达官方网页登录重登（QQ/网易云）与酷狗 Cookie 保存（`LoginRelayActivity`）。
+- 流量与运行内存优化：合并同一音频路径带签名参数变化的重复 Range 探测请求（`TrafficSaver`），注册内存回调在低内存时后台裁剪封面缓存（`MemGuard`），人声分离模型闲置 60 秒自动释放 native 引擎并在再次开启时懒加载恢复（`ModelIdleGuard`）。
+- 双版本同步构建：主版 `MelodyMusicV4.0.0-qq.apk` 与共存版 `MelodyMusicV4.0.0-coexist.apk` 同步包含上述全部改动，均由 `scripts/build_uifix38_both.py` 从同一构建树生成（仅临时替换包名与标签，构建后恢复主版树）。
+
 - 品牌与欢迎页：OOBE 欢迎引导页（`pz4`）蓝色大字改为 `MelodyMusic`（另一套 `tz4` 原本即为 `MelodyMusic`）。
 - 三音源切换胶囊：网易云 `#FF6F82 → #FFB3BD`、QQ 音乐 `#3FD698 → #A3F0CE`、酷狗 `#55B0FF → #B3DCFF` 浅色系渐变；第 3 停靠点保留原色 RGB 并将 alpha 归零，同色系渐变到全透明，不会向黑色过渡发灰。
 - 首页横幅问候区：图标 +「欢迎，/昵称」Row 增加 `16dp` 水平内边距，左边缘与下方歌曲封面、卡片左边距对齐。
 - 关于页「检查更新」：替换原跳转入口，新增应用内浅色圆角检查/下载/安装弹窗与原生检查桥接。
-- 闪退修复：修复 `vk0.d` 注入曲风行补全调用时覆盖 `Lbr;->j` 宽整型（`J`）参数寄存器对 `v14/v15` 高半导致 `Long Low / Reference High` 半对 `VerifyError` 的问题（将补全调用移至 `Lbr;->j` 之后、原生恢复寄存器之后），并全量审计同类注入无其他同类隐患；更早还修复了 `uu0` 注入覆盖 Compose `Unit` 返回寄存器的问题。
+- 闪退修复：修复 `vk0.d` 注入曲风行补全调用时覆盖 `Lbr;-\>j` 宽整型（`J`）参数寄存器对 `v14/v15` 高半导致 `Long Low / Reference High` 半对 `VerifyError` 的问题（将补全调用移至 `Lbr;-\>j` 之后、原生恢复寄存器之后），并全量审计同类注入无其他同类隐患；更早还修复了 `uu0` 注入覆盖 Compose `Unit` 返回寄存器的问题。
 - 更多早期定制项（多音源听歌统计与收藏合并路由、首页用户卡隐藏、启动自动续播、心动页无限加载、设置色板、首页艺术字、ColorOS 锁屏歌词默认开启并去除入口、vivo 原子岛媒体协议桥接、无杂音分离守护等）详见 `docs/` 交接文档与 `patch_src/src/aurabuyfix/` 源码。
 
 ## 仓库目录结构
@@ -64,7 +71,7 @@ melodymusic/
 ├── NOTICE.md                      # 上游来源、第三方归属与开源声明
 ├── .gitignore
 ├── patch_src/
-│   ├── src/aurabuyfix/            # 全部 46 个自定义 Java 注入模块源码
+│   ├── src/aurabuyfix/            # 自定义 Java 注入模块源码（含伴听、频谱守护、登录自检、内存与流量优化模块）
 │   └── stubs/aurabuyfix/          # javac 编译期桩类（CRef、HomeRecSkeleton，不打包进 DEX）
 ├── analysis/
 │   ├── apply_diag_hooks.py        # compile_java()：javac + D8 编译自定义 Java 为 classes3.dex 源
@@ -73,8 +80,9 @@ melodymusic/
 │   ├── verify_reg_types*.py       # smali 寄存器类型一致性校验脚本
 │   └── apply_*.py                 # 早期各代改动补丁脚本
 ├── scripts/
-│   ├── build_both_v40.py          # 一键构建主版 + 共存版（含版本/标签断言与四项校验）
-│   └── patches/                   # mod23_36~42 等后期关键补丁脚本（参考与回溯用）
+│   ├── build_both_v40.py          # 早期一键构建主版 + 共存版（含版本/标签断言与四项校验）
+│   ├── build_uifix38_both.py      # 本轮双版本统一构建 + v3-only 签名校验 + DEX 审计
+│   └── patches/                   # 后期关键补丁脚本（含 apply_uifix38_smali.py，参考与回溯用）
 ├── tools/
 │   ├── signcli/*.java             # SignApk（基于 apksig 的 v3 签名工具）与证书检查源码
 │   └── dexcheck/DexMethodCheck.java
@@ -91,7 +99,7 @@ melodymusic/
 详细步骤见 [`docs/BUILDING.md`](docs/BUILDING.md)。当前在 Windows 工作机上的完整一键双包构建命令：
 
 ```powershell
-python scripts/build_both_v40.py
+python scripts/build_uifix38_both.py
 ```
 
 构建完成后自动执行 `analysis/verify_build.py` 四项校验，并通过 androguard 断言包名、`versionName`、`versionCode` 与应用标签文本。
