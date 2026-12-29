@@ -24,29 +24,41 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 
 完整的逐项归属、作者与许可证对照见 [`NOTICE.md`](NOTICE.md)。
 
-## 下载与版本（V4.0.0 系列）
+## 下载与版本（V4.0.2 系列）
 
-前往仓库右侧 **发布**（标签 `V4.0.0`）下载：
+前往仓库右侧 **发布**（标签 `V4.0.2`）下载（官网：https://iley127425658.github.io/melodymusic/）：
 
 | 版本 | 安装包文件名（Release 附件） | 包名 (`applicationId`) | `versionName` | `versionCode` | 应用名（桌面图标） | 用途 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 主版本 | `MelodyMusicV4.0.0-qq.apk` | `com.tencent.qqmusic` | `V4.0.0-qq` | `3000206` | `QQ音乐` | 覆盖安装旧版 QQ 音乐 定制版，**保留原有应用数据** |
-| 共存版 | `MelodyMusicV4.0.0-coexist.apk` | `com.melodymusic` | `V4.0.0` | `3000206` | `Melody Music` | 与主版本**同时共存安装**，数据目录相互独立 |
+| 主版本 | `MelodyMusicV4.0.2-qq.apk` | `com.tencent.qqmusic` | `V4.0.2-qq` | `3000206` | `QQ音乐` | 覆盖安装旧版 QQ 音乐 定制版，**保留原有应用数据** |
+| 共存版 | `MelodyMusicV4.0.2-coexist.apk` | `com.melodymusic` | `V4.0.2` | `3000206` | `Melody Music` | 与主版本**同时共存安装**，数据目录相互独立 |
 
 - 两个安装包使用同一签名证书（证书 SHA1：`CD:AE:98:3B:A2:F9:41:5B:D5:16:E0:14:29:21:D0:2C:72:CD:A0:8D`），`versionCode` 均为 `3000206`，可在同签名下平级覆盖更新。
-- 共存版的文件级差异：Manifest 包名、3 处 Provider `authorities` 与自定义签名权限改为 `com.melodymusic`、`versionName` 改为 `V4.0.0`、界面硬编码版本串同步、`android:label="Melody Music"`、两处 `android.resource://` 资源包名替换。共存版基于主版构建树临时叠加生成，构建后自动恢复主版树。
+- 共存版的文件级差异：Manifest 包名、3 处 Provider `authorities` 与自定义签名权限改为 `com.melodymusic`、`versionName` 改为 `V4.0.2`、界面硬编码版本串同步、`android:label="Melody Music"`、两处 `android.resource://` 资源包名替换。共存版基于主版构建树临时叠加生成，构建后自动恢复主版树。
+- V4.0.2 安装包 SHA256：
+  - 主版 `MelodyMusicV4.0.2-qq.apk`：`a377ff2008aaa4b239302abbb2e65cdc9fb89a17fe34c91ec73e175d9b808c38`
+  - 共存版 `MelodyMusicV4.0.2-coexist.apk`：`358a83a4fa6de77577ce5e2293a093e77e8066ce35e1dc2d24362b2b4a68a832`
 
 ## 应用内检查更新（GitHub Releases 驱动）
 
 应用内「关于 MelodyMusic」卡片右侧的 **「检查更新」** 胶囊按钮由 `GhUpdater.java` + `CheckUpdateUi.java` 实现：
 
 - 默认 GitHub 账号：`OWNER = "iley127425658"`，本仓库为 `iley127425658/melodymusic`（自动发现逻辑对名为 `melodymusic` 的公开仓库优先级最高，也兼容 `OWNER + "/MelodyMusic"` 直接候选）。
-- 通过公开 GitHub REST API 拉取 Releases 列表，忽略 `draft` / `prerelease`，按数值段比较 `versionName`（如 `4.0.1 > 4.0.0`），再从 Release 附件中优先选择文件名包含 `-qq.apk` 的 `.apk`。
+- 通过公开 GitHub REST API 拉取 Releases 列表，忽略 `draft` / `prerelease`，按数值段比较 `versionName`（如 `4.0.2 > 4.0.1`），再从 Release 附件中优先选择文件名包含 `-qq.apk` 的 `.apk`。
 - 通过系统 `DownloadManager` 带进度弹窗下载，下载完成后自动拉起系统安装器。
 - 原生 `f53` 更新检查接口桥接到 GitHub 结果（远端较新时返回 `localVc + 1` 的合成 code 通过原生比较，真机包 `versionCode` 始终不变）。
-- **发布新版时的约定**：新建一个非草稿、非预发布的 Release，Tag 写目标版本号（例如 `V4.0.1`），上传对应主版本安装包附件并命名为 **`MelodyMusicV4.0.1-qq.apk`**（含 `-qq.apk` 后缀即可被稳定选中）。共存版附件可一并上传（如 `MelodyMusicV4.0.1-coexist.apk`）。
+- **发布新版时的约定**：新建一个非草稿、非预发布的 Release，Tag 写目标版本号（例如 `V4.0.2`），上传对应主版本安装包附件并命名为 **`MelodyMusicV4.0.2-qq.apk`**（含 `-qq.apk` 后缀即可被稳定选中）。共存版附件可一并上传（如 `MelodyMusicV4.0.2-coexist.apk`）。
 
-## 本版本（V4.0.0）近期改动摘要
+## 本版本（V4.0.2）近期改动摘要
+
+- 智能混音增强算法：在「混音与音效」设置组提供算法开关与增益调节，对自动混音的频谱相似度、线性增益与尾音窗口进行精细修正，过渡更自然。
+- 切歌预热与队列加速：播放列表切歌时提前预取相邻歌曲封面并做弱网判断，缩短切歌封面与歌词加载等待；可在「播放与队列」组开关。
+- 启动自动续播：记录播放会话状态，下次启动时按开关自动恢复上次播放会话，可在「播放与队列」组关闭。
+- 登录健康与异常记录：新增「音源与登录」组的登录状态巡检与异常记录面板，三平台登录失效时给出明确提示并保留原始歌名用于歌词检索。
+- 设置分组与界面精简：新增功能设置整理为「播放与队列」「歌词与伴听」「音源与登录」「外观与动效」「混音与音效」五组原生浅色卡片；「伴听氛围声」在主设置页仅保留「歌词与伴听」组一处入口；移除「音量条显示位置」「随机模式取色封面遮罩」「当前播放队列管理」「切歌与起播耗时统计」入口及关联逻辑。
+- 应用内检查更新与稳定性：更新弹窗统一为浅色原生样式，自动按当前包名选择主版或共存版附件，更新说明仅展示功能要点；修复部分设置与播放器页面的组合状态闭合异常导致的启动闪退。
+
+## 历史版本（V4.0.0）改动摘要
 
 - 伴听氛围声原生归位：重做为贴近原生的暖米色贴底底部面板，撤掉播放页浮动小胶囊，入口放入播放页「...」菜单「音效」行下方；名称统一为「伴听氛围声」，支持跟随播放开关与黑胶/雨夜/冬日/深海预设，USB DAC 独占等导致环境声通道初始化失败时显示提示并退避重试，避免反复重建线程。
 - 音频可视化修复与停帧省电：封面态实时更新 `PlayerMode` 判定并唤醒频谱视图，封面下正常绘制；进入歌词、播放队列或列表页立即隐藏并停止帧重绘，同时移除每帧 View 树扫描与逐帧调试日志拼接。
@@ -71,8 +83,9 @@ melodymusic/
 ├── NOTICE.md                      # 上游来源、第三方归属与开源声明
 ├── .gitignore
 ├── patch_src/
-│   ├── src/aurabuyfix/            # 自定义 Java 注入模块源码（含伴听、频谱守护、登录自检、内存与流量优化模块）
-│   └── stubs/aurabuyfix/          # javac 编译期桩类（CRef、HomeRecSkeleton，不打包进 DEX）
+│   ├── src/aurabuyfix/            # 自定义 Java 注入模块源码（含伴听、智能混音、切歌预热、登录健康、自动续播等模块）
+│   ├── stubs/aurabuyfix/          # javac 编译期桩类（CRef、HomeRecSkeleton，不打包进 DEX）
+│   └── smali_overrides/aurabuyfix/# V4.0.2 定稿自研类与相关模块的精确编译 smali（供 apply_v402_smali.py 确定性重放）
 ├── analysis/
 │   ├── apply_diag_hooks.py        # compile_java()：javac + D8 编译自定义 Java 为 classes3.dex 源
 │   ├── build_mod.py               # apktool 重打包 + 注入 classes3.dex + apksig 签名
@@ -81,8 +94,9 @@ melodymusic/
 │   └── apply_*.py                 # 早期各代改动补丁脚本
 ├── scripts/
 │   ├── build_both_v40.py          # 早期一键构建主版 + 共存版（含版本/标签断言与四项校验）
-│   ├── build_uifix38_both.py      # 本轮双版本统一构建 + v3-only 签名校验 + DEX 审计
-│   └── patches/                   # 后期关键补丁脚本（含 apply_uifix38_smali.py，参考与回溯用）
+│   ├── build_uifix38_both.py      # 早期双版本统一构建 + v3-only 签名校验 + DEX 审计
+│   ├── build_v402_both.py         # V4.0.2 主版 + 共存版正式构建（纯 v3 签名、包名/版本断言与 DEX 审计）
+│   └── patches/                   # 后期关键补丁脚本（含 apply_v402_smali.py + v402_host_methods.json，支持幂等重放）
 ├── tools/
 │   ├── signcli/*.java             # SignApk（基于 apksig 的 v3 签名工具）与证书检查源码
 │   └── dexcheck/DexMethodCheck.java
@@ -96,10 +110,11 @@ melodymusic/
 
 ## 构建与验收速览
 
-详细步骤见 [`docs/BUILDING.md`](docs/BUILDING.md)。当前在 Windows 工作机上的完整一键双包构建命令：
+详细步骤见 [`docs/BUILDING.md`](docs/BUILDING.md)。当前在 Windows 工作机上，先对已解包主树应用 V4.0.2 补丁并一键构建正式双版本包：
 
 ```powershell
-python scripts/build_uifix38_both.py
+python scripts/patches/apply_v402_smali.py
+python scripts/build_v402_both.py
 ```
 
 构建完成后自动执行 `analysis/verify_build.py` 四项校验，并通过 androguard 断言包名、`versionName`、`versionCode` 与应用标签文本。

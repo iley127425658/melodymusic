@@ -34,11 +34,13 @@ public final class CheckUpdateUi {
     private static final int C_CARD = 0xFFFFFFFF;
     private static final int C_TEXT = 0xFF262238;
     private static final int C_SUB = 0xFF7D7892;
-    private static final int C_ACCENT = 0xFF6E86F2;     // soft periwinkle-blue, fits pastel pink/lavender bg
-    private static final int C_ACCENT_DARK = 0xFF566BE0;
-    private static final int C_ACCENT_SOFT = 0xFFECEEFF;
-    private static final int C_GREEN = 0xFF3BAF83;
-    private static final int C_RED = 0xFFD95C6A;
+    private static final int C_ACCENT = 0xFF4B465E;
+    private static final int C_ACCENT_DARK = 0xFF262238;
+    private static final int C_ACCENT_SOFT = 0xFFF0EEF6;
+    private static final int C_GREEN = 0xFF4B465E;
+    private static final int C_RED = 0xFF4B465E;
+    private static final int C_BTN_BG = 0xFFF0EEF6;
+    private static final int C_BORDER = 0xFFE6E2F0;
 
     private static Dialog sDialog = null;
     private static Handler sHandler = new Handler(Looper.getMainLooper());
@@ -82,18 +84,17 @@ public final class CheckUpdateUi {
         TextView tv = new TextView(ctx);
         tv.setText("检查更新");
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        tv.setTextColor(C_ACCENT_DARK);
+        tv.setTextColor(C_TEXT);
         tv.setGravity(Gravity.CENTER);
         tv.setSingleLine(true);
         int padH = dp(ctx, 13);
         int padV = dp(ctx, 7);
         tv.setPadding(padH, padV, padH, padV);
 
-        GradientDrawable bg = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0xFFE7EEFF, 0xFFF0E8FF});
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(C_BTN_BG);
         bg.setCornerRadius(dp(ctx, 18));
-        bg.setStroke(1, 0xFFD6DEFF);
+        bg.setStroke(1, C_BORDER);
         tv.setBackground(bg);
 
         tv.setMinimumHeight(dp(ctx, 32));
@@ -297,7 +298,7 @@ public final class CheckUpdateUi {
         body.addView(title);
 
         String sizeTxt = info.apkSize > 0 ? ("   大小：" + mb(info.apkSize) + " MB") : "";
-        TextView sub = label(ctx, "当前版本：" + info.currentVersion + sizeTxt + "\n来源：" + info.repoFullName, 12, C_SUB);
+        TextView sub = label(ctx, "当前版本：" + info.currentVersion + sizeTxt + "\n版本渠道：" + ("com.melodymusic".equals(ctx.getPackageName()) ? "共存版" : "主版"), 12, C_SUB);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = dp(ctx, 6);
@@ -323,7 +324,7 @@ public final class CheckUpdateUi {
         final ScrollView sv = new ScrollView(ctx) {
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                int maxH = dp(ctx, 160);
+                int maxH = Math.min(dp(ctx, 180), (int) (ctx.getResources().getDisplayMetrics().heightPixels * 0.22));
                 int spec = MeasureSpec.makeMeasureSpec(maxH, MeasureSpec.AT_MOST);
                 super.onMeasure(widthMeasureSpec, spec);
             }
@@ -573,15 +574,15 @@ public final class CheckUpdateUi {
         TextView tv = new TextView(ctx);
         tv.setText(text);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        tv.setTextColor(Color.WHITE);
+        tv.setTextColor(C_TEXT);
         tv.setTypeface(null, 1);
         tv.setGravity(Gravity.CENTER);
         tv.setSingleLine(true);
         tv.setPadding(dp(ctx, 24), dp(ctx, 10), dp(ctx, 24), dp(ctx, 10));
-        GradientDrawable bg = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0xFF7AA9F5, 0xFF8A85F0});
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(C_BTN_BG);
         bg.setCornerRadius(dp(ctx, 22));
+        bg.setStroke(1, C_BORDER);
         tv.setBackground(bg);
         tv.setMinimumHeight(dp(ctx, 40));
         if (listener != null) tv.setOnClickListener(listener);

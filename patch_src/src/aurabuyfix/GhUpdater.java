@@ -96,7 +96,7 @@ public final class GhUpdater {
 
     public static String fetchNativeJson(Object channelObj) {
         Context ctx = appContext();
-        String localVn = ctx != null ? AppVer.currentVersionName(ctx) : "V4.0.1-qq";
+        String localVn = ctx != null ? AppVer.currentVersionName(ctx) : "V4.0.2-qq";
         long localVc = ctx != null ? AppVer.currentVersionCode(ctx) : 3000206L;
         try {
             Info info = fetchLatest(ctx, localVn, localVc);
@@ -221,9 +221,9 @@ public final class GhUpdater {
         }
 
         if (arr.length() == 0 && repos.isEmpty()) {
-            throw new NoReleaseException("GitHub 账号 " + OWNER + " 下还没有公开仓库。\n\n请先创建仓库并发布 Release（Tag 如 V4.0.1），同时上传 APK 安装包附件。");
+            throw new NoReleaseException("GitHub 账号 " + OWNER + " 下还没有公开仓库。\n\n请先创建仓库并发布 Release（Tag 如 V4.0.2），同时上传 APK 安装包附件。");
         }
-        throw new NoReleaseException("暂未在 github.com/" + OWNER + " 找到包含 APK 安装包的 Release。\n\n请确认已发布 Release，Tag 填写版本号（如 V4.0.1），并上传 .apk 附件。"
+        throw new NoReleaseException("暂未在 github.com/" + OWNER + " 找到包含 APK 安装包的 Release。\n\n请确认已发布 Release，Tag 填写版本号（如 V4.0.2），并上传 .apk 附件。"
                 + (lastErr != null && lastErr.length() > 0 ? "\n（" + lastErr + "）" : ""));
     }
 
@@ -253,7 +253,7 @@ public final class GhUpdater {
             JSONObject r = arr.optJSONObject(i);
             if (r == null || r.optBoolean("draft", false) || r.optBoolean("prerelease", false)) continue;
             JSONArray assets = r.optJSONArray("assets");
-            JSONObject apkAsset = chooseApkAsset(assets);
+            JSONObject apkAsset = chooseApkAsset(assets, ctx);
             if (apkAsset == null) continue;
 
             String tag = r.optString("tag_name", "");
@@ -292,24 +292,50 @@ public final class GhUpdater {
     }
 
     private static JSONObject chooseApkAsset(JSONArray assets) {
+        return chooseApkAsset(assets, sAppCtx);
+    }
+
+    private static JSONObject chooseApkAsset(JSONArray assets, Context ctx) {
         if (assets == null || assets.length() == 0) return null;
-        JSONObject firstApk = null;
-        JSONObject qqPreferred = null;
+        String pkg = null;
+        try {
+            Context c = ctx != null ? ctx : sAppCtx;
+            if (c != null) pkg = c.getPackageName();
+        } catch (Throwable ignored) {}
+        List<String> names = new ArrayList<String>();
         for (int i = 0; i < assets.length(); i++) {
             JSONObject a = assets.optJSONObject(i);
             if (a == null) continue;
-            String n = a.optString("name", "").toLowerCase();
-            if (!n.endsWith(".apk")) continue;
-            if (firstApk == null) firstApk = a;
-            if (n.contains("-qq.apk")) {
-                qqPreferred = a;
-                break;
-            }
-            if (qqPreferred == null && n.startsWith("melodymusic") && a.optString("content_type", "").contains("android")) {
-                qqPreferred = a;
-            }
+            String n = a.optString("name", "");
+            if (n.toLowerCase().endsWith(".apk")) names.add(n);
         }
-        return qqPreferred != null ? qqPreferred : firstApk;
+        String chosen = pickApkAssetName(names, pkg);
+        if (chosen == null) return null;
+        for (int i = 0; i < assets.length(); i++) {
+            JSONObject a = assets.optJSONObject(i);
+            if (a != null && chosen.equals(a.optString("name", ""))) return a;
+        }
+        return null;
+    }
+
+    /** Pure selection helper: coexist gets -coexist.apk (never -qq.apk), main qq gets -qq.apk. */
+    static String pickApkAssetName(List<String> names, String pkgName) {
+        if (names == null || names.isEmpty()) return null;
+        boolean coexist = "com.melodymusic".equals(pkgName);
+        String preferredSuffix = coexist ? "-coexist.apk" : "-qq.apk";
+        String rejectedSuffix = coexist ? "-qq.apk" : "-coexist.apk";
+        String first = null;
+        String firstNotRejected = null;
+        for (String raw : names) {
+            if (raw == null) continue;
+            String n = raw.toLowerCase(java.util.Locale.US);
+            if (!n.endsWith(".apk")) continue;
+            if (first == null) first = raw;
+            if (!n.endsWith(rejectedSuffix) && firstNotRejected == null) firstNotRejected = raw;
+            if (n.endsWith(preferredSuffix)) return raw;
+        }
+        if (firstNotRejected != null) return firstNotRejected;
+        return first;
     }
 
     private static final Pattern VER_PATTERN = Pattern.compile("[Vv]\\d+(?:\\.\\d+)+(?:-[A-Za-z0-9]+)*");
@@ -346,8 +372,13 @@ public final class GhUpdater {
                 if (x != y) return x > y ? 1 : -1;
             }
         }
+        if (na != null && nb != null) return 0;
         String an = a.toLowerCase();
         String bn = b.toLowerCase();
+        int da = an.indexOf('-');
+        int db = bn.indexOf('-');
+        if (da > 0) an = an.substring(0, da);
+        if (db > 0) bn = bn.substring(0, db);
         if (an.startsWith("v")) an = an.substring(1);
         if (bn.startsWith("v")) bn = bn.substring(1);
         if (an.equals(bn)) return 0;
@@ -371,10 +402,110 @@ public final class GhUpdater {
 
     private static String cleanNotes(String raw) {
         if (raw == null) return "";
-        String s = raw.trim();
+        String s = raw.replace("\r\n", "\n").replace('\r', '\n').trim();
         if (s.length() == 0) return "";
-        if (s.length() > 8000) s = s.substring(0, 8000) + "\n...";
-        return s;
+        String[] lines = s.split("\n");
+        List<String> bullets = new ArrayList<String>();
+        StringBuilder cur = new StringBuilder();
+        boolean skipSection = false;
+        boolean sawSection = false;
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim();
+            if (line.length() == 0) {
+                if (cur.length() > 0) { addBullet(bullets, cur.toString()); cur.setLength(0); }
+                continue;
+            }
+            String plain = stripMd(line);
+            if (line.startsWith("#")) {
+                if (cur.length() > 0) { addBullet(bullets, cur.toString()); cur.setLength(0); }
+                String heading = plain;
+                boolean isPkgSec = containsAny(heading, "安装包选择", "如何选择", "安装包说明", "下载地址", "下载方式", "校验", "哈希", "SHA", "验证安装");
+                boolean isChangeSec = containsAny(heading, "更新内容", "更新日志", "更新说明", "本次更新", "更新明细", "主要改动", "改进内容");
+                skipSection = isPkgSec;
+                if (isChangeSec) sawSection = true;
+                continue;
+            }
+            if (skipSection) continue;
+            // Skip package install instructions lines and bare attachment links.
+            if (line.startsWith("![")) continue;
+            if (plain.startsWith("http://") || plain.startsWith("https://")) continue;
+            if (containsAny(plain, "MelodyMusicV", "-coexist.apk", "-qq.apk") && plain.length() < 120 && !containsAny(plain, "支持", "优化", "新增", "修复", "适配")) {
+                if (containsAny(plain, "安装包", "下载", "附件", "版本选择", "主版", "共存版下载")) continue;
+            }
+            if (containsAny(plain, "Release 页面", "点击下载安装包", "直接下载")) continue;
+
+            boolean isItem = line.matches("^([-+*]|\\d+[.)、])\\s+.*") || line.startsWith("•");
+            String body = plain.replaceFirst("^([-+*]|\\d+[.)、])\\s*", "").replaceFirst("^•\\s*", "").trim();
+            if (body.length() == 0) continue;
+            if (isItem) {
+                if (cur.length() > 0) { addBullet(bullets, cur.toString()); cur.setLength(0); }
+                cur.append(body);
+            } else {
+                if (cur.length() == 0) cur.append(body);
+                else if (cur.charAt(cur.length() - 1) == '。' || cur.charAt(cur.length() - 1) == '；') {
+                    addBullet(bullets, cur.toString());
+                    cur.setLength(0);
+                    cur.append(body);
+                } else {
+                    cur.append(" ").append(body);
+                }
+            }
+            if (bullets.size() >= 8 && cur.length() > 0) break;
+        }
+        if (cur.length() > 0 && bullets.size() < 8) addBullet(bullets, cur.toString());
+
+        if (bullets.isEmpty()) {
+            // Fallback: short cleaned plain text without markdown.
+            String p = stripMd(raw).replaceAll("https?://\\S+", "").trim();
+            if (p.length() > 600) p = p.substring(0, 600) + "…";
+            return p;
+        }
+        StringBuilder out = new StringBuilder();
+        int max = Math.min(bullets.size(), 8);
+        boolean more = bullets.size() > 8 || cur.length() > 0 && bullets.size() >= 8;
+        int totalChars = 0;
+        for (int i = 0; i < max; i++) {
+            String b = bullets.get(i);
+            if (b.length() > 120) b = b.substring(0, 118) + "…";
+            if (out.length() + b.length() + 3 > 1400) { more = true; break; }
+            out.append("• ").append(b).append("\n");
+            totalChars += b.length();
+        }
+        String res = out.toString().trim();
+        if (bullets.size() > 8 || raw.trim().split("\n").length > lines.length + 30) {
+            // conservative: only mark more if we actually capped at 8 bullets
+        }
+        if (bullets.size() >= 8) res = res + "\n…其余改动见详情页";
+        return res;
+    }
+
+    private static void addBullet(List<String> list, String s) {
+        String t = s == null ? "" : s.trim();
+        if (t.length() > 0 && list.size() < 9) list.add(t);
+    }
+
+    private static boolean containsAny(String s, String... keys) {
+        if (s == null) return false;
+        String ls = s.toLowerCase(java.util.Locale.US);
+        for (String k : keys) {
+            if (k != null && ls.contains(k.toLowerCase(java.util.Locale.US))) return true;
+        }
+        return false;
+    }
+
+    private static String stripMd(String s) {
+        if (s == null) return "";
+        String t = s.trim();
+        t = t.replaceAll("!\\[([^\\]]*)\\]\\([^\\)]*\\)", "$1");
+        t = t.replaceAll("\\[([^\\]]*)\\]\\([^\\)]*\\)", "$1");
+        t = t.replaceAll("`+", "");
+        t = t.replaceAll("\\*\\*", "");
+        t = t.replaceAll("__", "");
+        t = t.replaceAll("~~", "");
+        t = t.replaceAll("\\*", "");
+        t = t.replaceAll("https?://\\S+", "");
+        t = t.replaceAll("^#+\\s*", "");
+        return t.trim();
     }
 
     private static String httpGet(String urlStr) throws Exception {
