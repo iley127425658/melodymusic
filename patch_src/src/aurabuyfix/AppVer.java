@@ -5,13 +5,13 @@ import android.content.pm.PackageManager;
 
 /**
  * Dynamic package naming format: "MelodyMusic" + versionName + "-qq".
- * Tracks versionName automatically (e.g. V4.0.0 -> MelodyMusicV4.0.0-qq.apk).
+ * Tracks versionName automatically (e.g. V4.0.1-qq -> MelodyMusicV4.0.1-qq.apk).
  */
 public final class AppVer {
     private AppVer() {}
 
     public static String currentVersionName(Context ctx) {
-        String ver = "V4.0.0-qq";
+        String ver = "V4.0.1-qq";
         try {
             PackageManager pm = ctx.getPackageManager();
             String vn = pm.getPackageInfo(ctx.getPackageName(), 0).versionName;
@@ -30,7 +30,7 @@ public final class AppVer {
 
     private static String normalizeBase(String rawVer) {
         String ver = rawVer == null ? "" : rawVer.trim().replace(' ', '-');
-        if (ver.length() == 0) ver = "V4.0.0-qq";
+        if (ver.length() == 0) ver = "V4.0.1-qq";
         if (ver.startsWith("MelodyMusic")) ver = ver.substring("MelodyMusic".length());
         if (ver.endsWith(".apk")) ver = ver.substring(0, ver.length() - 4);
         String base = ver.endsWith("-qq") ? ("MelodyMusic" + ver) : ("MelodyMusic" + ver + "-qq");
