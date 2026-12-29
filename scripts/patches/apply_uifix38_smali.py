@@ -53,7 +53,8 @@ print("Copied 82 compiled smali files into", target_dir)
 xx_p = find_sm("xx0.smali")
 backup(xx_p)
 xx = read(xx_p)
-m_amb_line = re.search(r'\s*invoke-static/range \{p0 \.\. p10\}, Laurabuyfix/AmbientPlayerEntry;-\u003erender\([^\n]*\n', xx)
+amb_arrow = "->render"
+m_amb_line = re.search(r'\s*invoke-static/range \{p0 \.\. p10\}, Laurabuyfix/AmbientPlayerEntry;' + amb_arrow + r'\([^\n]*\n', xx)
 assert m_amb_line, "AmbientPlayerEntry call line in xx0 not found"
 xx = xx[:m_amb_line.start()] + "\n" + xx[m_amb_line.end():]
 assert "AmbientPlayerEntry" not in xx
@@ -66,14 +67,15 @@ print("Removed AmbientPlayerEntry pill & xx0 call")
 yl2_p = find_sm("yl2.smali")
 backup(yl2_p)
 yl2 = read(yl2_p)
-anchor = "invoke-static/range {v0 .. v14}, Lyl2;->h(Lnd5;ZLq90;Lq90;JLxy2;Ljava/lang/String;Ljava/lang/String;ZLqe6;Llc2;Lyd2;II)V"
+arr = "->"
+anchor = "invoke-static/range {v0 .. v14}, Lyl2;" + arr + "h(Lnd5;ZLq90;Lq90;JLxy2;Ljava/lang/String;Ljava/lang/String;ZLqe6;Llc2;Lyd2;II)V"
 m_eff = re.search(r'const-string [^\n]*("音效"|"\\u97f3\\u6548")', yl2)
 assert m_eff, "音效 const-string not found"
 idx_h = yl2.index(anchor, m_eff.end())
 assert yl2[m_eff.end():idx_h].count(anchor) == 0
 assert "音频输出" not in yl2[m_eff.end():idx_h] and "\\u97f3\\u9891\\u8f93\\u51fa" not in yl2[m_eff.end():idx_h]
 end_line = yl2.index("\n", idx_h)
-inject = "\n\n    invoke-static/range {v0 .. v14}, Laurabuyfix/AmbientSheet;-\>renderAmbientRow(Ljava/lang/Object;ZLjava/lang/Object;Ljava/lang/Object;JLjava/lang/Object;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;II)V"
+inject = "\n\n    invoke-static/range {v0 .. v14}, Laurabuyfix/AmbientSheet;" + arr + "renderAmbientRow(Ljava/lang/Object;ZLjava/lang/Object;Ljava/lang/Object;JLjava/lang/Object;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;II)V"
 yl2 = yl2[:end_line] + inject + yl2[end_line:]
 write(yl2_p, yl2)
 print("Injected AmbientSheet.renderAmbientRow into yl2.j after 音效 row")
@@ -87,10 +89,10 @@ assert g_sig in qh5
 g_start = qh5.index(g_sig)
 g_end = qh5.index(".end method", g_start) + len(".end method")
 g_t = qh5[g_start:g_end]
-assert "PlayerMode;->update" not in g_t
+assert "PlayerMode;" + arr + "update" not in g_t
 loc_m = re.search(r'    \.locals \d+\n', g_t)
 assert loc_m
-hook_code = (loc_m.group(0) + "\n    move/from16 v0, p17\n    move/from16 v1, p18\n    move-object/from16 v2, p1\n    invoke-static {v0, v1, v2}, Laurabuyfix/PlayerMode;-\>update(ZZLjava/lang/Object;)V\n\n    invoke-static {}, Laurabuyfix/MemGuard;-\>tickMemoryPressure()V\n")
+hook_code = (loc_m.group(0) + "\n    move/from16 v0, p17\n    move/from16 v1, p18\n    move-object/from16 v2, p1\n    invoke-static {v0, v1, v2}, Laurabuyfix/PlayerMode;" + arr + "update(ZZLjava/lang/Object;)V\n\n    invoke-static {}, Laurabuyfix/MemGuard;" + arr + "tickMemoryPressure()V\n")
 g_new = g_t[:loc_m.start()] + hook_code + g_t[loc_m.end():]
 qh5 = qh5[:g_start] + g_new + qh5[g_end:]
 write(qh5_p, qh5)
@@ -106,33 +108,19 @@ ov = ov_m.group(0)
 # 5a. Insert cover+shown gate after ":cond_0" label in onDraw
 c0 = re.search(r'(^    :cond_0\n)', ov, re.M)
 assert c0, "onDraw switch cond_0 block not found"
-gate_add = c0.group(1) + """
-    invoke-static {p0}, Laurabuyfix/PlayerMode;-\>attachVizView(Landroid/view/View;)V
-
-    invoke-static {}, Laurabuyfix/PlayerMode;-\>isCover()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_5
-
-    invoke-virtual {p0}, Laurabuyfix/AuraViz$VizView;-\>isShown()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_5
-"""
+gate_add = c0.group(1) + "\n    invoke-static {p0}, Laurabuyfix/PlayerMode;" + arr + "attachVizView(Landroid/view/View;)V\n\n    invoke-static {}, Laurabuyfix/PlayerMode;" + arr + "isCover()Z\n\n    move-result v0\n\n    if-eqz v0, :cond_5\n\n    invoke-virtual {p0}, Laurabuyfix/AuraViz$VizView;" + arr + "isShown()Z\n\n    move-result v0\n\n    if-eqz v0, :cond_5\n"
 ov = ov[:c0.start()] + gate_add + ov[c0.end():]
 # 5b. Remove old LyricsPageGuard + isAllowed gate (keep drawBand unconditional)
 gate_old_re = re.compile(
-    r'invoke-static \{p0\}, Laurabuyfix/LyricsPageGuard;-\>shouldHide\(Landroid/view/View;\)Z\s*'
+    r'invoke-static \{p0\}, Laurabuyfix/LyricsPageGuard;' + arr + r'shouldHide\(Landroid/view/View;\)Z\s*'
     r'move-result v3\s*if-nez v3, :cond_3\s*'
-    r'invoke-static \{\}, Laurabuyfix/SingCapsuleUi;-\>isAllowed\(\)Z\s*'
+    r'invoke-static \{\}, Laurabuyfix/SingCapsuleUi;' + arr + r'isAllowed\(\)Z\s*'
     r'move-result v3\s*if-eqz v3, :cond_3\s*'
 )
 assert gate_old_re.search(ov), "old viz gate not found"
 ov = gate_old_re.sub("", ov, count=1)
 # 5c. Remove heavy dumpDebugThrottled call per frame
-dbg_re = re.compile(r'\s*invoke-direct \{p0, v0, v1\}, Laurabuyfix/AuraViz\$VizView;-\>dumpDebugThrottled\(J\)V\n')
+dbg_re = re.compile(r'\s*invoke-direct \{p0, v0, v1\}, Laurabuyfix/AuraViz\$VizView;' + arr + r'dumpDebugThrottled\(J\)V\n')
 assert dbg_re.search(ov)
 ov = dbg_re.sub("\n", ov, count=1)
 vv = vv[:ov_m.start()] + ov + vv[ov_m.end():]
@@ -146,19 +134,14 @@ amb = read(amb_p)
 rl_m = re.search(r'\.method private static renderLoop\(\)V\n.*?\.end method', amb, re.S)
 assert rl_m
 rl = rl_m.group(0)
-fail_seq = """    invoke-virtual {v4}, Landroid/media/AudioTrack;-\>getState()I
-
-    move-result v1
-
-    if-eq v1, v7, :cond_0
-"""
+fail_seq = "    invoke-virtual {v4}, Landroid/media/AudioTrack;" + arr + "getState()I\n\n    move-result v1\n\n    if-eq v1, v7, :cond_0\n"
 assert fail_seq in rl, "renderLoop AudioTrack state seq mismatch"
-fail_new = fail_seq + "\n    invoke-static {}, Laurabuyfix/AmbientBlockHelper;-\>onChannelInitFailed()V\n"
+fail_new = fail_seq + "\n    invoke-static {}, Laurabuyfix/AmbientBlockHelper;" + arr + "onChannelInitFailed()V\n"
 assert rl.count("\n    :cond_0\n") == 1
 rl = rl.replace(fail_seq, fail_new, 1)
 # place onChannelInitOk right after the :cond_0 label line
 idx_c0 = rl.index("\n    :cond_0\n") + len("\n    :cond_0\n")
-rl = rl[:idx_c0] + "\n    invoke-static {}, Laurabuyfix/AmbientBlockHelper;-\>onChannelInitOk()V\n" + rl[idx_c0:]
+rl = rl[:idx_c0] + "\n    invoke-static {}, Laurabuyfix/AmbientBlockHelper;" + arr + "onChannelInitOk()V\n" + rl[idx_c0:]
 amb = amb[:rl_m.start()] + rl + amb[rl_m.end():]
 write(amb_p, amb)
 print("Patched AmbientSynth AudioTrack init failure backoff & channel blocked flags")
@@ -172,7 +155,7 @@ assert m_tog
 tb = m_tog.group(1)
 lm = re.search(r'[ \t]*\.locals \d+\n', tb)
 assert lm
-tb_new = tb[:lm.end()] + "\n    invoke-static {p0}, Laurabuyfix/ModelIdleGuard;-\>onTargetChanged(Z)V\n" + tb[lm.end():]
+tb_new = tb[:lm.end()] + "\n    invoke-static {p0}, Laurabuyfix/ModelIdleGuard;" + arr + "onTargetChanged(Z)V\n" + tb[lm.end():]
 mss = mss[:m_tog.start(1)] + tb_new + mss[m_tog.end(1):]
 write(mss_p, mss)
 print("Hooked ModelIdleGuard.onTargetChanged into MssSingBridge.onMasterToggle")
@@ -181,9 +164,9 @@ print("Hooked ModelIdleGuard.onTargetChanged into MssSingBridge.onMasterToggle")
 uu_p = find_sm("uu.smali")
 backup(uu_p)
 uu = read(uu_p)
-old_uu = "invoke-static {v8}, Laurabuyfix/StreamHeadProbe;-\>onStreamUri(Landroid/net/Uri;)V"
+old_uu = "invoke-static {v8}, Laurabuyfix/StreamHeadProbe;" + arr + "onStreamUri(Landroid/net/Uri;)V"
 assert uu.count(old_uu) == 1
-uu = uu.replace(old_uu, "invoke-static {v8}, Laurabuyfix/TrafficSaver;-\>onStreamUri(Landroid/net/Uri;)V")
+uu = uu.replace(old_uu, "invoke-static {v8}, Laurabuyfix/TrafficSaver;" + arr + "onStreamUri(Landroid/net/Uri;)V")
 write(uu_p, uu)
 print("Replaced StreamHeadProbe.onStreamUri with TrafficSaver.onStreamUri in uu.smali")
 
@@ -247,7 +230,7 @@ for sub in os.listdir(DEC):
         orig_t = t
 
         # Remove the fallback "unhit" placeholder rows in UpstreamHub cleanly (don't show fake cards at all)
-        if "Laurabuyfix/UpstreamHub;->addClick" in t and "（当前底包未命中该原生 smali 锚点" in t or "\\u5f53\\u524d\\u5e95\\u5305\\u672a\\u547d\\u4e2d" in t:
+        if "Laurabuyfix/UpstreamHub;" + arr + "addClick" in t and "（当前底包未命中该原生 smali 锚点" in t or "\\u5f53\\u524d\\u5e95\\u5305\\u672a\\u547d\\u4e2d" in t:
             # Find method containing that marker string and short-circuit its unhit branch to return-void
             for mm in re.finditer(r'\.method [^\n]+\n[\s\S]*?\.end method', t):
                 mb = mm.group(0)
@@ -266,20 +249,17 @@ for sub in os.listdir(DEC):
         amb_variants = [enc_smali_str("伴睡环境声")[1:-1], "伴睡环境声", "\\u4f34\\u7761\\u73af\\u5883\\u58f0"]
         for v_old in set(amb_variants):
             if v_old in t:
-                # replace only inside quoted strings
-                new_t_parts = []
                 def subq(mq):
                     global amb_replaced
                     s_in = mq.group(0)
-                    if v_old in s_in and "环境声" in (re.sub(r'\\u([0-9a-fA-F]{4})', lambda z: chr(int(z.group(1),16)), s_in)):
+                    decoded = re.sub(r'\\u([0-9a-fA-F]{4})', lambda z: chr(int(z.group(1),16)), s_in)
+                    if v_old in s_in and "环境声" in decoded:
                         amb_replaced += s_in.count(v_old)
                         return s_in.replace(v_old, enc_smali_str("伴听氛围声")[1:-1])
                     return s_in
                 t = re.sub(r'"[^"\n]*"', subq, t)
 
         for k_old, v_new in repl_map.items():
-            k_enc = enc_smali_str(k_old)[1:-1]
-            # match both encoded and raw quoted literals of k_old
             q_enc = enc_smali_str(k_old)
             q_raw = '"' + k_old.replace('"', '\\"').replace("\n", "\\n") + '"'
             if q_enc in t:
