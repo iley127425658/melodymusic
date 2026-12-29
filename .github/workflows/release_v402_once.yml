@@ -26,18 +26,6 @@ jobs:
           case "$HEAD_MSG" in "chore: release MelodyMusic V4.0.2 source"*) echo skip-src; exit 0;; esac
           case "$HEAD_MSG" in "chore: cleanup V4.0.2 release workflow"*) echo skip-cleanup; exit 0;; esac
           case "$HEAD_MSG" in *"deploy MelodyMusic V4.0.2 website"*) echo skip-site; exit 0;; esac
-          python3 - <<'PYEOF'
-          from pathlib import Path
-          p = Path('tools/release_v402_once.py')
-          t = p.read_text(encoding='utf-8')
-          if 'import base64' not in t:
-              t = t.replace('import hashlib', 'import base64\nimport hashlib', 1)
-          t = t.replace('auth_cfg = "http.extraheader=AUTHORIZATION: bearer " + TOKEN', 'basic_auth = base64.b64encode(("x-access-token:" + TOKEN).encode("utf-8")).decode("ascii")\nauth_cfg = "http.extraheader=AUTHORIZATION: Basic " + basic_auth')
-          t = t.replace('sh(["git", "config", "http.extraheader", "AUTHORIZATION: bearer " + TOKEN], cwd=d)', 'sh(["git", "config", "http.extraheader", "AUTHORIZATION: Basic " + basic_auth], cwd=d)')
-          compile(t, str(p), 'exec')
-          p.write_text(t, encoding='utf-8')
-          print('patched auth header in runner script')
-          PYEOF
           set +e
           python3 -u tools/release_v402_once.py > run_402.log 2>&1
           RC=$?
