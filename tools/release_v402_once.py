@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
+import base64
 import hashlib
+import socket
 import json
 import os
 import shutil
@@ -110,28 +112,81 @@ root = "/tmp/v402_publish"
 shutil.rmtree(root, ignore_errors=True)
 os.makedirs(root + "/dl", exist_ok=True)
 
-# 1. Download & verify CDN payloads
+# 1. Download & verify CDN payloads (pin reachable edge IP to avoid dead CDN nodes)
+KNOWN_IPS = [
+    "113.105.156.187", "113.105.156.188", "113.96.130.61", "113.96.130.62",
+    "113.96.130.63", "113.96.130.64", "121.14.134.109", "121.14.134.110",
+    "14.17.82.53", "14.17.82.54", "14.29.32.68", "14.29.32.69",
+    "183.3.203.10", "183.3.203.11", "183.3.203.9", "183.61.236.63",
+]
+try:
+    for info in socket.getaddrinfo("aka.doubaocdn.com", 443, socket.AF_INET):
+        ip = info[4][0]
+        if ip not in KNOWN_IPS:
+            KNOWN_IPS.insert(0, ip)
+except Exception as e:
+    print("DNS resolve warning:", e, flush=True)
+
+probe_url = FILES[0]["url"]
+import concurrent.futures
+
+
+def probe_one(ip):
+    r = subprocess.run(
+        ["curl", "-4", "-sS", "-o", "/dev/null", "-w", "%{http_code}",
+         "--connect-timeout", "5", "--max-time", "10",
+         "--resolve", "aka.doubaocdn.com:443:" + ip,
+         "-r", "0-1023", probe_url],
+        capture_output=True, text=True)
+    return ip, r.stdout.strip()
+
+
+good_ips = []
+with concurrent.futures.ThreadPoolExecutor(max_workers=20) as ex:
+    for ip, code in ex.map(probe_one, KNOWN_IPS):
+        print("Probe IP", ip, "->", code, flush=True)
+        if code in ("200", "206"):
+            good_ips.append(ip)
+print("Reachable CDN IPs:", good_ips, flush=True)
+assert good_ips, "No reachable CDN edge IP found!"
+
 for f in FILES:
     dest = root + "/dl/" + f["name"]
-    sh(["curl", "-fsSL", "--connect-timeout", "20", "--max-time", "180", "--retry", "3", "--retry-delay", "2", "-o", dest, f["url"]])
-    sz = os.path.getsize(dest)
-    sha = sha256_of(dest)
-    print("Downloaded", f["name"], "size", sz, "sha256", sha, flush=True)
-    assert sz == f["size"], (f["name"], sz, f["size"])
-    assert sha == f["sha256"], (f["name"], sha, f["sha256"])
+    ok = False
+    for ip in good_ips:
+        for attempt in range(2):
+            if os.path.exists(dest):
+                os.remove(dest)
+            r = subprocess.run([
+                "curl", "-4", "-fsSL", "--connect-timeout", "10", "--max-time", "240",
+                "--resolve", "aka.doubaocdn.com:443:" + ip,
+                "-o", dest, f["url"]
+            ], capture_output=True, text=True)
+            if r.returncode == 0 and os.path.exists(dest):
+                sz = os.path.getsize(dest)
+                sha = sha256_of(dest)
+                if sz == f["size"] and sha == f["sha256"]:
+                    print("Downloaded", f["name"], "via IP", ip, "size", sz, "sha256", sha, flush=True)
+                    ok = True
+                    break
+            print("Retry download failed via", ip, "rc", r.returncode, r.stderr[-200:], flush=True)
+        if ok:
+            break
+    assert ok, ("Failed to download with verified SHA256", f["name"])
 print("ALL CDN PAYLOADS SHA256 VERIFIED", flush=True)
 
 # 2. Clone main and gh-pages
 public_url = "https://github.com/" + REPO_FULL + ".git"
 m_dir = root + "/main_repo"
 g_dir = root + "/gh_repo"
-auth_cfg = "http.extraheader=AUTHORIZATION: bearer " + TOKEN
+basic_auth = base64.b64encode(("x-access-token:" + TOKEN).encode("utf-8")).decode("ascii")
+auth_cfg = "http.extraheader=AUTHORIZATION: Basic " + basic_auth
 sh(["git", "-c", auth_cfg, "clone", "--branch", "main", "--depth", "5", public_url, m_dir])
 sh(["git", "-c", auth_cfg, "clone", "--branch", "gh-pages", "--depth", "5", public_url, g_dir])
 for d in (m_dir, g_dir):
     sh(["git", "config", "user.name", "github-actions[bot]"], cwd=d)
     sh(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], cwd=d)
-    sh(["git", "config", "http.extraheader", "AUTHORIZATION: bearer " + TOKEN], cwd=d)
+    sh(["git", "config", "http.extraheader", "AUTHORIZATION: Basic " + basic_auth], cwd=d)
 
 # 3. Apply source sync zip to main and push
 with zipfile.ZipFile(root + "/dl/sync_main_v402.zip") as z:
@@ -178,7 +233,6 @@ else:
 
 rel_id = rel["id"]
 for f in [x for x in FILES if x["name"].endswith(".apk")]:
-    # fetch fresh release assets
     _, rel_fresh = api("GET", BASE + "/releases/" + str(rel_id), expect=(200,))
     for a in rel_fresh.get("assets", []):
         if a["name"] == f["name"]:
@@ -191,9 +245,8 @@ for f in [x for x in FILES if x["name"].endswith(".apk")]:
     assert asset.get("state") == "uploaded", asset
     assert asset.get("size") == f["size"], (asset.get("size"), f["size"])
     print("Uploaded asset", asset["name"], asset["size"], asset["browser_download_url"], flush=True)
-    # verify downloadable binary sha256 matches
     verify_dl = root + "/verify_" + f["name"]
-    sh(["curl", "-fsSL", "--retry", "3", "-L", "-o", verify_dl, asset["browser_download_url"]])
+    sh(["curl", "-fsSL", "--connect-timeout", "20", "--max-time", "300", "--retry", "3", "-L", "-o", verify_dl, asset["browser_download_url"]])
     vsha = sha256_of(verify_dl)
     assert vsha == f["sha256"], (f["name"], vsha, f["sha256"])
     print("Round-trip download SHA256 verified for", f["name"], flush=True)
