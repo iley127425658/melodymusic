@@ -1,2 +1,29 @@
 name: site401_tmp
-gitHub_action_placeholder
+on:
+  push:
+    branches:
+      - gh-pages
+permissions:
+  contents: write
+jobs:
+  deploy:
+    if: ${{ !contains(github.event.head_commit.message, 'deploy MelodyMusic V4.0.1 website') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          fetch-depth: 0
+      - name: Download and verify index.html
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/NN3pUSu0lR" -o index.html.new
+          echo "946ee2e5e387730d56c0c61ec07e12187fabf9d335281c6e8666addbdf8b1ac2  index.html.new" | sha256sum -c -
+          mv index.html.new index.html
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet index.html; then echo "index.html unchanged"; exit 0; fi
+          git add index.html
+          git commit -m "chore: deploy MelodyMusic V4.0.1 website index.html"
+          git push origin gh-pages
