@@ -1,0 +1,14 @@
+name: Local Sync Once
+on:
+  push:
+    paths:
+      - 'trigger/**'
+      - '.github/workflows/local_sync_once.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Placeholder
+        run: echo ready
