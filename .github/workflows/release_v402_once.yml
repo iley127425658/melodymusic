@@ -1,4 +1,7 @@
 name: site402_release
+concurrency:
+  group: site402-release
+  cancel-in-progress: false
 on:
   push:
     branches:
@@ -19,13 +22,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_MSG: ${{ github.event.head_commit.message }}
         run: |
+          case "$HEAD_MSG" in "chore: skip"*) echo skip-self; exit 0;; esac
+          case "$HEAD_MSG" in "chore: release MelodyMusic V4.0.2 source"*) echo skip-src; exit 0;; esac
           case "$HEAD_MSG" in "chore: cleanup V4.0.2 release workflow"*) echo skip-cleanup; exit 0;; esac
           case "$HEAD_MSG" in *"deploy MelodyMusic V4.0.2 website"*) echo skip-site; exit 0;; esac
           python3 - <<'PYEOF'
           from pathlib import Path
           p = Path('tools/release_v402_once.py')
           t = p.read_text(encoding='utf-8')
-          t = t.replace('import hashlib', 'import base64\nimport hashlib', 1)
+          if 'import base64' not in t:
+              t = t.replace('import hashlib', 'import base64\nimport hashlib', 1)
           t = t.replace('auth_cfg = "http.extraheader=AUTHORIZATION: bearer " + TOKEN', 'basic_auth = base64.b64encode(("x-access-token:" + TOKEN).encode("utf-8")).decode("ascii")\nauth_cfg = "http.extraheader=AUTHORIZATION: Basic " + basic_auth')
           t = t.replace('sh(["git", "config", "http.extraheader", "AUTHORIZATION: bearer " + TOKEN], cwd=d)', 'sh(["git", "config", "http.extraheader", "AUTHORIZATION: Basic " + basic_auth], cwd=d)')
           compile(t, str(p), 'exec')
