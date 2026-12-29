@@ -129,49 +129,59 @@ except Exception as e:
 
 probe_url = FILES[0]["url"]
 import concurrent.futures
+from urllib.parse import urlparse
 
 
 def probe_one(ip):
     r = subprocess.run(
-        ["curl", "-4", "-sS", "-o", "/dev/null", "-w", "%{http_code}",
-         "--connect-timeout", "5", "--max-time", "10",
+        ["curl", "-4", "-sSL", "-o", "/dev/null", "-w", "%{http_code} %{url_effective}",
+         "--connect-timeout", "5", "--max-time", "18",
          "--resolve", "aka.doubaocdn.com:443:" + ip,
          "-r", "0-1023", probe_url],
         capture_output=True, text=True)
     return ip, r.stdout.strip()
 
 
-good_ips = []
+probed = []
 with concurrent.futures.ThreadPoolExecutor(max_workers=20) as ex:
-    for ip, code in ex.map(probe_one, KNOWN_IPS):
-        print("Probe IP", ip, "->", code, flush=True)
+    for ip, info in ex.map(probe_one, KNOWN_IPS):
+        parts = info.split(" ", 1)
+        code = parts[0] if parts else ""
+        final_host = urlparse(parts[1]).netloc if len(parts) > 1 and parts[1].startswith("http") else ""
+        print("Probe IP", ip, "->", code, "final_host:", final_host, flush=True)
         if code in ("200", "206"):
-            good_ips.append(ip)
-print("Reachable CDN IPs:", good_ips, flush=True)
+            probed.append((ip, final_host))
+
+good_ips = [ip for ip, _ in probed]
+print("Reachable CDN IPs (end-to-end):", good_ips, flush=True)
+if not good_ips:
+    good_ips = KNOWN_IPS
 assert good_ips, "No reachable CDN edge IP found!"
 
 for f in FILES:
     dest = root + "/dl/" + f["name"]
     ok = False
+    attempts = []
     for ip in good_ips:
-        for attempt in range(2):
-            if os.path.exists(dest):
-                os.remove(dest)
-            r = subprocess.run([
-                "curl", "-4", "-fsSL", "--connect-timeout", "10", "--max-time", "240",
-                "--resolve", "aka.doubaocdn.com:443:" + ip,
-                "-o", dest, f["url"]
-            ], capture_output=True, text=True)
-            if r.returncode == 0 and os.path.exists(dest):
-                sz = os.path.getsize(dest)
-                sha = sha256_of(dest)
-                if sz == f["size"] and sha == f["sha256"]:
-                    print("Downloaded", f["name"], "via IP", ip, "size", sz, "sha256", sha, flush=True)
-                    ok = True
-                    break
-            print("Retry download failed via", ip, "rc", r.returncode, r.stderr[-200:], flush=True)
-        if ok:
-            break
+        for _ in range(2):
+            attempts.append((ip, True))
+    attempts = attempts[::2] + attempts[1::2] + [(None, False)] * 4
+    for ip, pinned in attempts[:12]:
+        if os.path.exists(dest):
+            os.remove(dest)
+        cmd = ["curl", "-4", "-fsSL", "--connect-timeout", "8", "--max-time", "90", "-o", dest]
+        if pinned and ip:
+            cmd += ["--resolve", "aka.doubaocdn.com:443:" + ip]
+        cmd.append(f["url"])
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode == 0 and os.path.exists(dest):
+            sz = os.path.getsize(dest)
+            sha = sha256_of(dest)
+            if sz == f["size"] and sha == f["sha256"]:
+                print("Downloaded", f["name"], "via IP", ip, "size", sz, "sha256", sha, flush=True)
+                ok = True
+                break
+        print("Retry download failed via", ip, "rc", r.returncode, r.stderr[-200:], flush=True)
     assert ok, ("Failed to download with verified SHA256", f["name"])
 print("ALL CDN PAYLOADS SHA256 VERIFIED", flush=True)
 
