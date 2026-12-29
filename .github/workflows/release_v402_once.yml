@@ -14,11 +14,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Run release script
+      - name: Run release script and publish log branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_MSG: ${{ github.event.head_commit.message }}
         run: |
-          case "$HEAD_MSG" in "chore: cleanup V4.0.2 release workflow"*) echo "skip cleanup commit"; exit 0;; esac
-          case "$HEAD_MSG" in *"deploy MelodyMusic V4.0.2 website"*) echo "skip website commit"; exit 0;; esac
-          python3 tools/release_v402_once.py
+          case "$HEAD_MSG" in "chore: cleanup V4.0.2 release workflow"*) echo skip-cleanup; exit 0;; esac
+          case "$HEAD_MSG" in *"deploy MelodyMusic V4.0.2 website"*) echo skip-site; exit 0;; esac
+          set +e
+          python3 -u tools/release_v402_once.py > run_402.log 2>&1
+          RC=$?
+          cat run_402.log
+          echo "RC=$RC" > status.txt
+          mkdir -p /tmp/logrepo402
+          cd /tmp/logrepo402
+          git init -q
+          git config user.name bot
+          git config user.email bot@example.com
+          cp "$OLDPWD/run_402.log" run.log
+          cp "$OLDPWD/status.txt" status.txt
+          git add run.log status.txt
+          git commit -q -m 'v402 debug log'
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/iley127425658/melodymusic.git" HEAD:refs/heads/v402-debug || true
+          exit $RC

@@ -62,9 +62,10 @@ def sha256_of(p):
 def sh(args, cwd=None, check=True):
     r = subprocess.run([str(a) for a in args], cwd=cwd, capture_output=True, text=True)
     if check and r.returncode != 0:
-        print("FAILED CMD:", args, flush=True)
-        print("OUT:", r.stdout[-3000:], flush=True)
-        print("ERR:", r.stderr[-3000:], flush=True)
+        safe_args = [str(a).replace(TOKEN, "***") for a in args]
+        print("FAILED CMD:", safe_args, flush=True)
+        print("OUT:", r.stdout[-3000:].replace(TOKEN, "***"), flush=True)
+        print("ERR:", r.stderr[-3000:].replace(TOKEN, "***"), flush=True)
         raise RuntimeError("cmd failed rc=%d" % r.returncode)
     return r
 
@@ -112,7 +113,7 @@ os.makedirs(root + "/dl", exist_ok=True)
 # 1. Download & verify CDN payloads
 for f in FILES:
     dest = root + "/dl/" + f["name"]
-    sh(["curl", "-fsSL", "--retry", "4", "--retry-delay", "2", "-o", dest, f["url"]])
+    sh(["curl", "-fsSL", "--connect-timeout", "20", "--max-time", "180", "--retry", "3", "--retry-delay", "2", "-o", dest, f["url"]])
     sz = os.path.getsize(dest)
     sha = sha256_of(dest)
     print("Downloaded", f["name"], "size", sz, "sha256", sha, flush=True)
@@ -121,14 +122,16 @@ for f in FILES:
 print("ALL CDN PAYLOADS SHA256 VERIFIED", flush=True)
 
 # 2. Clone main and gh-pages
-remote_url = "https://x-access-token:" + TOKEN + "@github.com/" + REPO_FULL + ".git"
+public_url = "https://github.com/" + REPO_FULL + ".git"
 m_dir = root + "/main_repo"
 g_dir = root + "/gh_repo"
-sh(["git", "clone", "--branch", "main", "--depth", "5", remote_url, m_dir])
-sh(["git", "clone", "--branch", "gh-pages", "--depth", "5", remote_url, g_dir])
+auth_cfg = "http.extraheader=AUTHORIZATION: bearer " + TOKEN
+sh(["git", "-c", auth_cfg, "clone", "--branch", "main", "--depth", "5", public_url, m_dir])
+sh(["git", "-c", auth_cfg, "clone", "--branch", "gh-pages", "--depth", "5", public_url, g_dir])
 for d in (m_dir, g_dir):
     sh(["git", "config", "user.name", "github-actions[bot]"], cwd=d)
     sh(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], cwd=d)
+    sh(["git", "config", "http.extraheader", "AUTHORIZATION: bearer " + TOKEN], cwd=d)
 
 # 3. Apply source sync zip to main and push
 with zipfile.ZipFile(root + "/dl/sync_main_v402.zip") as z:
