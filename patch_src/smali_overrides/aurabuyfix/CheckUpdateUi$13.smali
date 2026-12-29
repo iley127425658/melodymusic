@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Laurabuyfix/CheckUpdateUi;->showError(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/lang/String;)V
+    value = Laurabuyfix/CheckUpdateUi;->showDownloadFailed(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;Ljava/lang/String;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,11 +17,26 @@
 .end annotation
 
 
-# direct methods
-.method constructor <init>()V
-    .locals 0
+# instance fields
+.field final synthetic val$ctx:Landroid/content/Context;
 
-    .line 519
+.field final synthetic val$info:Laurabuyfix/GhUpdater$Info;
+
+
+# direct methods
+.method constructor <init>(Landroid/content/Context;Laurabuyfix/GhUpdater$Info;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
+
+    .line 552
+    iput-object p1, p0, Laurabuyfix/CheckUpdateUi$13;->val$ctx:Landroid/content/Context;
+
+    iput-object p2, p0, Laurabuyfix/CheckUpdateUi$13;->val$info:Laurabuyfix/GhUpdater$Info;
+
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -30,21 +45,14 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .locals 0
+    .locals 1
 
-    .line 522
-    invoke-static {}, Laurabuyfix/CheckUpdateUi;->access$100()Landroid/app/Dialog;
+    .line 554
+    iget-object p1, p0, Laurabuyfix/CheckUpdateUi$13;->val$ctx:Landroid/content/Context;
 
-    move-result-object p1
+    iget-object v0, p0, Laurabuyfix/CheckUpdateUi$13;->val$info:Laurabuyfix/GhUpdater$Info;
 
-    if-eqz p1, :cond_0
+    invoke-static {p1, v0}, Laurabuyfix/CheckUpdateUi;->access$1600(Landroid/content/Context;Laurabuyfix/GhUpdater$Info;)V
 
-    invoke-static {}, Laurabuyfix/CheckUpdateUi;->access$100()Landroid/app/Dialog;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Landroid/app/Dialog;->dismiss()V
-
-    :cond_0
     return-void
 .end method

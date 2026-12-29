@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 184
+    .line 187
     iput-object p1, p0, Laurabuyfix/CheckUpdateUi$4;->val$dialog:Landroid/app/Dialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -41,14 +41,14 @@
 
 # virtual methods
 .method public onDismiss(Landroid/content/DialogInterface;)V
-    .locals 2
+    .locals 3
 
-    .line 187
+    .line 190
     const-class p1, Laurabuyfix/CheckUpdateUi;
 
     monitor-enter p1
 
-    .line 188
+    .line 191
     :try_start_0
     invoke-static {}, Laurabuyfix/CheckUpdateUi;->access$100()Landroid/app/Dialog;
 
@@ -56,20 +56,20 @@
 
     iget-object v1, p0, Laurabuyfix/CheckUpdateUi$4;->val$dialog:Landroid/app/Dialog;
 
+    const/4 v2, 0x0
+
     if-ne v0, v1, :cond_0
 
-    const/4 v0, 0x0
+    .line 192
+    invoke-static {v2}, Laurabuyfix/CheckUpdateUi;->access$102(Landroid/app/Dialog;)Landroid/app/Dialog;
 
-    .line 189
-    invoke-static {v0}, Laurabuyfix/CheckUpdateUi;->access$102(Landroid/app/Dialog;)Landroid/app/Dialog;
-
-    .line 191
+    .line 194
     :cond_0
     monitor-exit p1
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    .line 194
+    .line 196
     invoke-static {}, Laurabuyfix/CheckUpdateUi;->access$200()Landroid/os/Handler;
 
     move-result-object p1
@@ -78,12 +78,30 @@
 
     invoke-virtual {p1, v0}, Landroid/os/Handler;->removeCallbacksAndMessages(Ljava/lang/Object;)V
 
+    .line 197
+    invoke-static {}, Laurabuyfix/CheckUpdateUi;->access$300()Laurabuyfix/UpdateDownloader$Listener;
+
+    move-result-object p1
+
+    if-eqz p1, :cond_1
+
+    .line 198
+    invoke-static {}, Laurabuyfix/CheckUpdateUi;->access$300()Laurabuyfix/UpdateDownloader$Listener;
+
+    move-result-object p1
+
+    invoke-static {p1}, Laurabuyfix/UpdateDownloader;->detachListener(Laurabuyfix/UpdateDownloader$Listener;)V
+
+    .line 199
+    invoke-static {v2}, Laurabuyfix/CheckUpdateUi;->access$302(Laurabuyfix/UpdateDownloader$Listener;)Laurabuyfix/UpdateDownloader$Listener;
+
+    :cond_1
     return-void
 
     :catchall_0
     move-exception v0
 
-    .line 191
+    .line 194
     :try_start_1
     monitor-exit p1
     :try_end_1

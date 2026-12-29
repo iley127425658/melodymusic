@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 168
+    .line 171
     iput-object p1, p0, Laurabuyfix/CheckUpdateUi$3;->val$dialog:Landroid/app/Dialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public onClick(Landroid/view/View;)V
     .locals 0
 
-    .line 171
+    .line 174
     :try_start_0
     iget-object p1, p0, Laurabuyfix/CheckUpdateUi$3;->val$dialog:Landroid/app/Dialog;
 

@@ -22,10 +22,11 @@
 .method constructor <init>(Landroid/content/Context;Landroid/content/Context;)V
     .locals 0
 
-    .line 324
+    .line 334
     iput-object p2, p0, Laurabuyfix/CheckUpdateUi$7;->val$ctx:Landroid/content/Context;
 
     invoke-direct {p0, p1}, Landroid/widget/ScrollView;-><init>(Landroid/content/Context;)V
+    invoke-static/range {p0 .. p0}, Laurabuyfix/UiTextScale;->watch(Ljava/lang/Object;)V
 
     return-void
 .end method
@@ -35,12 +36,12 @@
 .method protected onMeasure(II)V
     .locals 4
 
-    .line 327
+    .line 337
     iget-object p2, p0, Laurabuyfix/CheckUpdateUi$7;->val$ctx:Landroid/content/Context;
 
     const/16 v0, 0xb4
 
-    invoke-static {p2, v0}, Laurabuyfix/CheckUpdateUi;->access$800(Landroid/content/Context;I)I
+    invoke-static {p2, v0}, Laurabuyfix/CheckUpdateUi;->access$900(Landroid/content/Context;I)I
 
     move-result p2
 
@@ -70,12 +71,12 @@
 
     const/high16 v0, -0x80000000
 
-    .line 328
+    .line 338
     invoke-static {p2, v0}, Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I
 
     move-result p2
 
-    .line 329
+    .line 339
     invoke-super {p0, p1, p2}, Landroid/widget/ScrollView;->onMeasure(II)V
 
     return-void

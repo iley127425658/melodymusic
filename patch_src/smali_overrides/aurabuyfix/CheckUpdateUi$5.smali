@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 251
+    .line 261
     iput-object p1, p0, Laurabuyfix/CheckUpdateUi$5;->val$body:Landroid/widget/LinearLayout;
 
     iput-object p2, p0, Laurabuyfix/CheckUpdateUi$5;->val$ctx:Landroid/content/Context;
@@ -47,13 +47,13 @@
 .method public onResult(Laurabuyfix/GhUpdater$Info;Ljava/lang/String;)V
     .locals 1
 
-    .line 254
+    .line 264
     invoke-static {}, Laurabuyfix/CheckUpdateUi;->access$100()Landroid/app/Dialog;
 
     move-result-object v0
 
-    .line 255
-    invoke-static {v0}, Laurabuyfix/CheckUpdateUi;->access$300(Landroid/app/Dialog;)Z
+    .line 265
+    invoke-static {v0}, Laurabuyfix/CheckUpdateUi;->access$400(Landroid/app/Dialog;)Z
 
     move-result v0
 
@@ -72,32 +72,22 @@
     :cond_0
     if-eqz p1, :cond_3
 
-    .line 257
+    .line 267
     iget-object p2, p1, Laurabuyfix/GhUpdater$Info;->repoFullName:Ljava/lang/String;
 
     if-eqz p2, :cond_1
 
     iget-object p2, p1, Laurabuyfix/GhUpdater$Info;->repoFullName:Ljava/lang/String;
 
-    invoke-static {p2}, Laurabuyfix/CheckUpdateUi;->access$402(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {p2}, Laurabuyfix/CheckUpdateUi;->access$502(Ljava/lang/String;)Ljava/lang/String;
 
-    .line 258
+    .line 268
     :cond_1
     iget-boolean p2, p1, Laurabuyfix/GhUpdater$Info;->newer:Z
 
     if-eqz p2, :cond_2
 
-    .line 259
-    iget-object p2, p0, Laurabuyfix/CheckUpdateUi$5;->val$ctx:Landroid/content/Context;
-
-    iget-object v0, p0, Laurabuyfix/CheckUpdateUi$5;->val$body:Landroid/widget/LinearLayout;
-
-    invoke-static {p2, v0, p1}, Laurabuyfix/CheckUpdateUi;->access$500(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
-
-    goto :goto_0
-
-    .line 261
-    :cond_2
+    .line 269
     iget-object p2, p0, Laurabuyfix/CheckUpdateUi$5;->val$ctx:Landroid/content/Context;
 
     iget-object v0, p0, Laurabuyfix/CheckUpdateUi$5;->val$body:Landroid/widget/LinearLayout;
@@ -106,13 +96,23 @@
 
     goto :goto_0
 
-    .line 264
+    .line 271
+    :cond_2
+    iget-object p2, p0, Laurabuyfix/CheckUpdateUi$5;->val$ctx:Landroid/content/Context;
+
+    iget-object v0, p0, Laurabuyfix/CheckUpdateUi$5;->val$body:Landroid/widget/LinearLayout;
+
+    invoke-static {p2, v0, p1}, Laurabuyfix/CheckUpdateUi;->access$700(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
+
+    goto :goto_0
+
+    .line 274
     :cond_3
     iget-object p1, p0, Laurabuyfix/CheckUpdateUi$5;->val$ctx:Landroid/content/Context;
 
     iget-object v0, p0, Laurabuyfix/CheckUpdateUi$5;->val$body:Landroid/widget/LinearLayout;
 
-    invoke-static {p1, v0, p2}, Laurabuyfix/CheckUpdateUi;->access$700(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/lang/String;)V
+    invoke-static {p1, v0, p2}, Laurabuyfix/CheckUpdateUi;->access$800(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/lang/String;)V
 
     :cond_4
     :goto_0

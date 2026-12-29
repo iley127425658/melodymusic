@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 102
+    .line 105
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,14 +32,14 @@
 .method public onClick(Landroid/view/View;)V
     .locals 0
 
-    .line 105
+    .line 108
     invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
 
     move-result-object p1
 
     if-eqz p1, :cond_0
 
-    .line 106
+    .line 109
     invoke-static {p1}, Laurabuyfix/CheckUpdateUi;->openDialog(Landroid/content/Context;)V
 
     :cond_0

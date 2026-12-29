@@ -25,7 +25,7 @@
 .method constructor <init>(Laurabuyfix/CheckUpdateUi$1;)V
     .locals 0
 
-    .line 71
+    .line 74
     iput-object p1, p0, Laurabuyfix/CheckUpdateUi$1$2;->this$0:Laurabuyfix/CheckUpdateUi$1;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V

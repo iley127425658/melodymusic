@@ -1,7 +1,6 @@
 package aurabuyfix;
 
 import android.app.Activity;
-import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -51,6 +50,7 @@ public final class GhUpdater {
         public String apkUrl = "";
         public String assetName = "";
         public long apkSize = 0L;
+        public String sha256 = "";
         public String notes = "";
         public String htmlUrl = "";
         public String repoFullName = "";
@@ -96,7 +96,7 @@ public final class GhUpdater {
 
     public static String fetchNativeJson(Object channelObj) {
         Context ctx = appContext();
-        String localVn = ctx != null ? AppVer.currentVersionName(ctx) : "V4.0.2-qq";
+        String localVn = ctx != null ? AppVer.currentVersionName(ctx) : "V4.1.0-qq";
         long localVc = ctx != null ? AppVer.currentVersionCode(ctx) : 3000206L;
         try {
             Info info = fetchLatest(ctx, localVn, localVc);
@@ -270,6 +270,7 @@ public final class GhUpdater {
             cand.apkUrl = apkAsset.optString("browser_download_url", "");
             cand.assetName = assetName;
             cand.apkSize = apkAsset.optLong("size", 0L);
+            cand.sha256 = extractSha256(r, apkAsset, assetName);
             cand.notes = cleanNotes(r.optString("body", ""));
             cand.htmlUrl = r.optString("html_url", "");
             cand.repoFullName = fullRepo;
@@ -548,91 +549,44 @@ public final class GhUpdater {
         return sb.toString();
     }
 
-    // =====================================================================
-    // In-app APK download + progress query + installer launch (DownloadManager)
-    // =====================================================================
-
-    public static long startDownload(Context ctx, Info info) throws Exception {
-        DownloadManager dm = (DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
-        if (dm == null) throw new IllegalStateException("系统下载服务不可用");
-        Uri uri = Uri.parse(info.apkUrl);
-        DownloadManager.Request req = new DownloadManager.Request(uri);
-        String verLabel = info.versionName != null ? info.versionName : info.remoteRawTag;
-        req.setTitle("MelodyMusic v" + verLabel);
-        req.setDescription("下载更新");
-        req.setMimeType("application/vnd.android.package-archive");
-        req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-        // Prefer remote versionName in filename; honor channel suffix in asset name if present
-        String fname;
-        if (info.assetName != null && info.assetName.toLowerCase().endsWith(".apk")
-                && info.assetName.startsWith("MelodyMusic")) {
-            fname = info.assetName;
-        } else {
-            fname = AppVer.apkFileName(ctx, verLabel);
-        }
-        req.setDestinationInExternalFilesDir(ctx, Environment.DIRECTORY_DOWNLOADS, fname);
-        return dm.enqueue(req);
-    }
-
-    public static final class Progress {
-        public long id = -1L;
-        public int status = -1;
-        public long downloaded = 0L;
-        public long total = 0L;
-        public int percent = 0;
-        public boolean found = false;
-    }
-
-    public static Progress queryDownload(Context ctx, long downloadId) {
-        Progress p = new Progress();
-        p.id = downloadId;
-        DownloadManager dm = (DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
-        if (dm == null || downloadId < 0) return p;
-        Cursor c = null;
+    private static String extractSha256(JSONObject releaseJson, JSONObject assetJson, String assetName) {
         try {
-            DownloadManager.Query q = new DownloadManager.Query().setFilterById(downloadId);
-            c = dm.query(q);
-            if (c != null && c.moveToFirst()) {
-                p.found = true;
-                int stIdx = c.getColumnIndex(DownloadManager.COLUMN_STATUS);
-                if (stIdx >= 0) p.status = c.getInt(stIdx);
-                int dlIdx = c.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR);
-                if (dlIdx >= 0) p.downloaded = c.getLong(dlIdx);
-                int ttIdx = c.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES);
-                if (ttIdx >= 0) p.total = c.getLong(ttIdx);
-                if (p.total > 0) {
-                    int pct = (int) (p.downloaded * 100L / p.total);
-                    p.percent = pct < 0 ? 0 : (pct > 100 ? 100 : pct);
-                } else if (p.status == DownloadManager.STATUS_SUCCESSFUL) {
-                    p.percent = 100;
+            String dg = assetJson != null ? assetJson.optString("digest", "") : "";
+            if (dg != null && dg.startsWith("sha256:")) {
+                String hex = dg.substring(7).trim();
+                if (hex.matches("[0-9a-fA-F]{64}")) return hex.toLowerCase(java.util.Locale.US);
+            }
+            String body = releaseJson != null ? releaseJson.optString("body", "") : "";
+            if (body != null && body.length() > 0) {
+                String[] lines = body.split("\n");
+                for (String ln : lines) {
+                    if (assetName != null && ln.contains(assetName)) {
+                        String found = findShaHex(ln);
+                        if (found != null) return found;
+                    }
                 }
+                for (String ln : lines) {
+                    if (ln.toLowerCase(java.util.Locale.US).contains("sha")) {
+                        String found = findShaHex(ln);
+                        if (found != null) return found;
+                    }
+                }
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)\\b[0-9a-f]{64}\\b").matcher(body);
+                String firstVal = null;
+                int cnt = 0;
+                while (m.find()) { cnt++; if (firstVal == null) firstVal = m.group(); if (cnt > 1) break; }
+                if (cnt == 1 && firstVal != null) return firstVal.toLowerCase(java.util.Locale.US);
             }
-        } catch (Throwable ignored) {
-        } finally {
-            if (c != null) {
-                try { c.close(); } catch (Throwable ignored) {}
-            }
-        }
-        return p;
-    }
-
-    public static void removeDownload(Context ctx, long downloadId) {
-        try {
-            DownloadManager dm = (DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
-            if (dm != null && downloadId >= 0) dm.remove(downloadId);
         } catch (Throwable ignored) {}
+        return "";
     }
 
-    public static void launchInstall(Context ctx, long downloadId) throws Exception {
-        DownloadManager dm = (DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
-        if (dm == null) throw new IllegalStateException("下载服务不可用");
-        Uri uri = dm.getUriForDownloadedFile(downloadId);
-        if (uri == null) {
-            throw new IllegalStateException("未找到已下载的安装包文件");
-        }
-        Intent it = new Intent(Intent.ACTION_VIEW);
-        it.setDataAndType(uri, "application/vnd.android.package-archive");
-        it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        ctx.startActivity(it);
+    private static String findShaHex(String text) {
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)\\b[0-9a-f]{64}\\b").matcher(text);
+            if (m.find()) return m.group().toLowerCase(java.util.Locale.US);
+        } catch (Throwable ignored) {}
+        return null;
     }
+
 }

@@ -149,26 +149,15 @@ public final class DesignTokens {
     }
 
     public static float uiScale(Context c) {
-        float ratio = sUiScale;
-        float cd = sComposeDensity;
-        if (cd > 0.5f) {
-            float sd = sysDensity(c);
-            if (sd > 0.5f) {
-                float r = cd / sd;
-                if (r > 0.6f && r < 1.8f) ratio = r;
-            }
-        }
-        if (ratio < 0.65f || ratio > 1.8f) ratio = 1.0f;
-        sUiScale = ratio;
-        return ratio;
+        return UiTextScale.scale(c);
     }
 
     public static int dp(Context c, float dp) {
-        return Math.round(dp * sysDensity(c) * uiScale(c));
+        return Math.round(dp * sysDensity(c));
     }
 
     public static float dpf(Context c, float dp) {
-        return dp * sysDensity(c) * uiScale(c);
+        return dp * sysDensity(c);
     }
 
     public static int cardRadiusPx(Context c) {
@@ -189,25 +178,26 @@ public final class DesignTokens {
 
     /** Normalize superellipse/rounded radius into 24dp card or 12dp inner radius (px). */
     public static float normRadPx(Context c, float px) {
-        float sys = sysDensity(c) * uiScale(c);
+        float sys = sysDensity(c);
         float dpVal = sys > 0.1f ? px / sys : 24.0f;
         return (dpVal < 14.0f) ? innerRadiusPx(c) : cardRadiusPx(c);
     }
 
     public static float normRadPxNoCtx(float px) {
-        float sd = sysDensity(null) * sUiScale;
+        float sd = sysDensity(null);
         return (px / Math.max(0.5f, sd) < 14.0f) ? (RADIUS_INNER * sd) : (RADIUS_CARD * sd);
     }
 
     /** Normalize text size: eliminate half-pixel sizes, enforce >=11sp floor, follow ui_scale & fontScale. */
     public static float sp(float sp) {
-        float base = sp;
-        if (base < 11.0f) base = 11.0f;
-        else if (base < 11.75f) base = 12.0f;
-        else base = Math.round(base);
-        float fs = sComposeFontScale;
-        if (fs < 0.8f || fs > 2.0f) fs = 1.0f;
-        return base * sUiScale * fs;
+        float base = sp < 11.0f ? 11.0f : (sp < 11.75f ? 12.0f : Math.round(sp));
+        float s = UiTextScale.scale(null);
+        float out = base * s;
+        if (Math.abs(s - 1.0f) > 0.001f) {
+            float fl = base >= 16f ? 10f : (base >= 11f ? 11f : 9f);
+            if (out < fl) out = fl;
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------
@@ -519,7 +509,7 @@ public final class DesignTokens {
     /** Handles NativeGlassView iconMode 1 (back) and 2 (refresh); returns true when drawn. */
     public static boolean drawStandardIcon(Canvas canvas, int mode, float cx, float cy, int color, float angleDeg) {
         if (canvas == null || (mode != 1 && mode != 2)) return false;
-        float baseScale = sysDensity(null) * sUiScale;
+        float baseScale = sysDensity(null);
         float unit = (22.0f * baseScale) / 24.0f;
         canvas.save();
         canvas.translate(cx, cy);
@@ -560,7 +550,7 @@ public final class DesignTokens {
     /** Unified BackArrowView drawing: same chevron geometry & 2.4 stroke as NativeGlassView icon 1. */
     public static void drawBackArrow(Canvas canvas, int w, int h, Paint paint) {
         if (canvas == null || w <= 0 || h <= 0) return;
-        float baseScale = sysDensity(null) * sUiScale;
+        float baseScale = sysDensity(null);
         float size = 22.0f * baseScale;
         if (paint != null) {
             paint.setStyle(Paint.Style.STROKE);
@@ -694,9 +684,9 @@ public final class DesignTokens {
             }
             tv.setTextSize(0, sp(14f) * sysDensity(ctx));
             int kind = label.indexOf("随机") >= 0 ? 1 : (label.startsWith("播放") ? 0 : 2);
-            int iconPxTmp = Math.max(1, Math.round(17f * sysDensity(ctx) * uiScale(ctx)));
+            int iconPxTmp = Math.max(1, Math.round(17f * sysDensity(ctx)));
             GlyphDrawable icon = new GlyphDrawable(kind, tv.getCurrentTextColor(), iconPxTmp);
-            int iconPx = Math.max(1, Math.round(17f * sysDensity(ctx) * uiScale(ctx)));
+            int iconPx = Math.max(1, Math.round(17f * sysDensity(ctx)));
             icon.setBounds(0, 0, iconPx, iconPx);
             tv.setCompoundDrawablesWithIntrinsicBounds(icon, null, null, null);
             tv.setCompoundDrawablePadding(dp(ctx, 6f));
@@ -980,7 +970,7 @@ public final class DesignTokens {
             int skH = shimmerHighlight(dark);
             Context c = getTopContext();
             float scale = uiScale(c);
-            if (scale < 0.65f) scale = 1.0f;
+            if (scale < 0.4f || scale > 2.0f) scale = 1.0f;
             String radiusPx = Math.round(24f * (c != null ? sysDensity(c) : 1f)) + "px";
 
             String overrideCss =

@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Laurabuyfix/CheckUpdateUi;->showDownloadedActions(Landroid/content/Context;Landroid/widget/LinearLayout;JLaurabuyfix/GhUpdater$Info;)V
+    value = Laurabuyfix/CheckUpdateUi;->attachDownloadUi(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;Z)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,13 +18,13 @@
 
 
 # instance fields
-.field final synthetic val$ctx:Landroid/content/Context;
+.field final synthetic val$cancelBtn:Landroid/widget/TextView;
 
-.field final synthetic val$dlId:J
+.field final synthetic val$head:Landroid/widget/TextView;
 
 
 # direct methods
-.method constructor <init>(Landroid/content/Context;J)V
+.method constructor <init>(Landroid/widget/TextView;Landroid/widget/TextView;)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -32,10 +32,10 @@
         }
     .end annotation
 
-    .line 476
-    iput-object p1, p0, Laurabuyfix/CheckUpdateUi$11;->val$ctx:Landroid/content/Context;
+    .line 445
+    iput-object p1, p0, Laurabuyfix/CheckUpdateUi$11;->val$head:Landroid/widget/TextView;
 
-    iput-wide p2, p0, Laurabuyfix/CheckUpdateUi$11;->val$dlId:J
+    iput-object p2, p0, Laurabuyfix/CheckUpdateUi$11;->val$cancelBtn:Landroid/widget/TextView;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -45,50 +45,32 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .locals 3
+    .locals 1
 
-    .line 480
-    :try_start_0
-    iget-object p1, p0, Laurabuyfix/CheckUpdateUi$11;->val$ctx:Landroid/content/Context;
-
-    iget-wide v0, p0, Laurabuyfix/CheckUpdateUi$11;->val$dlId:J
-
-    invoke-static {p1, v0, v1}, Laurabuyfix/GhUpdater;->launchInstall(Landroid/content/Context;J)V
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
-
-    goto :goto_0
-
-    :catch_0
-    move-exception p1
-
-    .line 482
-    iget-object v0, p0, Laurabuyfix/CheckUpdateUi$11;->val$ctx:Landroid/content/Context;
-
-    new-instance v1, Ljava/lang/StringBuilder;
-
-    const-string v2, "\u6253\u5f00\u5b89\u88c5\u5668\u5931\u8d25\uff1a"
-
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    invoke-virtual {p1}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    .line 447
+    invoke-static {}, Laurabuyfix/UpdateDownloader;->current()Laurabuyfix/UpdateDownloader;
 
     move-result-object p1
 
-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    if-eqz p1, :cond_0
 
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    .line 448
+    invoke-virtual {p1}, Laurabuyfix/UpdateDownloader;->cancel()V
 
-    move-result-object p1
+    .line 449
+    :cond_0
+    iget-object p1, p0, Laurabuyfix/CheckUpdateUi$11;->val$head:Landroid/widget/TextView;
 
-    const/4 v1, 0x1
+    const-string v0, "\u6b63\u5728\u53d6\u6d88\u2026"
 
-    invoke-static {v0, p1, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    invoke-virtual {p1, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    move-result-object p1
+    .line 450
+    iget-object p1, p0, Laurabuyfix/CheckUpdateUi$11;->val$cancelBtn:Landroid/widget/TextView;
 
-    invoke-virtual {p1}, Landroid/widget/Toast;->show()V
+    const/4 v0, 0x0
 
-    :goto_0
+    invoke-virtual {p1, v0}, Landroid/widget/TextView;->setEnabled(Z)V
+
     return-void
 .end method

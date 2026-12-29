@@ -34,16 +34,20 @@
 
 .field private static sDialog:Landroid/app/Dialog;
 
+.field private static sDlListener:Laurabuyfix/UpdateDownloader$Listener;
+
 .field private static sHandler:Landroid/os/Handler;
 
 .field private static sInstallAutoFired:Z
+
+.field private static sLastInfo:Laurabuyfix/GhUpdater$Info;
 
 
 # direct methods
 .method static constructor <clinit>()V
     .locals 2
 
-    .line 46
+    .line 47
     new-instance v0, Landroid/os/Handler;
 
     invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
@@ -56,17 +60,25 @@
 
     const-wide/16 v0, -0x1
 
-    .line 47
+    .line 48
     sput-wide v0, Laurabuyfix/CheckUpdateUi;->sActiveDownloadId:J
 
-    .line 48
+    const/4 v0, 0x0
+
+    .line 49
+    sput-object v0, Laurabuyfix/CheckUpdateUi;->sDlListener:Laurabuyfix/UpdateDownloader$Listener;
+
+    .line 50
+    sput-object v0, Laurabuyfix/CheckUpdateUi;->sLastInfo:Laurabuyfix/GhUpdater$Info;
+
+    .line 51
     const-string v0, "iley127425658"
 
     sput-object v0, Laurabuyfix/CheckUpdateUi;->sActiveRepo:Ljava/lang/String;
 
     const/4 v0, 0x0
 
-    .line 49
+    .line 52
     sput-boolean v0, Laurabuyfix/CheckUpdateUi;->sInstallAutoFired:Z
 
     return-void
@@ -75,7 +87,7 @@
 .method private constructor <init>()V
     .locals 0
 
-    .line 51
+    .line 54
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -84,7 +96,7 @@
 .method static synthetic access$000(Landroid/content/Context;)Landroid/widget/TextView;
     .locals 0
 
-    .line 30
+    .line 31
     invoke-static {p0}, Laurabuyfix/CheckUpdateUi;->buildPillButton(Landroid/content/Context;)Landroid/widget/TextView;
 
     move-result-object p0
@@ -95,16 +107,34 @@
 .method static synthetic access$100()Landroid/app/Dialog;
     .locals 1
 
-    .line 30
+    .line 31
     sget-object v0, Laurabuyfix/CheckUpdateUi;->sDialog:Landroid/app/Dialog;
 
     return-object v0
 .end method
 
-.method static synthetic access$1000(J)Ljava/lang/String;
+.method static synthetic access$1000(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
     .locals 0
 
-    .line 30
+    .line 31
+    invoke-static {p0, p1, p2}, Laurabuyfix/CheckUpdateUi;->beginDownload(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
+
+    return-void
+.end method
+
+.method static synthetic access$102(Landroid/app/Dialog;)Landroid/app/Dialog;
+    .locals 0
+
+    .line 31
+    sput-object p0, Laurabuyfix/CheckUpdateUi;->sDialog:Landroid/app/Dialog;
+
+    return-object p0
+.end method
+
+.method static synthetic access$1100(J)Ljava/lang/String;
+    .locals 0
+
+    .line 31
     invoke-static {p0, p1}, Laurabuyfix/CheckUpdateUi;->mb(J)Ljava/lang/String;
 
     move-result-object p0
@@ -112,108 +142,64 @@
     return-object p0
 .end method
 
-.method static synthetic access$102(Landroid/app/Dialog;)Landroid/app/Dialog;
-    .locals 0
-
-    .line 30
-    sput-object p0, Laurabuyfix/CheckUpdateUi;->sDialog:Landroid/app/Dialog;
-
-    return-object p0
-.end method
-
-.method static synthetic access$1100()Z
+.method static synthetic access$1200()Z
     .locals 1
 
-    .line 30
+    .line 31
     sget-boolean v0, Laurabuyfix/CheckUpdateUi;->sInstallAutoFired:Z
 
     return v0
 .end method
 
-.method static synthetic access$1102(Z)Z
+.method static synthetic access$1202(Z)Z
     .locals 0
 
-    .line 30
+    .line 31
     sput-boolean p0, Laurabuyfix/CheckUpdateUi;->sInstallAutoFired:Z
 
     return p0
 .end method
 
-.method static synthetic access$1200(Landroid/content/Context;Landroid/widget/LinearLayout;J)V
+.method static synthetic access$1300(Landroid/content/Context;Ljava/lang/Exception;)V
     .locals 0
 
-    .line 30
-    invoke-static {p0, p1, p2, p3}, Laurabuyfix/CheckUpdateUi;->doInstall(Landroid/content/Context;Landroid/widget/LinearLayout;J)V
+    .line 31
+    invoke-static {p0, p1}, Laurabuyfix/CheckUpdateUi;->handleInstallError(Landroid/content/Context;Ljava/lang/Exception;)V
 
     return-void
 .end method
 
-.method static synthetic access$1300(Landroid/content/Context;Landroid/widget/LinearLayout;JLaurabuyfix/GhUpdater$Info;)V
+.method static synthetic access$1400(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/io/File;Laurabuyfix/GhUpdater$Info;)V
     .locals 0
 
-    .line 30
-    invoke-static {p0, p1, p2, p3, p4}, Laurabuyfix/CheckUpdateUi;->showDownloadedActions(Landroid/content/Context;Landroid/widget/LinearLayout;JLaurabuyfix/GhUpdater$Info;)V
+    .line 31
+    invoke-static {p0, p1, p2, p3}, Laurabuyfix/CheckUpdateUi;->showDownloadedActions(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/io/File;Laurabuyfix/GhUpdater$Info;)V
 
     return-void
 .end method
 
-.method static synthetic access$1400(Landroid/widget/LinearLayout;)V
+.method static synthetic access$1500(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;Ljava/lang/String;)V
     .locals 0
 
-    .line 30
-    invoke-static {p0}, Laurabuyfix/CheckUpdateUi;->clearBody(Landroid/widget/LinearLayout;)V
+    .line 31
+    invoke-static {p0, p1, p2, p3}, Laurabuyfix/CheckUpdateUi;->showDownloadFailed(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;Ljava/lang/String;)V
 
     return-void
 .end method
 
-.method static synthetic access$1500(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
+.method static synthetic access$1600(Landroid/content/Context;Laurabuyfix/GhUpdater$Info;)V
     .locals 0
 
-    .line 30
-    invoke-static {p0, p1, p2, p3}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
+    .line 31
+    invoke-static {p0, p1}, Laurabuyfix/CheckUpdateUi;->openReleasePage(Landroid/content/Context;Laurabuyfix/GhUpdater$Info;)V
 
-    move-result-object p0
-
-    return-object p0
+    return-void
 .end method
 
-.method static synthetic access$1600(Landroid/content/Context;I)Landroid/view/View;
+.method static synthetic access$1700(Landroid/content/Context;Landroid/widget/LinearLayout;)V
     .locals 0
 
-    .line 30
-    invoke-static {p0, p1}, Laurabuyfix/CheckUpdateUi;->spacer(Landroid/content/Context;I)Landroid/view/View;
-
-    move-result-object p0
-
-    return-object p0
-.end method
-
-.method static synthetic access$1700(Landroid/content/Context;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/TextView;
-    .locals 0
-
-    .line 30
-    invoke-static {p0, p1, p2}, Laurabuyfix/CheckUpdateUi;->primaryButton(Landroid/content/Context;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/TextView;
-
-    move-result-object p0
-
-    return-object p0
-.end method
-
-.method static synthetic access$1800(Landroid/content/Context;I)Landroid/widget/LinearLayout$LayoutParams;
-    .locals 0
-
-    .line 30
-    invoke-static {p0, p1}, Laurabuyfix/CheckUpdateUi;->btnLp(Landroid/content/Context;I)Landroid/widget/LinearLayout$LayoutParams;
-
-    move-result-object p0
-
-    return-object p0
-.end method
-
-.method static synthetic access$1900(Landroid/content/Context;Landroid/widget/LinearLayout;)V
-    .locals 0
-
-    .line 30
+    .line 31
     invoke-static {p0, p1}, Laurabuyfix/CheckUpdateUi;->startCheckUi(Landroid/content/Context;Landroid/widget/LinearLayout;)V
 
     return-void
@@ -222,16 +208,34 @@
 .method static synthetic access$200()Landroid/os/Handler;
     .locals 1
 
-    .line 30
+    .line 31
     sget-object v0, Laurabuyfix/CheckUpdateUi;->sHandler:Landroid/os/Handler;
 
     return-object v0
 .end method
 
-.method static synthetic access$300(Landroid/app/Dialog;)Z
+.method static synthetic access$300()Laurabuyfix/UpdateDownloader$Listener;
+    .locals 1
+
+    .line 31
+    sget-object v0, Laurabuyfix/CheckUpdateUi;->sDlListener:Laurabuyfix/UpdateDownloader$Listener;
+
+    return-object v0
+.end method
+
+.method static synthetic access$302(Laurabuyfix/UpdateDownloader$Listener;)Laurabuyfix/UpdateDownloader$Listener;
     .locals 0
 
-    .line 30
+    .line 31
+    sput-object p0, Laurabuyfix/CheckUpdateUi;->sDlListener:Laurabuyfix/UpdateDownloader$Listener;
+
+    return-object p0
+.end method
+
+.method static synthetic access$400(Landroid/app/Dialog;)Z
+    .locals 0
+
+    .line 31
     invoke-static {p0}, Laurabuyfix/CheckUpdateUi;->alive(Landroid/app/Dialog;)Z
 
     move-result p0
@@ -239,46 +243,46 @@
     return p0
 .end method
 
-.method static synthetic access$402(Ljava/lang/String;)Ljava/lang/String;
+.method static synthetic access$502(Ljava/lang/String;)Ljava/lang/String;
     .locals 0
 
-    .line 30
+    .line 31
     sput-object p0, Laurabuyfix/CheckUpdateUi;->sActiveRepo:Ljava/lang/String;
 
     return-object p0
 .end method
 
-.method static synthetic access$500(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
+.method static synthetic access$600(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
     .locals 0
 
-    .line 30
+    .line 31
     invoke-static {p0, p1, p2}, Laurabuyfix/CheckUpdateUi;->showUpdateAvailable(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
 
     return-void
 .end method
 
-.method static synthetic access$600(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
+.method static synthetic access$700(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
     .locals 0
 
-    .line 30
+    .line 31
     invoke-static {p0, p1, p2}, Laurabuyfix/CheckUpdateUi;->showLatest(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
 
     return-void
 .end method
 
-.method static synthetic access$700(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/lang/String;)V
+.method static synthetic access$800(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/lang/String;)V
     .locals 0
 
-    .line 30
+    .line 31
     invoke-static {p0, p1, p2}, Laurabuyfix/CheckUpdateUi;->showError(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/lang/String;)V
 
     return-void
 .end method
 
-.method static synthetic access$800(Landroid/content/Context;I)I
+.method static synthetic access$900(Landroid/content/Context;I)I
     .locals 0
 
-    .line 30
+    .line 31
     invoke-static {p0, p1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result p0
@@ -286,21 +290,12 @@
     return p0
 .end method
 
-.method static synthetic access$900(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
-    .locals 0
-
-    .line 30
-    invoke-static {p0, p1, p2}, Laurabuyfix/CheckUpdateUi;->beginDownload(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
-
-    return-void
-.end method
-
 .method private static alive(Landroid/app/Dialog;)Z
     .locals 1
 
     if-eqz p0, :cond_0
 
-    .line 219
+    .line 229
     invoke-virtual {p0}, Landroid/app/Dialog;->isShowing()Z
 
     move-result v0
@@ -322,220 +317,410 @@
     return p0
 .end method
 
-.method private static beginDownload(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
-    .locals 10
+.method private static attachDownloadUi(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;Z)V
+    .locals 16
 
-    .line 379
-    :try_start_0
-    invoke-static {p0, p2}, Laurabuyfix/GhUpdater;->startDownload(Landroid/content/Context;Laurabuyfix/GhUpdater$Info;)J
+    move-object/from16 v9, p0
 
-    move-result-wide v3
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+    move-object/from16 v10, p1
 
-    .line 384
-    sput-wide v3, Laurabuyfix/CheckUpdateUi;->sActiveDownloadId:J
+    move-object/from16 v11, p2
+
+    .line 393
+    invoke-static/range {p1 .. p1}, Laurabuyfix/CheckUpdateUi;->clearBody(Landroid/widget/LinearLayout;)V
+
+    .line 394
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    const-string v1, "\u6b63\u5728\u51c6\u5907\u4e0b\u8f7d "
+
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    iget-object v1, v11, Laurabuyfix/GhUpdater$Info;->versionName:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v1, "\u2026"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const/high16 v1, 0x41800000    # 16.0f
+
+    const v2, -0xd9ddc8
+
+    invoke-static {v9, v0, v1, v2}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
+
+    move-result-object v6
+
+    const/4 v0, 0x1
+
+    const/4 v1, 0x0
+
+    .line 395
+    invoke-virtual {v6, v1, v0}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
+
+    .line 396
+    invoke-virtual {v10, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 398
+    new-instance v3, Landroid/widget/ProgressBar;
+
+    const v0, 0x1010078
+
+    invoke-direct {v3, v9, v1, v0}, Landroid/widget/ProgressBar;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V
+
+    const/16 v0, 0x64
+
+    .line 399
+    invoke-virtual {v3, v0}, Landroid/widget/ProgressBar;->setMax(I)V
 
     const/4 v0, 0x0
 
-    .line 385
-    sput-boolean v0, Laurabuyfix/CheckUpdateUi;->sInstallAutoFired:Z
+    .line 400
+    invoke-virtual {v3, v0}, Landroid/widget/ProgressBar;->setProgress(I)V
 
-    .line 388
-    invoke-static {p1}, Laurabuyfix/CheckUpdateUi;->clearBody(Landroid/widget/LinearLayout;)V
+    .line 402
+    :try_start_0
+    invoke-static {v2}, Landroid/content/res/ColorStateList;->valueOf(I)Landroid/content/res/ColorStateList;
 
-    .line 389
+    move-result-object v1
+
+    invoke-virtual {v3, v1}, Landroid/widget/ProgressBar;->setProgressTintList(Landroid/content/res/ColorStateList;)V
+
+    const v1, -0xf110a
+
+    .line 403
+    invoke-static {v1}, Landroid/content/res/ColorStateList;->valueOf(I)Landroid/content/res/ColorStateList;
+
+    move-result-object v1
+
+    invoke-virtual {v3, v1}, Landroid/widget/ProgressBar;->setProgressBackgroundTintList(Landroid/content/res/ColorStateList;)V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    .line 405
+    :catchall_0
+    new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/16 v4, 0x8
+
+    .line 406
+    invoke-static {v9, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v5
+
+    const/4 v7, -0x1
+
+    invoke-direct {v1, v7, v5}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    const/16 v5, 0x12
+
+    .line 407
+    invoke-static {v9, v5}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v5
+
+    iput v5, v1, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
+
+    const/16 v5, 0xc
+
+    .line 408
+    invoke-static {v9, v5}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v5
+
+    iput v5, v1, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
+
+    .line 409
+    invoke-virtual {v10, v3, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 411
     new-instance v1, Ljava/lang/StringBuilder;
 
-    const-string v2, "\u6b63\u5728\u4e0b\u8f7d "
+    const-string v5, "0%   \u00b7   0.0 / "
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {v1, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    iget-object v2, p2, Laurabuyfix/GhUpdater$Info;->versionName:Ljava/lang/String;
+    iget-wide v12, v11, Laurabuyfix/GhUpdater$Info;->apkSize:J
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-static {v12, v13}, Laurabuyfix/CheckUpdateUi;->mb(J)Ljava/lang/String;
 
-    const-string v2, "\u2026"
+    move-result-object v5
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v5, " MB"
+
+    invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v1
 
-    const/high16 v2, 0x41800000    # 16.0f
+    const/high16 v5, 0x41500000    # 13.0f
 
-    const v5, -0xd9ddc8
+    invoke-static {v9, v1, v5, v2}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
 
-    invoke-static {p0, v1, v2, v5}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
+    move-result-object v5
 
-    move-result-object v7
+    .line 412
+    invoke-virtual {v10, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    const/4 v1, 0x1
+    .line 414
+    const-string v1, ""
 
-    const/4 v2, 0x0
+    const/high16 v2, 0x41380000    # 11.5f
 
-    .line 390
-    invoke-virtual {v7, v2, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
+    const v8, -0x82876e
 
-    .line 391
-    invoke-virtual {p1, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    invoke-static {v9, v1, v2, v8}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
 
-    .line 393
-    new-instance v6, Landroid/widget/ProgressBar;
+    move-result-object v12
 
-    const v1, 0x1010078
+    .line 415
+    new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-direct {v6, p0, v2, v1}, Landroid/widget/ProgressBar;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V
+    const/4 v13, -0x2
 
-    const/16 v1, 0x64
+    invoke-direct {v1, v7, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 394
-    invoke-virtual {v6, v1}, Landroid/widget/ProgressBar;->setMax(I)V
+    const/4 v14, 0x6
 
-    .line 395
-    invoke-virtual {v6, v0}, Landroid/widget/ProgressBar;->setProgress(I)V
+    .line 417
+    invoke-static {v9, v14}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
-    .line 396
-    new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
+    move-result v14
 
-    const/16 v1, 0x8
+    iput v14, v1, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 397
-    invoke-static {p0, v1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+    .line 418
+    invoke-virtual {v10, v12, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    move-result v1
+    .line 420
+    const-string v1, "\u5185\u7f6e\u591a\u6e90\u4e0b\u8f7d\u5668\u81ea\u52a8\u6d4b\u901f\u4e0e\u65ad\u70b9\u7eed\u4f20\uff0c\u5b8c\u6210\u540e\u6821\u9a8c SHA-256\u3002\u5173\u95ed\u5f39\u7a97\u540e\u4ecd\u4f1a\u540e\u53f0\u4e0b\u8f7d\u3002"
 
-    const/4 v2, -0x1
+    invoke-static {v9, v1, v2, v8}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
 
-    invoke-direct {v0, v2, v1}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    move-result-object v1
 
-    const/16 v1, 0x12
+    .line 421
+    new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
-    .line 398
-    invoke-static {p0, v1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+    invoke-direct {v2, v7, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    move-result v1
+    const/16 v14, 0xa
 
-    iput v1, v0, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
+    .line 423
+    invoke-static {v9, v14}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
-    const/16 v1, 0xc
+    move-result v14
 
-    .line 399
-    invoke-static {p0, v1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+    iput v14, v2, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
+
+    .line 424
+    invoke-virtual {v10, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 426
+    new-instance v1, Landroid/widget/LinearLayout;
+
+    invoke-direct {v1, v9}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+
+    .line 427
+    invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->setOrientation(I)V
+
+    const/16 v2, 0x15
+
+    .line 428
+    invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->setGravity(I)V
+
+    .line 429
+    new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
+
+    invoke-direct {v2, v7, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    const/16 v7, 0xe
+
+    .line 431
+    invoke-static {v9, v7}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v13
+
+    iput v13, v2, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
+
+    .line 432
+    invoke-virtual {v10, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 434
+    const-string v2, "\u540e\u53f0\u4e0b\u8f7d"
+
+    invoke-static {v9, v2, v8, v0}, Laurabuyfix/CheckUpdateUi;->textAction(Landroid/content/Context;Ljava/lang/String;IZ)Landroid/widget/TextView;
+
+    move-result-object v2
+
+    .line 435
+    invoke-static {v9, v7}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v13
+
+    invoke-static {v9, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v14
+
+    invoke-static {v9, v7}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v15
+
+    invoke-static {v9, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v7
+
+    invoke-virtual {v2, v13, v14, v15, v7}, Landroid/widget/TextView;->setPadding(IIII)V
+
+    .line 436
+    new-instance v7, Laurabuyfix/CheckUpdateUi$10;
+
+    invoke-direct {v7}, Laurabuyfix/CheckUpdateUi$10;-><init>()V
+
+    invoke-virtual {v2, v7}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 441
+    invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 443
+    const-string v2, "\u53d6\u6d88\u4e0b\u8f7d"
+
+    invoke-static {v9, v2, v8, v0}, Laurabuyfix/CheckUpdateUi;->textAction(Landroid/content/Context;Ljava/lang/String;IZ)Landroid/widget/TextView;
+
+    move-result-object v0
+
+    const/16 v2, 0xe
+
+    .line 444
+    invoke-static {v9, v2}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v7
+
+    invoke-static {v9, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v8
 
-    iput v8, v0, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
+    invoke-static {v9, v2}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
-    .line 400
-    invoke-virtual {p1, v6, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    move-result v2
 
-    .line 402
-    new-instance v0, Ljava/lang/StringBuilder;
+    invoke-static {v9, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
-    const-string v8, "0%   \u00b7   0.0 / "
+    move-result v4
 
-    invoke-direct {v0, v8}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, v7, v8, v2, v4}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    iget-wide v8, p2, Laurabuyfix/GhUpdater$Info;->apkSize:J
+    .line 445
+    new-instance v2, Laurabuyfix/CheckUpdateUi$11;
 
-    invoke-static {v8, v9}, Laurabuyfix/CheckUpdateUi;->mb(J)Ljava/lang/String;
+    invoke-direct {v2, v6, v0}, Laurabuyfix/CheckUpdateUi$11;-><init>(Landroid/widget/TextView;Landroid/widget/TextView;)V
 
-    move-result-object v8
+    invoke-virtual {v0, v2}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    invoke-virtual {v0, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    .line 453
+    invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    const-string v8, " MB"
+    .line 455
+    new-instance v0, Laurabuyfix/CheckUpdateUi$12;
 
-    invoke-virtual {v0, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-object v1, v0
 
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-object/from16 v2, p1
 
-    move-result-object v0
+    move-object/from16 v4, p2
 
-    const/high16 v8, 0x41500000    # 13.0f
+    move-object v7, v12
 
-    invoke-static {p0, v0, v8, v5}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
+    move-object/from16 v8, p0
 
-    move-result-object v8
+    invoke-direct/range {v1 .. v8}, Laurabuyfix/CheckUpdateUi$12;-><init>(Landroid/widget/LinearLayout;Landroid/widget/ProgressBar;Laurabuyfix/GhUpdater$Info;Landroid/widget/TextView;Landroid/widget/TextView;Landroid/widget/TextView;Landroid/content/Context;)V
 
-    .line 403
-    invoke-virtual {p1, v8}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    .line 498
+    sget-object v1, Laurabuyfix/CheckUpdateUi;->sDlListener:Laurabuyfix/UpdateDownloader$Listener;
 
-    const/high16 v0, 0x41380000    # 11.5f
+    if-eqz v1, :cond_0
 
-    const v5, -0x82876e
+    invoke-static {v1}, Laurabuyfix/UpdateDownloader;->detachListener(Laurabuyfix/UpdateDownloader$Listener;)V
 
-    .line 405
-    const-string v9, "\u6b63\u5728\u540e\u53f0\u4e0b\u8f7d\u6700\u65b0\u5b89\u88c5\u5305\uff0c\u4e0b\u8f7d\u5b8c\u6210\u540e\u5c06\u81ea\u52a8\u5f39\u51fa\u5b89\u88c5\u754c\u9762\u3002"
+    .line 499
+    :cond_0
+    sput-object v0, Laurabuyfix/CheckUpdateUi;->sDlListener:Laurabuyfix/UpdateDownloader$Listener;
 
-    invoke-static {p0, v9, v0, v5}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
+    if-eqz p3, :cond_1
 
-    move-result-object v0
+    .line 502
+    :try_start_1
+    invoke-static {v9, v11, v0}, Laurabuyfix/UpdateDownloader;->start(Landroid/content/Context;Laurabuyfix/GhUpdater$Info;Laurabuyfix/UpdateDownloader$Listener;)Laurabuyfix/UpdateDownloader;
+    :try_end_1
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
 
-    .line 406
-    new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
-
-    const/4 v9, -0x2
-
-    invoke-direct {v5, v2, v9}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-
-    .line 408
-    invoke-static {p0, v1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
-
-    move-result v1
-
-    iput v1, v5, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
-
-    .line 409
-    invoke-virtual {p1, v0, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-
-    .line 411
-    new-instance v9, Laurabuyfix/CheckUpdateUi$10;
-
-    move-object v0, v9
-
-    move-object v1, p1
-
-    move-object v2, p0
-
-    move-object v5, v6
-
-    move-object v6, p2
-
-    invoke-direct/range {v0 .. v8}, Laurabuyfix/CheckUpdateUi$10;-><init>(Landroid/widget/LinearLayout;Landroid/content/Context;JLandroid/widget/ProgressBar;Laurabuyfix/GhUpdater$Info;Landroid/widget/TextView;Landroid/widget/TextView;)V
-
-    .line 452
-    sget-object p0, Laurabuyfix/CheckUpdateUi;->sHandler:Landroid/os/Handler;
-
-    const-wide/16 p1, 0x1c2
-
-    invoke-virtual {p0, v9, p1, p2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
-
-    return-void
+    goto :goto_0
 
     :catch_0
-    move-exception p2
+    move-exception v0
 
-    .line 381
+    move-object v1, v0
+
+    .line 504
     new-instance v0, Ljava/lang/StringBuilder;
 
-    const-string v1, "\u542f\u52a8\u4e0b\u8f7d\u5931\u8d25\uff1a"
+    const-string v2, "\u542f\u52a8\u4e0b\u8f7d\u5931\u8d25\uff1a"
 
-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {v0, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    invoke-virtual {p2}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v1}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
 
-    move-result-object p2
+    move-result-object v1
 
-    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object p2
+    move-result-object v0
 
-    invoke-static {p0, p1, p2}, Laurabuyfix/CheckUpdateUi;->showError(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/lang/String;)V
+    invoke-static {v9, v10, v11, v0}, Laurabuyfix/CheckUpdateUi;->showDownloadFailed(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;Ljava/lang/String;)V
+
+    goto :goto_0
+
+    .line 507
+    :cond_1
+    invoke-static {}, Laurabuyfix/UpdateDownloader;->current()Laurabuyfix/UpdateDownloader;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_2
+
+    .line 508
+    invoke-virtual {v1, v0}, Laurabuyfix/UpdateDownloader;->attach(Laurabuyfix/UpdateDownloader$Listener;)V
+
+    :cond_2
+    :goto_0
+    return-void
+.end method
+
+.method private static beginDownload(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
+    .locals 1
+
+    .line 387
+    sput-object p2, Laurabuyfix/CheckUpdateUi;->sLastInfo:Laurabuyfix/GhUpdater$Info;
+
+    const/4 v0, 0x0
+
+    .line 388
+    sput-boolean v0, Laurabuyfix/CheckUpdateUi;->sInstallAutoFired:Z
+
+    const/4 v0, 0x1
+
+    .line 389
+    invoke-static {p0, p1, p2, v0}, Laurabuyfix/CheckUpdateUi;->attachDownloadUi(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;Z)V
 
     return-void
 .end method
@@ -543,7 +728,7 @@
 .method private static btnLp(Landroid/content/Context;I)Landroid/widget/LinearLayout$LayoutParams;
     .locals 3
 
-    .line 593
+    .line 732
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v1, -0x1
@@ -552,7 +737,7 @@
 
     invoke-direct {v0, v1, v2}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 595
+    .line 734
     invoke-static {p0, p1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result p0
@@ -565,12 +750,12 @@
 .method private static buildPillButton(Landroid/content/Context;)Landroid/widget/TextView;
     .locals 4
 
-    .line 84
+    .line 87
     new-instance v0, Landroid/widget/TextView;
 
     invoke-direct {v0, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 85
+    .line 88
     const-string v1, "\u68c0\u67e5\u66f4\u65b0"
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
@@ -579,54 +764,54 @@
 
     const/high16 v2, 0x41480000    # 12.5f
 
-    .line 86
+    .line 89
     invoke-virtual {v0, v1, v2}, Landroid/widget/TextView;->setTextSize(IF)V
 
     const v1, -0xd9ddc8
 
-    .line 87
+    .line 90
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTextColor(I)V
 
     const/16 v1, 0x11
 
-    .line 88
+    .line 91
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setGravity(I)V
 
     const/4 v1, 0x1
 
-    .line 89
+    .line 92
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setSingleLine(Z)V
 
     const/16 v2, 0xd
 
-    .line 90
+    .line 93
     invoke-static {p0, v2}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v2
 
     const/4 v3, 0x7
 
-    .line 91
+    .line 94
     invoke-static {p0, v3}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v3
 
-    .line 92
+    .line 95
     invoke-virtual {v0, v2, v3, v2, v3}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 94
+    .line 97
     new-instance v2, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {v2}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
     const v3, -0xf110a
 
-    .line 95
+    .line 98
     invoke-virtual {v2, v3}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
     const/16 v3, 0x12
 
-    .line 96
+    .line 99
     invoke-static {p0, v3}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v3
@@ -637,25 +822,25 @@
 
     const v3, -0x191d10
 
-    .line 97
+    .line 100
     invoke-virtual {v2, v1, v3}, Landroid/graphics/drawable/GradientDrawable;->setStroke(II)V
 
-    .line 98
+    .line 101
     invoke-virtual {v0, v2}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
     const/16 v2, 0x20
 
-    .line 100
+    .line 103
     invoke-static {p0, v2}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result p0
 
     invoke-virtual {v0, p0}, Landroid/widget/TextView;->setMinimumHeight(I)V
 
-    .line 101
+    .line 104
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setClickable(Z)V
 
-    .line 102
+    .line 105
     new-instance p0, Laurabuyfix/CheckUpdateUi$2;
 
     invoke-direct {p0}, Laurabuyfix/CheckUpdateUi$2;-><init>()V
@@ -668,31 +853,27 @@
 .method private static clearBody(Landroid/widget/LinearLayout;)V
     .locals 0
 
-    .line 215
+    .line 225
     invoke-virtual {p0}, Landroid/widget/LinearLayout;->removeAllViews()V
 
     return-void
 .end method
 
-.method private static doInstall(Landroid/content/Context;Landroid/widget/LinearLayout;J)V
-    .locals 1
+.method private static doInstall(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/io/File;)V
+    .locals 0
 
-    const/4 v0, 0x0
-
-    .line 457
+    .line 585
     :try_start_0
-    invoke-static {p0, p2, p3}, Laurabuyfix/GhUpdater;->launchInstall(Landroid/content/Context;J)V
-
-    .line 458
-    invoke-static {p0, p1, p2, p3, v0}, Laurabuyfix/CheckUpdateUi;->showDownloadedActions(Landroid/content/Context;Landroid/widget/LinearLayout;JLaurabuyfix/GhUpdater$Info;)V
+    invoke-static {p0, p2}, Laurabuyfix/UpdateDownloader;->installApk(Landroid/content/Context;Ljava/io/File;)V
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
     goto :goto_0
 
-    .line 460
     :catch_0
-    invoke-static {p0, p1, p2, p3, v0}, Laurabuyfix/CheckUpdateUi;->showDownloadedActions(Landroid/content/Context;Landroid/widget/LinearLayout;JLaurabuyfix/GhUpdater$Info;)V
+    move-exception p1
+
+    invoke-static {p0, p1}, Laurabuyfix/CheckUpdateUi;->handleInstallError(Landroid/content/Context;Ljava/lang/Exception;)V
 
     :goto_0
     return-void
@@ -703,7 +884,7 @@
 
     int-to-float p1, p1
 
-    .line 545
+    .line 684
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object p0
@@ -725,23 +906,80 @@
     return p0
 .end method
 
+.method private static handleInstallError(Landroid/content/Context;Ljava/lang/Exception;)V
+    .locals 3
+
+    .line 513
+    invoke-virtual {p1}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+
+    move-result-object p1
+
+    .line 514
+    const-string v0, "NEED_INSTALL_PERM"
+
+    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-eqz v0, :cond_0
+
+    .line 515
+    invoke-static {p0}, Laurabuyfix/UpdateDownloader;->openInstallPermSettings(Landroid/content/Context;)V
+
+    .line 516
+    const-string p1, "\u8bf7\u5148\u5f00\u542f\u300c\u5141\u8bb8\u5b89\u88c5\u672a\u77e5\u5e94\u7528\u300d\uff0c\u6388\u6743\u540e\u56de\u6765\u70b9\u300c\u7acb\u5373\u5b89\u88c5\u300d"
+
+    invoke-static {p0, p1, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Landroid/widget/Toast;->show()V
+
+    goto :goto_0
+
+    .line 518
+    :cond_0
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    const-string v2, "\u6253\u5f00\u5b89\u88c5\u5668\u5931\u8d25\uff1a"
+
+    invoke-direct {v0, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {p0, p1, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Landroid/widget/Toast;->show()V
+
+    :goto_0
+    return-void
+.end method
+
 .method private static label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
     .locals 1
 
-    .line 554
+    .line 693
     new-instance v0, Landroid/widget/TextView;
 
     invoke-direct {v0, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 555
+    .line 694
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
     const/4 p0, 0x2
 
-    .line 556
+    .line 695
     invoke-virtual {v0, p0, p2}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 557
+    .line 696
     invoke-virtual {v0, p3}, Landroid/widget/TextView;->setTextColor(I)V
 
     return-object v0
@@ -756,12 +994,12 @@
 
     if-gtz v0, :cond_0
 
-    .line 549
+    .line 688
     const-string p0, "0.0"
 
     return-object p0
 
-    .line 550
+    .line 689
     :cond_0
     sget-object v0, Ljava/util/Locale;->US:Ljava/util/Locale;
 
@@ -795,7 +1033,7 @@
 
     return-void
 
-    .line 116
+    .line 119
     :cond_0
     :try_start_0
     invoke-static {p0}, Laurabuyfix/CheckUpdateUi;->openDialog(Landroid/content/Context;)V
@@ -813,7 +1051,7 @@
 
     monitor-enter v0
 
-    .line 127
+    .line 130
     :try_start_0
     instance-of v1, p0, Landroid/app/Activity;
 
@@ -835,12 +1073,12 @@
 
     return-void
 
-    .line 129
+    .line 132
     :cond_0
     :try_start_1
     invoke-static {p0}, Laurabuyfix/GhUpdater;->initContext(Landroid/content/Context;)V
 
-    .line 130
+    .line 133
     sget-object v1, Laurabuyfix/CheckUpdateUi;->sDialog:Landroid/app/Dialog;
 
     if-eqz v1, :cond_1
@@ -853,43 +1091,43 @@
 
     if-eqz v1, :cond_1
 
-    .line 131
+    .line 134
     monitor-exit v0
 
     return-void
 
-    .line 134
+    .line 137
     :cond_1
     :try_start_2
     new-instance v1, Landroid/app/Dialog;
 
     invoke-direct {v1, p0}, Landroid/app/Dialog;-><init>(Landroid/content/Context;)V
 
-    .line 135
+    .line 138
     sput-object v1, Laurabuyfix/CheckUpdateUi;->sDialog:Landroid/app/Dialog;
 
     const/4 v2, 0x1
 
-    .line 136
+    .line 139
     invoke-virtual {v1, v2}, Landroid/app/Dialog;->requestWindowFeature(I)Z
 
-    .line 137
+    .line 140
     invoke-virtual {v1, v2}, Landroid/app/Dialog;->setCancelable(Z)V
 
-    .line 138
+    .line 141
     invoke-virtual {v1, v2}, Landroid/app/Dialog;->setCanceledOnTouchOutside(Z)V
 
-    .line 140
+    .line 143
     new-instance v3, Landroid/widget/LinearLayout;
 
     invoke-direct {v3, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 141
+    .line 144
     invoke-virtual {v3, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
     const/16 v4, 0x16
 
-    .line 142
+    .line 145
     invoke-static {p0, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v5
@@ -910,19 +1148,19 @@
 
     invoke-virtual {v3, v5, v7, v4, v6}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 143
+    .line 146
     new-instance v4, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {v4}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
     const v5, -0x40601
 
-    .line 144
+    .line 147
     invoke-virtual {v4, v5}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
     const/16 v5, 0x1a
 
-    .line 145
+    .line 148
     invoke-static {p0, v5}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v5
@@ -931,13 +1169,14 @@
 
     invoke-virtual {v4, v5}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
 
-    .line 146
+    .line 149
     invoke-virtual {v3, v4}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 148
+    .line 151
+    invoke-static {v3}, Laurabuyfix/UiTextScale;->watch(Ljava/lang/Object;)V
     invoke-virtual {v1, v3}, Landroid/app/Dialog;->setContentView(Landroid/view/View;)V
 
-    .line 149
+    .line 152
     invoke-virtual {v1}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
 
     move-result-object v4
@@ -946,33 +1185,33 @@
 
     if-eqz v4, :cond_2
 
-    .line 151
+    .line 154
     new-instance v6, Landroid/graphics/drawable/ColorDrawable;
 
     invoke-direct {v6, v5}, Landroid/graphics/drawable/ColorDrawable;-><init>(I)V
 
     invoke-virtual {v4, v6}, Landroid/view/Window;->setBackgroundDrawable(Landroid/graphics/drawable/Drawable;)V
 
-    .line 155
+    .line 158
     :cond_2
     new-instance v4, Landroid/widget/LinearLayout;
 
     invoke-direct {v4, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 156
+    .line 159
     invoke-virtual {v4, v5}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
     const/16 v6, 0x10
 
-    .line 157
+    .line 160
     invoke-virtual {v4, v6}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 158
+    .line 161
     new-instance v6, Landroid/widget/TextView;
 
     invoke-direct {v6, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 159
+    .line 162
     const-string v7, "\u68c0\u67e5\u66f4\u65b0"
 
     invoke-virtual {v6, v7}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
@@ -981,20 +1220,20 @@
 
     const/4 v8, 0x2
 
-    .line 160
+    .line 163
     invoke-virtual {v6, v8, v7}, Landroid/widget/TextView;->setTextSize(IF)V
 
     const v7, -0xd9ddc8
 
-    .line 161
+    .line 164
     invoke-virtual {v6, v7}, Landroid/widget/TextView;->setTextColor(I)V
 
     const/4 v7, 0x0
 
-    .line 162
+    .line 165
     invoke-virtual {v6, v7, v2}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
 
-    .line 163
+    .line 166
     new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
 
     const/high16 v9, 0x3f800000    # 1.0f
@@ -1003,86 +1242,86 @@
 
     invoke-direct {v7, v5, v10, v9}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
-    .line 164
+    .line 167
     invoke-virtual {v4, v6, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 166
+    .line 169
     const-string v6, "\u2715"
 
     const v7, -0x82876e
 
     invoke-static {p0, v6, v7, v5}, Laurabuyfix/CheckUpdateUi;->textAction(Landroid/content/Context;Ljava/lang/String;IZ)Landroid/widget/TextView;
 
-    move-result-object v5
+    move-result-object v6
 
-    const/high16 v6, 0x41800000    # 16.0f
+    const/high16 v7, 0x41800000    # 16.0f
 
-    .line 167
-    invoke-virtual {v5, v8, v6}, Landroid/widget/TextView;->setTextSize(IF)V
+    .line 170
+    invoke-virtual {v6, v8, v7}, Landroid/widget/TextView;->setTextSize(IF)V
 
-    .line 168
-    new-instance v6, Laurabuyfix/CheckUpdateUi$3;
+    .line 171
+    new-instance v7, Laurabuyfix/CheckUpdateUi$3;
 
-    invoke-direct {v6, v1}, Laurabuyfix/CheckUpdateUi$3;-><init>(Landroid/app/Dialog;)V
+    invoke-direct {v7, v1}, Laurabuyfix/CheckUpdateUi$3;-><init>(Landroid/app/Dialog;)V
 
-    invoke-virtual {v5, v6}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
-
-    .line 174
-    invoke-virtual {v4, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
-
-    .line 175
-    invoke-virtual {v3, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    invoke-virtual {v6, v7}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     .line 177
+    invoke-virtual {v4, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 178
+    invoke-virtual {v3, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 180
     new-instance v4, Landroid/widget/LinearLayout;
 
     invoke-direct {v4, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 178
+    .line 181
     invoke-virtual {v4, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 179
+    .line 182
     new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
-    const/4 v5, -0x1
+    const/4 v6, -0x1
 
-    invoke-direct {v2, v5, v10}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    invoke-direct {v2, v6, v10}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    const/16 v5, 0xe
-
-    .line 181
-    invoke-static {p0, v5}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
-
-    move-result v5
-
-    iput v5, v2, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
-
-    .line 182
-    invoke-virtual {v3, v4, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    const/16 v6, 0xe
 
     .line 184
+    invoke-static {p0, v6}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v6
+
+    iput v6, v2, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
+
+    .line 185
+    invoke-virtual {v3, v4, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 187
     new-instance v2, Laurabuyfix/CheckUpdateUi$4;
 
     invoke-direct {v2, v1}, Laurabuyfix/CheckUpdateUi$4;-><init>(Landroid/app/Dialog;)V
 
     invoke-virtual {v1, v2}, Landroid/app/Dialog;->setOnDismissListener(Landroid/content/DialogInterface$OnDismissListener;)V
 
-    .line 198
+    .line 204
     invoke-virtual {v1}, Landroid/app/Dialog;->show()V
 
-    .line 199
+    .line 205
     invoke-virtual {v1}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
 
     move-result-object v1
 
     if-eqz v1, :cond_3
 
-    .line 201
+    .line 207
     invoke-virtual {v1}, Landroid/view/Window;->getAttributes()Landroid/view/WindowManager$LayoutParams;
 
     move-result-object v2
 
-    .line 202
+    .line 208
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object v3
@@ -1093,35 +1332,52 @@
 
     iget v3, v3, Landroid/util/DisplayMetrics;->widthPixels:I
 
-    const/16 v5, 0x40
+    const/16 v6, 0x40
 
-    .line 203
-    invoke-static {p0, v5}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+    .line 209
+    invoke-static {p0, v6}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
-    move-result v5
+    move-result v6
 
-    sub-int/2addr v3, v5
+    sub-int/2addr v3, v6
 
-    const/16 v5, 0x1e0
+    const/16 v6, 0x1e0
 
-    invoke-static {p0, v5}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+    invoke-static {p0, v6}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
-    move-result v5
+    move-result v6
 
-    invoke-static {v3, v5}, Ljava/lang/Math;->min(II)I
+    invoke-static {v3, v6}, Ljava/lang/Math;->min(II)I
 
     move-result v3
 
     iput v3, v2, Landroid/view/WindowManager$LayoutParams;->width:I
 
-    .line 204
+    .line 210
     iput v10, v2, Landroid/view/WindowManager$LayoutParams;->height:I
 
-    .line 205
+    .line 211
     invoke-virtual {v1, v2}, Landroid/view/Window;->setAttributes(Landroid/view/WindowManager$LayoutParams;)V
 
-    .line 208
+    .line 214
     :cond_3
+    invoke-static {}, Laurabuyfix/UpdateDownloader;->isRunning()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_4
+
+    sget-object v1, Laurabuyfix/CheckUpdateUi;->sLastInfo:Laurabuyfix/GhUpdater$Info;
+
+    if-eqz v1, :cond_4
+
+    .line 215
+    invoke-static {p0, v4, v1, v5}, Laurabuyfix/CheckUpdateUi;->attachDownloadUi(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;Z)V
+
+    goto :goto_0
+
+    .line 217
+    :cond_4
     invoke-static {p0, v4}, Laurabuyfix/CheckUpdateUi;->startCheckUi(Landroid/content/Context;Landroid/widget/LinearLayout;)V
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_0
@@ -1131,13 +1387,13 @@
     :catchall_0
     move-exception p0
 
-    .line 210
+    .line 220
     :try_start_3
     invoke-virtual {p0}, Ljava/lang/Throwable;->printStackTrace()V
     :try_end_3
     .catchall {:try_start_3 .. :try_end_3} :catchall_1
 
-    .line 212
+    .line 222
     :goto_0
     monitor-exit v0
 
@@ -1151,47 +1407,174 @@
     throw p0
 .end method
 
+.method private static openReleasePage(Landroid/content/Context;Laurabuyfix/GhUpdater$Info;)V
+    .locals 3
+
+    const-string v0, "https://github.com/"
+
+    if-eqz p1, :cond_0
+
+    .line 524
+    :try_start_0
+    iget-object v1, p1, Laurabuyfix/GhUpdater$Info;->htmlUrl:Ljava/lang/String;
+
+    goto :goto_0
+
+    :catch_0
+    move-exception p1
+
+    goto :goto_2
+
+    :cond_0
+    const/4 v1, 0x0
+
+    :goto_0
+    if-eqz v1, :cond_1
+
+    .line 525
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
+
+    move-result v2
+
+    if-nez v2, :cond_3
+
+    :cond_1
+    if-eqz p1, :cond_2
+
+    .line 526
+    iget-object v1, p1, Laurabuyfix/GhUpdater$Info;->repoFullName:Ljava/lang/String;
+
+    if-eqz v1, :cond_2
+
+    iget-object v1, p1, Laurabuyfix/GhUpdater$Info;->repoFullName:Ljava/lang/String;
+
+    const-string v2, "/"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2
+
+    .line 527
+    iget-object p1, p1, Laurabuyfix/GhUpdater$Info;->repoFullName:Ljava/lang/String;
+
+    goto :goto_1
+
+    :cond_2
+    const-string p1, "iley127425658/MelodyMusic"
+
+    .line 528
+    :goto_1
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string p1, "/releases"
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    .line 530
+    :cond_3
+    new-instance p1, Landroid/content/Intent;
+
+    const-string v0, "android.intent.action.VIEW"
+
+    invoke-static {v1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object v1
+
+    invoke-direct {p1, v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+
+    const/high16 v0, 0x10000000
+
+    .line 531
+    invoke-virtual {p1, v0}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+
+    .line 532
+    invoke-virtual {p0, p1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    goto :goto_3
+
+    .line 534
+    :goto_2
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    const-string v1, "\u65e0\u6cd5\u6253\u5f00\u6d4f\u89c8\u5668\uff1a"
+
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {p1}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    const/4 v0, 0x0
+
+    invoke-static {p0, p1, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Landroid/widget/Toast;->show()V
+
+    :goto_3
+    return-void
+.end method
+
 .method private static primaryButton(Landroid/content/Context;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/TextView;
     .locals 5
 
-    .line 574
+    .line 713
     new-instance v0, Landroid/widget/TextView;
 
     invoke-direct {v0, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 575
+    .line 714
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
     const/4 p1, 0x2
 
     const/high16 v1, 0x41600000    # 14.0f
 
-    .line 576
+    .line 715
     invoke-virtual {v0, p1, v1}, Landroid/widget/TextView;->setTextSize(IF)V
 
     const p1, -0xd9ddc8
 
-    .line 577
+    .line 716
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setTextColor(I)V
 
     const/4 p1, 0x0
 
     const/4 v1, 0x1
 
-    .line 578
+    .line 717
     invoke-virtual {v0, p1, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
 
     const/16 p1, 0x11
 
-    .line 579
+    .line 718
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 580
+    .line 719
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setSingleLine(Z)V
 
     const/16 p1, 0x18
 
-    .line 581
+    .line 720
     invoke-static {p0, p1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v2
@@ -1212,19 +1595,19 @@
 
     invoke-virtual {v0, v2, v4, p1, v3}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 582
+    .line 721
     new-instance p1, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {p1}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
     const v2, -0xf110a
 
-    .line 583
+    .line 722
     invoke-virtual {p1, v2}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
     const/16 v2, 0x16
 
-    .line 584
+    .line 723
     invoke-static {p0, v2}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v2
@@ -1235,15 +1618,15 @@
 
     const v2, -0x191d10
 
-    .line 585
+    .line 724
     invoke-virtual {p1, v1, v2}, Landroid/graphics/drawable/GradientDrawable;->setStroke(II)V
 
-    .line 586
+    .line 725
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
     const/16 p1, 0x28
 
-    .line 587
+    .line 726
     invoke-static {p0, p1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result p0
@@ -1252,7 +1635,7 @@
 
     if-eqz p2, :cond_0
 
-    .line 588
+    .line 727
     invoke-virtual {v0, p2}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     :cond_0
@@ -1266,7 +1649,7 @@
 
     return-void
 
-    .line 60
+    .line 63
     :cond_0
     :try_start_0
     new-instance v0, Laurabuyfix/CheckUpdateUi$1;
@@ -1283,45 +1666,251 @@
     return-void
 .end method
 
-.method private static showDownloadedActions(Landroid/content/Context;Landroid/widget/LinearLayout;JLaurabuyfix/GhUpdater$Info;)V
-    .locals 4
+.method private static showDownloadFailed(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;Ljava/lang/String;)V
+    .locals 8
 
-    .line 465
+    .line 539
     invoke-static {p1}, Laurabuyfix/CheckUpdateUi;->clearBody(Landroid/widget/LinearLayout;)V
 
-    const/high16 p4, 0x41800000    # 16.0f
+    const/high16 v0, 0x41800000    # 16.0f
+
+    const v1, -0xb4b9a2
+
+    .line 540
+    const-string v2, "\u4e0b\u8f7d\u672a\u5b8c\u6210"
+
+    invoke-static {p0, v2, v0, v1}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    const/4 v2, 0x1
+
+    .line 541
+    invoke-virtual {v0, v1, v2}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
+
+    .line 542
+    invoke-virtual {p1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    if-eqz p3, :cond_0
+
+    .line 544
+    invoke-virtual {p3}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-lez v0, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    const-string p3, "\u7f51\u7edc\u4e2d\u65ad\u6216\u670d\u52a1\u5668\u54cd\u5e94\u5f02\u5e38\uff0c\u8bf7\u68c0\u67e5\u7f51\u7edc\u540e\u91cd\u8bd5\u3002"
+
+    :goto_0
+    const/high16 v0, 0x41480000    # 12.5f
+
+    const v1, -0x82876e
+
+    invoke-static {p0, p3, v0, v1}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
+
+    move-result-object p3
+
+    const/4 v0, 0x0
+
+    const/high16 v2, 0x3fa00000    # 1.25f
+
+    .line 545
+    invoke-virtual {p3, v0, v2}, Landroid/widget/TextView;->setLineSpacing(FF)V
+
+    .line 546
+    new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/4 v2, -0x1
+
+    const/4 v3, -0x2
+
+    invoke-direct {v0, v2, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    const/16 v4, 0xa
+
+    .line 548
+    invoke-static {p0, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v4
+
+    iput v4, v0, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
+
+    .line 549
+    invoke-virtual {p1, p3, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    const/16 p3, 0x10
+
+    .line 551
+    invoke-static {p0, p3}, Laurabuyfix/CheckUpdateUi;->spacer(Landroid/content/Context;I)Landroid/view/View;
+
+    move-result-object p3
+
+    invoke-virtual {p1, p3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 552
+    new-instance p3, Laurabuyfix/CheckUpdateUi$13;
+
+    invoke-direct {p3, p0, p2}, Laurabuyfix/CheckUpdateUi$13;-><init>(Landroid/content/Context;Laurabuyfix/GhUpdater$Info;)V
+
+    const-string v0, "\u7528\u6d4f\u89c8\u5668\u6253\u5f00\u53d1\u5e03\u9875"
+
+    invoke-static {p0, v0, p3}, Laurabuyfix/CheckUpdateUi;->primaryButton(Landroid/content/Context;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/TextView;
+
+    move-result-object p3
+
+    const/4 v0, 0x0
+
+    .line 556
+    invoke-static {p0, v0}, Laurabuyfix/CheckUpdateUi;->btnLp(Landroid/content/Context;I)Landroid/widget/LinearLayout$LayoutParams;
+
+    move-result-object v4
+
+    .line 552
+    invoke-virtual {p1, p3, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 558
+    new-instance p3, Landroid/widget/LinearLayout;
+
+    invoke-direct {p3, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+
+    .line 559
+    invoke-virtual {p3, v0}, Landroid/widget/LinearLayout;->setOrientation(I)V
+
+    const/16 v4, 0x15
+
+    .line 560
+    invoke-virtual {p3, v4}, Landroid/widget/LinearLayout;->setGravity(I)V
+
+    .line 561
+    new-instance v4, Landroid/widget/LinearLayout$LayoutParams;
+
+    invoke-direct {v4, v2, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    const/16 v2, 0xc
+
+    .line 563
+    invoke-static {p0, v2}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v5
+
+    iput v5, v4, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
+
+    .line 564
+    const-string v5, "\u5173\u95ed"
+
+    invoke-static {p0, v5, v1, v0}, Laurabuyfix/CheckUpdateUi;->textAction(Landroid/content/Context;Ljava/lang/String;IZ)Landroid/widget/TextView;
+
+    move-result-object v0
+
+    const/16 v1, 0xe
+
+    .line 565
+    invoke-static {p0, v1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v5
+
+    const/16 v6, 0x8
+
+    invoke-static {p0, v6}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v7
+
+    invoke-static {p0, v1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v1
+
+    invoke-static {p0, v6}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v6
+
+    invoke-virtual {v0, v5, v7, v1, v6}, Landroid/widget/TextView;->setPadding(IIII)V
+
+    .line 566
+    new-instance v1, Laurabuyfix/CheckUpdateUi$14;
+
+    invoke-direct {v1}, Laurabuyfix/CheckUpdateUi$14;-><init>()V
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 571
+    invoke-virtual {p3, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 572
+    new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
+
+    invoke-direct {v0, v3, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    .line 574
+    invoke-static {p0, v2}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v1
+
+    iput v1, v0, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
+
+    .line 575
+    new-instance v1, Laurabuyfix/CheckUpdateUi$15;
+
+    invoke-direct {v1, p0, p1, p2}, Laurabuyfix/CheckUpdateUi$15;-><init>(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
+
+    const-string p2, "\u91cd\u8bd5\u4e0b\u8f7d"
+
+    invoke-static {p0, p2, v1}, Laurabuyfix/CheckUpdateUi;->primaryButton(Landroid/content/Context;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/TextView;
+
+    move-result-object p0
+
+    invoke-virtual {p3, p0, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 580
+    invoke-virtual {p1, p3, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    return-void
+.end method
+
+.method private static showDownloadedActions(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/io/File;Laurabuyfix/GhUpdater$Info;)V
+    .locals 4
+
+    .line 589
+    invoke-static {p1}, Laurabuyfix/CheckUpdateUi;->clearBody(Landroid/widget/LinearLayout;)V
+
+    const/high16 p3, 0x41800000    # 16.0f
 
     const v0, -0xb4b9a2
 
-    .line 466
+    .line 590
     const-string v1, "\u5b89\u88c5\u5305\u5df2\u4e0b\u8f7d\u5b8c\u6210"
 
-    invoke-static {p0, v1, p4, v0}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
+    invoke-static {p0, v1, p3, v0}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
 
-    move-result-object p4
+    move-result-object p3
 
     const/4 v0, 0x0
 
     const/4 v1, 0x1
 
-    .line 467
-    invoke-virtual {p4, v0, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
+    .line 591
+    invoke-virtual {p3, v0, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
 
-    .line 468
-    invoke-virtual {p1, p4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    .line 592
+    invoke-virtual {p1, p3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 469
-    const-string p4, "\u5982\u672a\u81ea\u52a8\u5f39\u51fa\u5b89\u88c5\u754c\u9762\u6216\u7cfb\u7edf\u62e6\u622a\u4e86\u5b89\u88c5\uff0c\u8bf7\u70b9\u51fb\u4e0b\u65b9\u300c\u7acb\u5373\u5b89\u88c5\u300d\u3002"
+    .line 593
+    const-string p3, "SHA-256 \u4e0e\u5927\u5c0f\u6821\u9a8c\u5df2\u901a\u8fc7\u3002\u5982\u672a\u81ea\u52a8\u5f39\u51fa\u5b89\u88c5\u754c\u9762\u6216\u7cfb\u7edf\u62e6\u622a\u4e86\u5b89\u88c5\uff0c\u8bf7\u70b9\u51fb\u4e0b\u65b9\u300c\u7acb\u5373\u5b89\u88c5\u300d\u3002"
 
     const/high16 v0, 0x41480000    # 12.5f
 
     const v1, -0x82876e
 
-    invoke-static {p0, p4, v0, v1}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
+    invoke-static {p0, p3, v0, v1}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
 
-    move-result-object p4
+    move-result-object p3
 
-    .line 470
+    .line 594
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v2, -0x1
@@ -1332,87 +1921,87 @@
 
     const/16 v2, 0x8
 
-    .line 472
+    .line 596
     invoke-static {p0, v2}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v3
 
     iput v3, v0, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 473
-    invoke-virtual {p1, p4, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    .line 597
+    invoke-virtual {p1, p3, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    const/16 p4, 0x10
+    const/16 p3, 0x10
 
-    .line 475
-    invoke-static {p0, p4}, Laurabuyfix/CheckUpdateUi;->spacer(Landroid/content/Context;I)Landroid/view/View;
+    .line 599
+    invoke-static {p0, p3}, Laurabuyfix/CheckUpdateUi;->spacer(Landroid/content/Context;I)Landroid/view/View;
 
-    move-result-object p4
+    move-result-object p3
 
-    invoke-virtual {p1, p4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    invoke-virtual {p1, p3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 476
-    new-instance p4, Laurabuyfix/CheckUpdateUi$11;
+    .line 600
+    new-instance p3, Laurabuyfix/CheckUpdateUi$16;
 
-    invoke-direct {p4, p0, p2, p3}, Laurabuyfix/CheckUpdateUi$11;-><init>(Landroid/content/Context;J)V
+    invoke-direct {p3, p0, p2}, Laurabuyfix/CheckUpdateUi$16;-><init>(Landroid/content/Context;Ljava/io/File;)V
 
     const-string p2, "\u7acb\u5373\u5b89\u88c5"
 
-    invoke-static {p0, p2, p4}, Laurabuyfix/CheckUpdateUi;->primaryButton(Landroid/content/Context;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/TextView;
+    invoke-static {p0, p2, p3}, Laurabuyfix/CheckUpdateUi;->primaryButton(Landroid/content/Context;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/TextView;
 
     move-result-object p2
 
     const/4 p3, 0x0
 
-    .line 485
+    .line 609
     invoke-static {p0, p3}, Laurabuyfix/CheckUpdateUi;->btnLp(Landroid/content/Context;I)Landroid/widget/LinearLayout$LayoutParams;
 
-    move-result-object p4
+    move-result-object v0
 
-    .line 476
-    invoke-virtual {p1, p2, p4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    .line 600
+    invoke-virtual {p1, p2, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 487
+    .line 611
     invoke-static {p0, v2}, Laurabuyfix/CheckUpdateUi;->btnLp(Landroid/content/Context;I)Landroid/widget/LinearLayout$LayoutParams;
 
     move-result-object p2
 
-    .line 488
-    const-string p4, "\u5173\u95ed"
+    .line 612
+    const-string v0, "\u5b8c\u6210"
 
-    invoke-static {p0, p4, v1, p3}, Laurabuyfix/CheckUpdateUi;->textAction(Landroid/content/Context;Ljava/lang/String;IZ)Landroid/widget/TextView;
+    invoke-static {p0, v0, v1, p3}, Laurabuyfix/CheckUpdateUi;->textAction(Landroid/content/Context;Ljava/lang/String;IZ)Landroid/widget/TextView;
 
     move-result-object p0
 
     const/16 p3, 0x11
 
-    .line 489
+    .line 613
     invoke-virtual {p0, p3}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 490
-    new-instance p3, Laurabuyfix/CheckUpdateUi$12;
+    .line 614
+    new-instance p3, Laurabuyfix/CheckUpdateUi$17;
 
-    invoke-direct {p3}, Laurabuyfix/CheckUpdateUi$12;-><init>()V
+    invoke-direct {p3}, Laurabuyfix/CheckUpdateUi$17;-><init>()V
 
     invoke-virtual {p0, p3}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 496
+    .line 620
     invoke-virtual {p1, p0, p2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     return-void
 .end method
 
 .method private static showError(Landroid/content/Context;Landroid/widget/LinearLayout;Ljava/lang/String;)V
-    .locals 6
+    .locals 10
 
-    .line 500
+    .line 624
     invoke-static {p1}, Laurabuyfix/CheckUpdateUi;->clearBody(Landroid/widget/LinearLayout;)V
 
     const/high16 v0, 0x41800000    # 16.0f
 
     const v1, -0xb4b9a2
 
-    .line 501
+    .line 625
     const-string v2, "\u6682\u65f6\u65e0\u6cd5\u83b7\u53d6\u66f4\u65b0"
 
     invoke-static {p0, v2, v0, v1}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
@@ -1423,17 +2012,17 @@
 
     const/4 v2, 0x1
 
-    .line 502
+    .line 626
     invoke-virtual {v0, v1, v2}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
 
-    .line 503
+    .line 627
     invoke-virtual {p1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
     if-eqz p2, :cond_0
 
     goto :goto_0
 
-    .line 505
+    .line 629
     :cond_0
     const-string p2, "\u7f51\u7edc\u8bf7\u6c42\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5\u3002"
 
@@ -1450,10 +2039,10 @@
 
     const/high16 v2, 0x3fa00000    # 1.25f
 
-    .line 506
+    .line 630
     invoke-virtual {p2, v0, v2}, Landroid/widget/TextView;->setLineSpacing(FF)V
 
-    .line 507
+    .line 631
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v2, -0x1
@@ -1464,109 +2053,170 @@
 
     const/16 v2, 0xa
 
-    .line 509
+    .line 633
     invoke-static {p0, v2}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
-    move-result v2
+    move-result v4
 
-    iput v2, v0, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
+    iput v4, v0, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 510
+    .line 634
     invoke-virtual {p1, p2, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     const/16 p2, 0x12
 
-    .line 512
+    .line 636
     invoke-static {p0, p2}, Laurabuyfix/CheckUpdateUi;->spacer(Landroid/content/Context;I)Landroid/view/View;
 
     move-result-object p2
 
     invoke-virtual {p1, p2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 513
+    .line 637
     new-instance p2, Landroid/widget/LinearLayout;
 
     invoke-direct {p2, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
     const/4 v0, 0x0
 
-    .line 514
+    .line 638
     invoke-virtual {p2, v0}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    const/16 v2, 0x15
+    const/16 v4, 0x15
 
-    .line 515
-    invoke-virtual {p2, v2}, Landroid/widget/LinearLayout;->setGravity(I)V
+    .line 639
+    invoke-virtual {p2, v4}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 517
-    const-string v2, "\u5173\u95ed"
+    .line 641
+    const-string v4, "\u5173\u95ed"
 
-    invoke-static {p0, v2, v1, v0}, Laurabuyfix/CheckUpdateUi;->textAction(Landroid/content/Context;Ljava/lang/String;IZ)Landroid/widget/TextView;
+    invoke-static {p0, v4, v1, v0}, Laurabuyfix/CheckUpdateUi;->textAction(Landroid/content/Context;Ljava/lang/String;IZ)Landroid/widget/TextView;
 
-    move-result-object v0
+    move-result-object v4
 
-    const/16 v1, 0xe
+    const/16 v5, 0xe
 
-    .line 518
-    invoke-static {p0, v1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+    .line 642
+    invoke-static {p0, v5}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
-    move-result v2
+    move-result v6
 
-    const/16 v4, 0x8
+    const/16 v7, 0x8
 
-    invoke-static {p0, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+    invoke-static {p0, v7}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v8
+
+    invoke-static {p0, v5}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v5
 
-    invoke-static {p0, v1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+    invoke-static {p0, v7}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
-    move-result v1
+    move-result v9
 
-    invoke-static {p0, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+    invoke-virtual {v4, v6, v8, v5, v9}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    move-result v4
+    .line 643
+    new-instance v5, Laurabuyfix/CheckUpdateUi$18;
 
-    invoke-virtual {v0, v2, v5, v1, v4}, Landroid/widget/TextView;->setPadding(IIII)V
+    invoke-direct {v5}, Laurabuyfix/CheckUpdateUi$18;-><init>()V
 
-    .line 519
-    new-instance v1, Laurabuyfix/CheckUpdateUi$13;
+    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    invoke-direct {v1}, Laurabuyfix/CheckUpdateUi$13;-><init>()V
+    .line 649
+    invoke-virtual {p2, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    .line 651
+    new-instance v4, Landroid/widget/LinearLayout$LayoutParams;
 
-    .line 525
-    invoke-virtual {p2, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    invoke-direct {v4, v3, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 527
-    new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
+    const/16 v3, 0xc
 
-    invoke-direct {v0, v3, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    .line 653
+    invoke-static {p0, v3}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
-    const/16 v1, 0xc
+    move-result v3
 
-    .line 529
-    invoke-static {p0, v1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+    iput v3, v4, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
 
-    move-result v1
+    .line 654
+    new-instance v3, Laurabuyfix/CheckUpdateUi$19;
 
-    iput v1, v0, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
+    invoke-direct {v3, p0, p1}, Laurabuyfix/CheckUpdateUi$19;-><init>(Landroid/content/Context;Landroid/widget/LinearLayout;)V
 
-    .line 530
-    new-instance v1, Laurabuyfix/CheckUpdateUi$14;
+    const-string v5, "\u91cd\u65b0\u68c0\u67e5"
 
-    invoke-direct {v1, p0, p1}, Laurabuyfix/CheckUpdateUi$14;-><init>(Landroid/content/Context;Landroid/widget/LinearLayout;)V
+    invoke-static {p0, v5, v3}, Laurabuyfix/CheckUpdateUi;->primaryButton(Landroid/content/Context;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/TextView;
 
-    const-string v2, "\u91cd\u65b0\u68c0\u67e5"
+    move-result-object v3
 
-    invoke-static {p0, v2, v1}, Laurabuyfix/CheckUpdateUi;->primaryButton(Landroid/content/Context;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/TextView;
+    invoke-virtual {p2, v3, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    move-result-object p0
-
-    invoke-virtual {p2, p0, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-
-    .line 537
+    .line 661
     invoke-virtual {p1, p2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 662
+    new-instance p2, Ljava/lang/StringBuilder;
+
+    const-string v3, "https://github.com/"
+
+    invoke-direct {p2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    sget-object v3, Laurabuyfix/CheckUpdateUi;->sActiveRepo:Ljava/lang/String;
+
+    invoke-virtual {p2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v3, "/releases"
+
+    invoke-virtual {p2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p2
+
+    .line 663
+    invoke-static {p0, v2}, Laurabuyfix/CheckUpdateUi;->spacer(Landroid/content/Context;I)Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-virtual {p1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 664
+    const-string v2, "\u7528\u6d4f\u89c8\u5668\u6253\u5f00\u53d1\u5e03\u9875"
+
+    invoke-static {p0, v2, v1, v0}, Laurabuyfix/CheckUpdateUi;->textAction(Landroid/content/Context;Ljava/lang/String;IZ)Landroid/widget/TextView;
+
+    move-result-object v1
+
+    const/16 v2, 0x11
+
+    .line 665
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setGravity(I)V
+
+    .line 666
+    invoke-static {p0, v7}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v2
+
+    const/4 v3, 0x4
+
+    invoke-static {p0, v3}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
+
+    move-result v3
+
+    invoke-virtual {v1, v0, v2, v0, v3}, Landroid/widget/TextView;->setPadding(IIII)V
+
+    .line 667
+    new-instance v0, Laurabuyfix/CheckUpdateUi$20;
+
+    invoke-direct {v0, p2, p0}, Laurabuyfix/CheckUpdateUi$20;-><init>(Ljava/lang/String;Landroid/content/Context;)V
+
+    invoke-virtual {v1, v0}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 676
+    invoke-virtual {p1, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
     return-void
 .end method
@@ -1574,14 +2224,14 @@
 .method private static showLatest(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
     .locals 3
 
-    .line 271
+    .line 281
     invoke-static {p1}, Laurabuyfix/CheckUpdateUi;->clearBody(Landroid/widget/LinearLayout;)V
 
     const/high16 v0, 0x41880000    # 17.0f
 
     const v1, -0xb4b9a2
 
-    .line 273
+    .line 283
     const-string v2, "\u2713  \u5f53\u524d\u5df2\u662f\u6700\u65b0\u7248\u672c"
 
     invoke-static {p0, v2, v0, v1}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
@@ -1592,13 +2242,13 @@
 
     const/4 v2, 0x1
 
-    .line 274
+    .line 284
     invoke-virtual {v0, v1, v2}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
 
-    .line 275
+    .line 285
     invoke-virtual {p1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 277
+    .line 287
     new-instance v0, Ljava/lang/StringBuilder;
 
     const-string v1, "\u5f53\u524d\u7248\u672c\uff1a"
@@ -1641,7 +2291,7 @@
 
     move-result-object p2
 
-    .line 279
+    .line 289
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v1, -0x1
@@ -1652,26 +2302,26 @@
 
     const/16 v1, 0xa
 
-    .line 281
+    .line 291
     invoke-static {p0, v1}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v1
 
     iput v1, v0, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 282
+    .line 292
     invoke-virtual {p1, p2, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     const/16 p2, 0x12
 
-    .line 284
+    .line 294
     invoke-static {p0, p2}, Laurabuyfix/CheckUpdateUi;->spacer(Landroid/content/Context;I)Landroid/view/View;
 
     move-result-object p2
 
     invoke-virtual {p1, p2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 285
+    .line 295
     new-instance p2, Laurabuyfix/CheckUpdateUi$6;
 
     invoke-direct {p2}, Laurabuyfix/CheckUpdateUi$6;-><init>()V
@@ -1684,12 +2334,12 @@
 
     const/4 v0, 0x0
 
-    .line 290
+    .line 300
     invoke-static {p0, v0}, Laurabuyfix/CheckUpdateUi;->btnLp(Landroid/content/Context;I)Landroid/widget/LinearLayout$LayoutParams;
 
     move-result-object p0
 
-    .line 285
+    .line 295
     invoke-virtual {p1, p2, p0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     return-void
@@ -1698,10 +2348,10 @@
 .method private static showUpdateAvailable(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
     .locals 13
 
-    .line 294
+    .line 304
     invoke-static {p1}, Laurabuyfix/CheckUpdateUi;->clearBody(Landroid/widget/LinearLayout;)V
 
-    .line 296
+    .line 306
     new-instance v0, Ljava/lang/StringBuilder;
 
     const-string v1, "\u53d1\u73b0\u65b0\u7248\u672c  "
@@ -1728,13 +2378,13 @@
 
     const/4 v3, 0x1
 
-    .line 297
+    .line 307
     invoke-virtual {v0, v1, v3}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
 
-    .line 298
+    .line 308
     invoke-virtual {p1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 300
+    .line 310
     iget-wide v4, p2, Laurabuyfix/GhUpdater$Info;->apkSize:J
 
     const-wide/16 v6, 0x0
@@ -1770,7 +2420,7 @@
     :cond_0
     const-string v0, ""
 
-    .line 301
+    .line 311
     :goto_0
     new-instance v4, Ljava/lang/StringBuilder;
 
@@ -1822,7 +2472,7 @@
 
     move-result-object v0
 
-    .line 302
+    .line 312
     new-instance v4, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v6, -0x1
@@ -1833,27 +2483,27 @@
 
     const/4 v8, 0x6
 
-    .line 304
+    .line 314
     invoke-static {p0, v8}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v9
 
     iput v9, v4, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 305
+    .line 315
     invoke-virtual {p1, v0, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 308
+    .line 318
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 309
+    .line 319
     invoke-virtual {v0, v3}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
     const/16 v4, 0xe
 
-    .line 310
+    .line 320
     invoke-static {p0, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v9
@@ -1874,17 +2524,17 @@
 
     invoke-virtual {v0, v9, v11, v12, v10}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 311
+    .line 321
     new-instance v9, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {v9}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    .line 312
+    .line 322
     invoke-virtual {v9, v6}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
     const/16 v10, 0x10
 
-    .line 313
+    .line 323
     invoke-static {p0, v10}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v10
@@ -1893,10 +2543,10 @@
 
     invoke-virtual {v9, v10}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
 
-    .line 314
+    .line 324
     invoke-virtual {v0, v9}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 316
+    .line 326
     const-string v9, "\u66f4\u65b0\u5185\u5bb9"
 
     const/high16 v10, 0x41480000    # 12.5f
@@ -1905,13 +2555,13 @@
 
     move-result-object v2
 
-    .line 317
+    .line 327
     invoke-virtual {v2, v1, v3}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
 
-    .line 318
+    .line 328
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 320
+    .line 330
     iget-object v2, p2, Laurabuyfix/GhUpdater$Info;->notes:Ljava/lang/String;
 
     if-eqz v2, :cond_2
@@ -1954,90 +2604,90 @@
 
     const v10, 0x3f99999a    # 1.2f
 
-    .line 321
+    .line 331
     invoke-virtual {v2, v9, v10}, Landroid/widget/TextView;->setLineSpacing(FF)V
 
-    .line 322
+    .line 332
     invoke-virtual {v2, v3}, Landroid/widget/TextView;->setTextIsSelectable(Z)V
 
-    .line 324
+    .line 334
     new-instance v3, Laurabuyfix/CheckUpdateUi$7;
 
     invoke-direct {v3, p0, p0}, Laurabuyfix/CheckUpdateUi$7;-><init>(Landroid/content/Context;Landroid/content/Context;)V
 
-    .line 332
+    .line 342
     invoke-virtual {v3, v2}, Landroid/widget/ScrollView;->addView(Landroid/view/View;)V
 
-    .line 333
+    .line 343
     new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v2, v6, v7}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 335
+    .line 345
     invoke-static {p0, v8}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v8
 
     iput v8, v2, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 336
+    .line 346
     invoke-virtual {v0, v3, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 338
+    .line 348
     new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v2, v6, v7}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 340
+    .line 350
     invoke-static {p0, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v3
 
     iput v3, v2, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 341
+    .line 351
     invoke-virtual {p1, v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 344
+    .line 354
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
     const/4 v2, 0x0
 
-    .line 345
+    .line 355
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
     const/16 v3, 0x15
 
-    .line 346
+    .line 356
     invoke-virtual {v0, v3}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 347
+    .line 357
     new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v3, v6, v7}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
     const/16 v6, 0x12
 
-    .line 349
+    .line 359
     invoke-static {p0, v6}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v6
 
     iput v6, v3, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 350
+    .line 360
     invoke-virtual {p1, v0, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 352
+    .line 362
     const-string v3, "\u7a0d\u540e"
 
     invoke-static {p0, v3, v5, v2}, Laurabuyfix/CheckUpdateUi;->textAction(Landroid/content/Context;Ljava/lang/String;IZ)Landroid/widget/TextView;
 
     move-result-object v2
 
-    .line 353
+    .line 363
     invoke-static {p0, v4}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v3
@@ -2058,41 +2708,41 @@
 
     invoke-virtual {v2, v3, v6, v4, v5}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 354
+    .line 364
     new-instance v3, Laurabuyfix/CheckUpdateUi$8;
 
     invoke-direct {v3}, Laurabuyfix/CheckUpdateUi$8;-><init>()V
 
     invoke-virtual {v2, v3}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 360
+    .line 370
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 362
+    .line 372
     const-string v2, "\u7acb\u5373\u4e0b\u8f7d"
 
     invoke-static {p0, v2, v1}, Laurabuyfix/CheckUpdateUi;->primaryButton(Landroid/content/Context;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/TextView;
 
     move-result-object v1
 
-    .line 363
+    .line 373
     new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v2, v7, v7}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
     const/16 v3, 0xc
 
-    .line 365
+    .line 375
     invoke-static {p0, v3}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v3
 
     iput v3, v2, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
 
-    .line 366
+    .line 376
     invoke-virtual {v0, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 368
+    .line 378
     new-instance v0, Laurabuyfix/CheckUpdateUi$9;
 
     invoke-direct {v0, p0, p1, p2}, Laurabuyfix/CheckUpdateUi$9;-><init>(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
@@ -2105,12 +2755,12 @@
 .method private static spacer(Landroid/content/Context;I)Landroid/view/View;
     .locals 3
 
-    .line 562
+    .line 701
     new-instance v0, Landroid/view/View;
 
     invoke-direct {v0, p0}, Landroid/view/View;-><init>(Landroid/content/Context;)V
 
-    .line 563
+    .line 702
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v2, 0x1
@@ -2129,10 +2779,10 @@
 .method private static startCheckUi(Landroid/content/Context;Landroid/widget/LinearLayout;)V
     .locals 9
 
-    .line 223
+    .line 233
     sget-object v0, Laurabuyfix/CheckUpdateUi;->sDialog:Landroid/app/Dialog;
 
-    .line 224
+    .line 234
     invoke-static {v0}, Laurabuyfix/CheckUpdateUi;->alive(Landroid/app/Dialog;)Z
 
     move-result v0
@@ -2141,11 +2791,11 @@
 
     return-void
 
-    .line 226
+    .line 236
     :cond_0
     invoke-static {p1}, Laurabuyfix/CheckUpdateUi;->clearBody(Landroid/widget/LinearLayout;)V
 
-    .line 227
+    .line 237
     new-instance v0, Ljava/lang/StringBuilder;
 
     const-string v1, "\u5f53\u524d\u7248\u672c\uff1a"
@@ -2170,25 +2820,25 @@
 
     move-result-object v0
 
-    .line 228
+    .line 238
     invoke-virtual {p1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 230
+    .line 240
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
     const/4 v1, 0x0
 
-    .line 231
+    .line 241
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
     const/16 v3, 0x10
 
-    .line 232
+    .line 242
     invoke-virtual {v0, v3}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 233
+    .line 243
     new-instance v4, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v5, -0x1
@@ -2197,7 +2847,7 @@
 
     invoke-direct {v4, v5, v6}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 235
+    .line 245
     invoke-static {p0, v3}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v3
@@ -2206,24 +2856,24 @@
 
     const/16 v3, 0x8
 
-    .line 236
+    .line 246
     invoke-static {p0, v3}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v3
 
     iput v3, v4, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
 
-    .line 238
+    .line 248
     new-instance v3, Landroid/widget/ProgressBar;
 
     invoke-direct {v3, p0}, Landroid/widget/ProgressBar;-><init>(Landroid/content/Context;)V
 
     const/4 v5, 0x1
 
-    .line 239
+    .line 249
     invoke-virtual {v3, v5}, Landroid/widget/ProgressBar;->setIndeterminate(Z)V
 
-    .line 240
+    .line 250
     new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
 
     const/16 v7, 0x1a
@@ -2240,28 +2890,28 @@
 
     const/16 v7, 0xc
 
-    .line 241
+    .line 251
     invoke-static {p0, v7}, Laurabuyfix/CheckUpdateUi;->dp(Landroid/content/Context;I)I
 
     move-result v7
 
     iput v7, v5, Landroid/widget/LinearLayout$LayoutParams;->rightMargin:I
 
-    .line 242
+    .line 252
     invoke-virtual {v0, v3, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     const/high16 v3, 0x41600000    # 14.0f
 
     const v5, -0xd9ddc8
 
-    .line 244
+    .line 254
     const-string v7, "\u6b63\u5728\u4ece GitHub \u68c0\u67e5\u7248\u672c\u66f4\u65b0\u2026"
 
     invoke-static {p0, v7, v3, v5}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
 
     move-result-object v3
 
-    .line 245
+    .line 255
     new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
 
     const/high16 v7, 0x3f800000    # 1.0f
@@ -2270,10 +2920,10 @@
 
     invoke-virtual {v0, v3, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 246
+    .line 256
     invoke-virtual {p1, v0, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 248
+    .line 258
     new-instance v0, Ljava/lang/StringBuilder;
 
     const-string v1, "\u66f4\u65b0\u6e90\uff1agithub.com/"
@@ -2294,10 +2944,10 @@
 
     move-result-object v0
 
-    .line 249
+    .line 259
     invoke-virtual {p1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 251
+    .line 261
     new-instance v0, Laurabuyfix/CheckUpdateUi$5;
 
     invoke-direct {v0, p1, p0}, Laurabuyfix/CheckUpdateUi$5;-><init>(Landroid/widget/LinearLayout;Landroid/content/Context;)V
@@ -2312,7 +2962,7 @@
 
     const/high16 v0, 0x41600000    # 14.0f
 
-    .line 568
+    .line 707
     invoke-static {p0, p1, v0, p2}, Laurabuyfix/CheckUpdateUi;->label(Landroid/content/Context;Ljava/lang/String;FI)Landroid/widget/TextView;
 
     move-result-object p0
@@ -2323,7 +2973,7 @@
 
     const/4 p2, 0x1
 
-    .line 569
+    .line 708
     invoke-virtual {p0, p1, p2}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
 
     :cond_0

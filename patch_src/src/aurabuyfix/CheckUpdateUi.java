@@ -2,8 +2,9 @@ package aurabuyfix;
 
 import android.app.Activity;
 import android.app.Dialog;
-import android.app.DownloadManager;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -45,6 +46,8 @@ public final class CheckUpdateUi {
     private static Dialog sDialog = null;
     private static Handler sHandler = new Handler(Looper.getMainLooper());
     private static long sActiveDownloadId = -1L;
+    private static UpdateDownloader.Listener sDlListener = null;
+    private static GhUpdater.Info sLastInfo = null;
     private static String sActiveRepo = "iley127425658";
     private static boolean sInstallAutoFired = false;
 
@@ -189,9 +192,12 @@ public final class CheckUpdateUi {
                             sDialog = null;
                         }
                     }
-                    // Keep active download running in system DownloadManager (notification shows progress),
-                    // but stop UI polling callbacks.
+                    // Download continues in background with notification progress; only detach UI callbacks.
                     sHandler.removeCallbacksAndMessages(dialog);
+                    if (sDlListener != null) {
+                        UpdateDownloader.detachListener(sDlListener);
+                        sDlListener = null;
+                    }
                 }
             });
 
@@ -205,7 +211,11 @@ public final class CheckUpdateUi {
                 dw.setAttributes(lp);
             }
 
-            startCheckUi(ctx, body);
+            if (UpdateDownloader.isRunning() && sLastInfo != null) {
+                attachDownloadUi(ctx, body, sLastInfo, false);
+            } else {
+                startCheckUi(ctx, body);
+            }
         } catch (Throwable t) {
             t.printStackTrace();
         }
@@ -374,25 +384,24 @@ public final class CheckUpdateUi {
     }
 
     private static void beginDownload(final Context ctx, final LinearLayout body, final GhUpdater.Info info) {
-        long id;
-        try {
-            id = GhUpdater.startDownload(ctx, info);
-        } catch (final Exception e) {
-            showError(ctx, body, "启动下载失败：" + e.getMessage());
-            return;
-        }
-        sActiveDownloadId = id;
+        sLastInfo = info;
         sInstallAutoFired = false;
-        final long dlId = id;
+        attachDownloadUi(ctx, body, info, true);
+    }
 
+    private static void attachDownloadUi(final Context ctx, final LinearLayout body, final GhUpdater.Info info, boolean startNow) {
         clearBody(body);
-        final TextView head = label(ctx, "正在下载 " + info.versionName + "…", 16, C_TEXT);
+        final TextView head = label(ctx, "正在准备下载 " + info.versionName + "…", 16, C_TEXT);
         head.setTypeface(null, 1);
         body.addView(head);
 
         final ProgressBar bar = new ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
         bar.setProgress(0);
+        try {
+            bar.setProgressTintList(android.content.res.ColorStateList.valueOf(C_TEXT));
+            bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(C_BTN_BG));
+        } catch (Throwable ignored) {}
         LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 8));
         barLp.topMargin = dp(ctx, 18);
@@ -402,71 +411,186 @@ public final class CheckUpdateUi {
         final TextView pct = label(ctx, "0%   ·   0.0 / " + mb(info.apkSize) + " MB", 13, C_ACCENT_DARK);
         body.addView(pct);
 
-        TextView tip = label(ctx, "正在后台下载最新安装包，下载完成后将自动弹出安装界面。", 11.5f, C_SUB);
+        final TextView speedTv = label(ctx, "", 11.5f, C_SUB);
+        LinearLayout.LayoutParams slp2 = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp2.topMargin = dp(ctx, 6);
+        body.addView(speedTv, slp2);
+
+        TextView tip = label(ctx, "内置多源下载器自动测速与断点续传，完成后校验 SHA-256。关闭弹窗后仍会后台下载。", 11.5f, C_SUB);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tlp.topMargin = dp(ctx, 12);
+        tlp.topMargin = dp(ctx, 10);
         body.addView(tip, tlp);
 
-        final Runnable poll = new Runnable() {
-            @Override
-            public void run() {
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = dp(ctx, 14);
+        body.addView(row, rlp);
+
+        TextView bgBtn = textAction(ctx, "后台下载", C_SUB, false);
+        bgBtn.setPadding(dp(ctx, 14), dp(ctx, 8), dp(ctx, 14), dp(ctx, 8));
+        bgBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (sDialog != null) sDialog.dismiss();
+            }
+        });
+        row.addView(bgBtn);
+
+        final TextView cancelBtn = textAction(ctx, "取消下载", C_SUB, false);
+        cancelBtn.setPadding(dp(ctx, 14), dp(ctx, 8), dp(ctx, 14), dp(ctx, 8));
+        cancelBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                UpdateDownloader d = UpdateDownloader.current();
+                if (d != null) d.cancel();
+                head.setText("正在取消…");
+                cancelBtn.setEnabled(false);
+            }
+        });
+        row.addView(cancelBtn);
+
+        UpdateDownloader.Listener lis = new UpdateDownloader.Listener() {
+            @Override public void onProgress(long downloaded, long total, int percent, long bytesPerSec, String phase) {
                 Dialog d = sDialog;
                 if (!alive(d) || body.getParent() == null) return;
-                GhUpdater.Progress p = GhUpdater.queryDownload(ctx, dlId);
-                if (p.status == DownloadManager.STATUS_RUNNING || p.status == DownloadManager.STATUS_PENDING || p.status == DownloadManager.STATUS_PAUSED) {
-                    bar.setProgress(p.percent);
-                    String dlStr = mb(p.downloaded);
-                    String totStr = p.total > 0 ? mb(p.total) : mb(info.apkSize);
-                    String statusWord = p.status == DownloadManager.STATUS_PAUSED ? "下载已暂停（等待网络）" :
-                            (p.status == DownloadManager.STATUS_PENDING ? "排队等待下载…" : "下载中");
-                    head.setText(statusWord + "  " + info.versionName);
-                    pct.setText(p.percent + "%   ·   " + dlStr + " / " + totStr + " MB");
-                    sHandler.postDelayed(this, 600);
-                } else if (p.status == DownloadManager.STATUS_SUCCESSFUL || (p.found && p.percent == 100 && p.status == DownloadManager.STATUS_SUCCESSFUL)) {
-                    bar.setProgress(100);
-                    pct.setText("100%   ·   下载完成");
-                    if (!sInstallAutoFired) {
-                        sInstallAutoFired = true;
-                        doInstall(ctx, body, dlId);
-                    } else {
-                        showDownloadedActions(ctx, body, dlId, info);
+                bar.setProgress(percent);
+                String totStr = total > 0 ? mb(total) : mb(info.apkSize);
+                pct.setText(percent + "%   ·   " + mb(downloaded) + " / " + totStr + " MB");
+                if (phase != null && phase.length() > 0) head.setText(phase);
+                if (bytesPerSec > 0) {
+                    String eta = "";
+                    if (total > 0 && downloaded < total) {
+                        long rem = (total - downloaded) / Math.max(1L, bytesPerSec);
+                        eta = rem < 60 ? ("  ·  约剩 " + rem + " 秒") : ("  ·  约剩 " + (rem / 60) + " 分钟");
                     }
-                } else if (p.status == DownloadManager.STATUS_FAILED) {
-                    clearBody(body);
-                    TextView err = label(ctx, "下载失败\n\n网络中断或服务器响应异常，请检查网络后重试。", 14, C_RED);
-                    body.addView(err);
-                    body.addView(spacer(ctx, 16));
-                    body.addView(primaryButton(ctx, "重试下载", new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            beginDownload(ctx, body, info);
-                        }
-                    }), btnLp(ctx, 0));
+                    speedTv.setText("速度 " + mb(bytesPerSec) + " MB/s" + eta);
                 } else {
-                    // status unknown / row temporarily unavailable
-                    sHandler.postDelayed(this, 800);
+                    speedTv.setText("");
                 }
             }
-        };
-        sHandler.postDelayed(poll, 450);
-    }
 
-    private static void doInstall(final Context ctx, final LinearLayout body, final long dlId) {
-        try {
-            GhUpdater.launchInstall(ctx, dlId);
-            showDownloadedActions(ctx, body, dlId, null);
-        } catch (final Exception e) {
-            showDownloadedActions(ctx, body, dlId, null);
+            @Override public void onDone(final java.io.File file) {
+                Dialog d = sDialog;
+                if (!alive(d) || body.getParent() == null) return;
+                bar.setProgress(100);
+                pct.setText("100%   ·   校验通过，下载完成");
+                speedTv.setText("");
+                if (!sInstallAutoFired) {
+                    sInstallAutoFired = true;
+                    try {
+                        UpdateDownloader.installApk(ctx, file);
+                    } catch (Exception e) {
+                        handleInstallError(ctx, e);
+                    }
+                }
+                showDownloadedActions(ctx, body, file, info);
+            }
+
+            @Override public void onFailed(String reason) {
+                Dialog d = sDialog;
+                if (!alive(d) || body.getParent() == null) return;
+                showDownloadFailed(ctx, body, info, reason);
+            }
+        };
+        if (sDlListener != null) UpdateDownloader.detachListener(sDlListener);
+        sDlListener = lis;
+        if (startNow) {
+            try {
+                UpdateDownloader.start(ctx, info, lis);
+            } catch (Exception e) {
+                showDownloadFailed(ctx, body, info, "启动下载失败：" + e.getMessage());
+            }
+        } else {
+            UpdateDownloader d = UpdateDownloader.current();
+            if (d != null) d.attach(lis);
         }
     }
 
-    private static void showDownloadedActions(final Context ctx, final LinearLayout body, final long dlId, final GhUpdater.Info info) {
+    private static void handleInstallError(Context ctx, Exception e) {
+        String m = e.getMessage();
+        if ("NEED_INSTALL_PERM".equals(m)) {
+            UpdateDownloader.openInstallPermSettings(ctx);
+            android.widget.Toast.makeText(ctx, "请先开启「允许安装未知应用」，授权后回来点「立即安装」", android.widget.Toast.LENGTH_LONG).show();
+        } else {
+            android.widget.Toast.makeText(ctx, "打开安装器失败：" + m, android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static void openReleasePage(Context ctx, GhUpdater.Info info) {
+        try {
+            String url = info != null ? info.htmlUrl : null;
+            if (url == null || url.length() == 0) {
+                String repo = (info != null && info.repoFullName != null && info.repoFullName.contains("/"))
+                        ? info.repoFullName : ("iley127425658/MelodyMusic");
+                url = "https://github.com/" + repo + "/releases";
+            }
+            Intent it = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(it);
+        } catch (Exception e) {
+            android.widget.Toast.makeText(ctx, "无法打开浏览器：" + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private static void showDownloadFailed(final Context ctx, final LinearLayout body, final GhUpdater.Info info, String reason) {
+        clearBody(body);
+        TextView t = label(ctx, "下载未完成", 16, C_RED);
+        t.setTypeface(null, 1);
+        body.addView(t);
+
+        TextView m = label(ctx, reason != null && reason.length() > 0 ? reason : "网络中断或服务器响应异常，请检查网络后重试。", 12.5f, C_SUB);
+        m.setLineSpacing(0, 1.25f);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mlp.topMargin = dp(ctx, 10);
+        body.addView(m, mlp);
+
+        body.addView(spacer(ctx, 16));
+        body.addView(primaryButton(ctx, "用浏览器打开发布页", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                openReleasePage(ctx, info);
+            }
+        }), btnLp(ctx, 0));
+
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = dp(ctx, 12);
+        TextView close = textAction(ctx, "关闭", C_SUB, false);
+        close.setPadding(dp(ctx, 14), dp(ctx, 8), dp(ctx, 14), dp(ctx, 8));
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (sDialog != null) sDialog.dismiss();
+            }
+        });
+        row.addView(close);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.leftMargin = dp(ctx, 12);
+        row.addView(primaryButton(ctx, "重试下载", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                beginDownload(ctx, body, info);
+            }
+        }), blp);
+        body.addView(row, rlp);
+    }
+
+
+    private static void doInstall(final Context ctx, final LinearLayout body, final java.io.File file) {
+        try { UpdateDownloader.installApk(ctx, file); } catch (Exception e) { handleInstallError(ctx, e); }
+    }
+
+    private static void showDownloadedActions(final Context ctx, final LinearLayout body, final java.io.File file, final GhUpdater.Info info) {
         clearBody(body);
         TextView t = label(ctx, "安装包已下载完成", 16, C_GREEN);
         t.setTypeface(null, 1);
         body.addView(t);
-        TextView s = label(ctx, "如未自动弹出安装界面或系统拦截了安装，请点击下方「立即安装」。", 12.5f, C_SUB);
+        TextView s = label(ctx, "SHA-256 与大小校验已通过。如未自动弹出安装界面或系统拦截了安装，请点击下方「立即安装」。", 12.5f, C_SUB);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = dp(ctx, 8);
@@ -477,15 +601,15 @@ public final class CheckUpdateUi {
             @Override
             public void onClick(View v) {
                 try {
-                    GhUpdater.launchInstall(ctx, dlId);
+                    UpdateDownloader.installApk(ctx, file);
                 } catch (Exception e) {
-                    android.widget.Toast.makeText(ctx, "打开安装器失败：" + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                    handleInstallError(ctx, e);
                 }
             }
         }), btnLp(ctx, 0));
 
         LinearLayout.LayoutParams closeLp = btnLp(ctx, 8);
-        TextView close = textAction(ctx, "关闭", C_SUB, false);
+        TextView close = textAction(ctx, "完成", C_SUB, false);
         close.setGravity(Gravity.CENTER);
         close.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -535,6 +659,21 @@ public final class CheckUpdateUi {
         }), blp);
 
         body.addView(row);
+        final String repoUrl = "https://github.com/" + sActiveRepo + "/releases";
+        body.addView(spacer(ctx, 10));
+        TextView br = textAction(ctx, "用浏览器打开发布页", C_SUB, false);
+        br.setGravity(Gravity.CENTER);
+        br.setPadding(0, dp(ctx, 8), 0, dp(ctx, 4));
+        br.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    Intent it = new Intent(Intent.ACTION_VIEW, Uri.parse(repoUrl));
+                    it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    ctx.startActivity(it);
+                } catch (Throwable ignored) {}
+            }
+        });
+        body.addView(br);
     }
 
     // =====================================================================

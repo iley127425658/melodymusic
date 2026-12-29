@@ -37,6 +37,8 @@
 
 .field public repoFullName:Ljava/lang/String;
 
+.field public sha256:Ljava/lang/String;
+
 .field public versionName:Ljava/lang/String;
 
 
@@ -44,35 +46,38 @@
 .method public constructor <init>()V
     .locals 3
 
-    .line 46
+    .line 45
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 47
+    .line 46
     const-string v0, ""
 
     iput-object v0, p0, Laurabuyfix/GhUpdater$Info;->currentVersion:Ljava/lang/String;
 
     const-wide/32 v1, 0x2dc78e
 
-    .line 48
+    .line 47
     iput-wide v1, p0, Laurabuyfix/GhUpdater$Info;->currentCode:J
 
-    .line 49
+    .line 48
     iput-object v0, p0, Laurabuyfix/GhUpdater$Info;->versionName:Ljava/lang/String;
 
-    .line 50
+    .line 49
     iput-object v0, p0, Laurabuyfix/GhUpdater$Info;->remoteRawTag:Ljava/lang/String;
 
-    .line 51
+    .line 50
     iput-object v0, p0, Laurabuyfix/GhUpdater$Info;->apkUrl:Ljava/lang/String;
 
-    .line 52
+    .line 51
     iput-object v0, p0, Laurabuyfix/GhUpdater$Info;->assetName:Ljava/lang/String;
 
     const-wide/16 v1, 0x0
 
-    .line 53
+    .line 52
     iput-wide v1, p0, Laurabuyfix/GhUpdater$Info;->apkSize:J
+
+    .line 53
+    iput-object v0, p0, Laurabuyfix/GhUpdater$Info;->sha256:Ljava/lang/String;
 
     .line 54
     iput-object v0, p0, Laurabuyfix/GhUpdater$Info;->notes:Ljava/lang/String;

@@ -34,7 +34,7 @@
         }
     .end annotation
 
-    .line 368
+    .line 378
     iput-object p1, p0, Laurabuyfix/CheckUpdateUi$9;->val$ctx:Landroid/content/Context;
 
     iput-object p2, p0, Laurabuyfix/CheckUpdateUi$9;->val$body:Landroid/widget/LinearLayout;
@@ -51,14 +51,14 @@
 .method public onClick(Landroid/view/View;)V
     .locals 2
 
-    .line 371
+    .line 381
     iget-object p1, p0, Laurabuyfix/CheckUpdateUi$9;->val$ctx:Landroid/content/Context;
 
     iget-object v0, p0, Laurabuyfix/CheckUpdateUi$9;->val$body:Landroid/widget/LinearLayout;
 
     iget-object v1, p0, Laurabuyfix/CheckUpdateUi$9;->val$info:Laurabuyfix/GhUpdater$Info;
 
-    invoke-static {p1, v0, v1}, Laurabuyfix/CheckUpdateUi;->access$900(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
+    invoke-static {p1, v0, v1}, Laurabuyfix/CheckUpdateUi;->access$1000(Landroid/content/Context;Landroid/widget/LinearLayout;Laurabuyfix/GhUpdater$Info;)V
 
     return-void
 .end method
