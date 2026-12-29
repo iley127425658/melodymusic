@@ -1,26 +1,24 @@
-name: Release V4.0.2 Once
+name: site402_release
 on:
   push:
     branches:
       - main
       - gh-pages
-    paths:
-      - '.github/workflows/release_v402_once.yml'
-      - 'tools/release_v402_once.py'
-      - 'index.html'
-
 permissions:
   contents: write
-
 jobs:
-  release:
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore: cleanup V4.0.2 release workflow') && !contains(github.event.head_commit.message, 'deploy MelodyMusic V4.0.2 website') }}
+  deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Run V4.0.2 release orchestrator from main
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Run release script
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_MSG: ${{ github.event.head_commit.message }}
         run: |
-          git clone --depth 1 --branch main https://x-access-token:${GITHUB_TOKEN}@github.com/iley127425658/melodymusic.git main_src
-          python3 main_src/tools/release_v402_once.py
+          case "$HEAD_MSG" in "chore: cleanup V4.0.2 release workflow"*) echo "skip cleanup commit"; exit 0;; esac
+          case "$HEAD_MSG" in *"deploy MelodyMusic V4.0.2 website"*) echo "skip website commit"; exit 0;; esac
+          python3 tools/release_v402_once.py
