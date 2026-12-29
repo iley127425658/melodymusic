@@ -34,6 +34,8 @@ public final class AmbientSheet {
     private static Method sIconConvMethod = null;
     private static Object[] sAltIcons = null;
     private static volatile Method sMf0 = null;
+    private static Object sAmbientIcon = null;
+    private static boolean sAmbientIconTried = false;
 
     private interface OnVal { void onVal(float v); }
 
@@ -178,7 +180,7 @@ public final class AmbientSheet {
             final boolean fZ1 = z1, fZ2 = z2;
             final Object fQa = q90a, fQb = q90b, fQe6 = qe6;
             final long fJ = j;
-            final Object fIcon = icon, fComp = comp;
+            final Object fIcon = getAmbientIcon(icon), fComp = comp;
             final int fFlags = flags, fMask = mask;
 
             CRef.group(comp, 0x5a10c01, new CRef.Body() {
@@ -186,32 +188,6 @@ public final class AmbientSheet {
                     invokeRowSafe(fNd5, fZ1, fQa, fQb, fJ, fIcon, "伴听氛围声", ambientRowSummary(),
                         fZ2, fQe6, makeClickCallback(new Runnable() {
                             public void run() { showDialog(null, true); }
-                        }), fComp, fFlags, fMask);
-                }
-            });
-
-            Object alt0 = getAltIcon(0, icon);
-            final Object fIcon2 = alt0;
-            CRef.group(comp, 0x5a10c02, new CRef.Body() {
-                public void run() {
-                    invokeRowSafe(fNd5, fZ1, fQa, fQb, fJ, fIcon2, "批量下载歌曲", "多选歌曲并保存到本地",
-                        fZ2, fQe6, makeClickCallback(new Runnable() {
-                            public void run() {
-                                try { HubDialogs.showQqDownloadDialog(); } catch (Throwable ignored) {}
-                            }
-                        }), fComp, fFlags, fMask);
-                }
-            });
-
-            Object alt1 = getAltIcon(1, icon);
-            final Object fIcon3 = alt1;
-            CRef.group(comp, 0x5a10c03, new CRef.Body() {
-                public void run() {
-                    invokeRowSafe(fNd5, fZ1, fQa, fQb, fJ, fIcon3, "批量补全歌曲信息", "自动补全缺失封面与标签",
-                        fZ2, fQe6, makeClickCallback(new Runnable() {
-                            public void run() {
-                                try { HubDialogs.showTagScanDialog(); } catch (Throwable ignored) {}
-                            }
                         }), fComp, fFlags, fMask);
                 }
             });
@@ -264,6 +240,42 @@ public final class AmbientSheet {
             Object cbObj = cbCtor.newInstance(r);
             return sMf0.invoke(null, cbObj);
         } catch (Throwable t) { return null; }
+    }
+
+    // Dedicated SoundWave waveform icon for 伴听氛围声 (distinct from VolumeUp speaker icon).
+    // Note: __SW_NAME_TOKEN__ and __SW_ENC_TOKEN__ are replaced at build time from host tc6.smali SoundWave block.
+    private static Object getAmbientIcon(Object fallback) {
+        if (sAmbientIcon != null) return sAmbientIcon;
+        if (sAmbientIconTried) return fallback;
+        sAmbientIconTried = true;
+        try {
+            Class<?> ge7Cls = Class.forName("ge7");
+            Class<?> iv6Cls = Class.forName("iv6");
+            Class<?> xy2Cls = Class.forName("xy2");
+            Object styleJ = iv6Cls.getDeclaredField("j").get(null);
+            Constructor<?> ctor = ge7Cls.getDeclaredConstructor(String.class, iv6Cls, String.class, int.class, int.class);
+            ctor.setAccessible(true);
+            Object ge7Inst = ctor.newInstance("__SW_NAME_TOKEN__", styleJ, "__SW_ENC_TOKEN__", Integer.valueOf(0), Integer.valueOf(4088));
+            Class<?> jv6 = Class.forName("jv6");
+            Method conv = null;
+            Method[] jms = jv6.getDeclaredMethods();
+            for (int i = 0; i < jms.length; i++) {
+                if (jms[i].getParameterTypes().length == 1 && jms[i].getParameterTypes()[0] == ge7Cls
+                        && jms[i].getReturnType() == xy2Cls) {
+                    conv = jms[i];
+                    conv.setAccessible(true);
+                    break;
+                }
+            }
+            if (conv != null) {
+                Object x = conv.invoke(null, ge7Inst);
+                if (x != null) {
+                    sAmbientIcon = x;
+                    return x;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return fallback;
     }
 
     private static Object getAltIcon(int idx, Object fallback) {
@@ -369,7 +381,6 @@ public final class AmbientSheet {
             outer.setBackground(sheetBg);
             outer.setPadding(dp(ctx, 24), dp(ctx, 8), dp(ctx, 24), dp(ctx, 16));
 
-            // Handle bar
             LinearLayout handleWrap = new LinearLayout(ctx);
             handleWrap.setGravity(Gravity.CENTER_HORIZONTAL);
             View handle = new View(ctx);
@@ -379,7 +390,6 @@ public final class AmbientSheet {
             hwLp.setMargins(0, dp(ctx, 2), 0, dp(ctx, 14));
             outer.addView(handleWrap, hwLp);
 
-            // Header: title + close X
             LinearLayout head = new LinearLayout(ctx);
             head.setOrientation(LinearLayout.HORIZONTAL);
             head.setGravity(Gravity.CENTER_VERTICAL);
@@ -403,7 +413,6 @@ public final class AmbientSheet {
             warnTv.setVisibility(View.GONE);
             outer.addView(warnTv);
 
-            // Master switch row (clean native row, no card border)
             LinearLayout swRow = new LinearLayout(ctx);
             swRow.setOrientation(LinearLayout.HORIZONTAL);
             swRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -423,7 +432,6 @@ public final class AmbientSheet {
             div1.setBackgroundColor(cDiv);
             outer.addView(div1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 1)));
 
-            // Scrollable middle content
             DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
             MaxHScrollView sv = new MaxHScrollView(ctx, (int) (dm.heightPixels * 0.56f));
             LinearLayout body = new LinearLayout(ctx);
@@ -444,7 +452,6 @@ public final class AmbientSheet {
                 });
             }
 
-            // Follow playback row
             LinearLayout fRow = new LinearLayout(ctx);
             fRow.setOrientation(LinearLayout.HORIZONTAL);
             fRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -467,7 +474,6 @@ public final class AmbientSheet {
             fRow.addView(fSw);
             body.addView(fRow);
 
-            // Scene presets in screenshot order: 黑胶, 雨夜, 冬日, 深海
             TextView pLabel = makeText(ctx, "场景预设", 14f, cText, true);
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             plp.setMargins(0, dp(ctx, 10), 0, dp(ctx, 10));
@@ -530,7 +536,6 @@ public final class AmbientSheet {
 
             outer.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-            // Bottom finish button
             TextView doneBtn = makeText(ctx, "完成", 15f, cText, true);
             doneBtn.setGravity(Gravity.CENTER);
             doneBtn.setBackground(roundBg(cCard, dp(ctx, 23)));
@@ -571,14 +576,6 @@ public final class AmbientSheet {
             };
 
             dlg.setContentView(outer);
-            dlg.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
-                public void onDismiss(android.content.DialogInterface d) {
-                    if (afterChange != null) {
-                        try { afterChange.run(); } catch (Throwable ignored) {}
-                    }
-                }
-            });
-            // Periodic live status refresh while visible
             final Handler hdl = new Handler(Looper.getMainLooper());
             final Runnable tick = new Runnable() {
                 public void run() {
