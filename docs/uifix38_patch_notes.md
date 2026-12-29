@@ -16,7 +16,7 @@
 
 ## 宿主 smali 挂钩点（核心插桩脚本见 `scripts/patches/apply_uifix38_smali.py`，完整挂钩点与本清单逐项对应）
 
-1. `xx0.d`：删除对 `Laurabuyfix/AmbientPlayerEntry;-\>render` 的调用，并移除 `AmbientPlayerEntry*.smali`。
+1. `xx0.d`：删除对 `Laurabuyfix/AmbientPlayerEntry;` 调用 `render` 的位置，并移除 `AmbientPlayerEntry*.smali`。
 2. `yl2.smali` 方法 `j`：在标题为「音效」的 `yl2.h` 行调用后插入 `invoke-static/range {v0 .. v14}` 调用 `AmbientSheet.renderAmbientRow`（参数槽位与 `yl2.h` 完全一致）。
 3. `qh5.g` 方法入口：以低寄存器 `v0..v2` 调用 `PlayerMode.update(p17, p18, p1)`（其中 `p17` 为歌词态、`p18` 为队列态、`p1` 为 `Lv50`）与 `MemGuard.tickMemoryPressure()`。
 4. `AuraViz$VizView.onDraw`：在开关检查通过后加入 `PlayerMode.isCover()` 与 `isShown()` 检查（不满足时跳至已有直接 `return-void` 出口 `:cond_5`，不再 `postInvalidateOnAnimation`），移除旧 `LyricsPageGuard`/`isAllowed` 门控与每帧 `dumpDebugThrottled` 调用，直接绘制 `bandA`。
