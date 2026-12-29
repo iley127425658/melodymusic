@@ -1,0 +1,46 @@
+Probe IP 163.181.246.192 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 163.181.246.191 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 163.181.246.189 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 163.181.246.254 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 163.181.246.222 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 163.181.246.195 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 163.181.246.194 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 163.181.246.193 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 113.105.156.187 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 113.105.156.188 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 113.96.130.61 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 113.96.130.62 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 113.96.130.63 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 113.96.130.64 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 121.14.134.109 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 121.14.134.110 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 14.17.82.53 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 14.17.82.54 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 14.29.32.68 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 14.29.32.69 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 183.3.203.10 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 183.3.203.11 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 183.3.203.9 -> 206 final_host: p3-flow-sign.byteimg.com
+Probe IP 183.61.236.63 -> 206 final_host: p3-flow-sign.byteimg.com
+Reachable CDN IPs (end-to-end): ['163.181.246.192', '163.181.246.191', '163.181.246.189', '163.181.246.254', '163.181.246.222', '163.181.246.195', '163.181.246.194', '163.181.246.193', '113.105.156.187', '113.105.156.188', '113.96.130.61', '113.96.130.62', '113.96.130.63', '113.96.130.64', '121.14.134.109', '121.14.134.110', '14.17.82.53', '14.17.82.54', '14.29.32.68', '14.29.32.69', '183.3.203.10', '183.3.203.11', '183.3.203.9', '183.61.236.63']
+Downloaded MelodyMusicV4.1.0-qq.apk via IP 163.181.246.192 size 36113775 sha256 3b0b37d78ce25274d322197fa50e43abc8ad6b829cc5920e26a9ae04cd1f4616
+Retry download failed via 163.181.246.192 rc 28 curl: (28) Operation timed out after 120039 milliseconds with 7338488 out of 36113775 bytes received
+
+Retry download failed via 163.181.246.191 rc 28 curl: (28) Operation timed out after 120147 milliseconds with 15809282 out of 36113775 bytes received
+
+Retry download failed via 163.181.246.189 rc 28 curl: (28) Operation timed out after 120220 milliseconds with 26213122 out of 36113775 bytes received
+
+Downloaded MelodyMusicV4.1.0-coexist.apk via IP 163.181.246.254 size 36113775 sha256 824790221f6e4c61bb156b588c648ad7e48d91b4526726c263286253024f1dd8
+Downloaded sync_main_v410.zip via IP 163.181.246.192 size 191535 sha256 1df8bf37a3b77cc6086ca063f9f7c89eb19e6692a07e334b29b142b95668e51f
+Downloaded index.html via IP 163.181.246.192 size 96722 sha256 5c04d2862cde360001bd3e980529934ae6ec34e5320e7048e0682e759ad16c38
+ALL CDN PAYLOADS SHA256 VERIFIED
+Pushed to main chore: release MelodyMusic V4.1.0 source and README
+MAIN updated at commit c2a3206b26a01484c074b0ba4ac7559208a85825
+Created Release V4.1.0 id 502813823
+Uploaded asset MelodyMusicV4.1.0-qq.apk 36113775 https://github.com/iley127425658/melodymusic/releases/download/V4.1.0/MelodyMusicV4.1.0-qq.apk
+Round-trip download SHA256 verified for MelodyMusicV4.1.0-qq.apk
+Uploaded asset MelodyMusicV4.1.0-coexist.apk 36113775 https://github.com/iley127425658/melodymusic/releases/download/V4.1.0/MelodyMusicV4.1.0-coexist.apk
+Round-trip download SHA256 verified for MelodyMusicV4.1.0-coexist.apk
+Pushed to gh-pages deploy MelodyMusic V4.1.0 website index.html
+Cleaned up temporary workflow files from main
+V4.1.0 RELEASE, MAIN SYNC AND WEBSITE DEPLOY ALL SUCCEEDED
