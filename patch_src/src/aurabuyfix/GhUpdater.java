@@ -96,7 +96,7 @@ public final class GhUpdater {
 
     public static String fetchNativeJson(Object channelObj) {
         Context ctx = appContext();
-        String localVn = ctx != null ? AppVer.currentVersionName(ctx) : "V4.0.0-qq";
+        String localVn = ctx != null ? AppVer.currentVersionName(ctx) : "V4.0.1-qq";
         long localVc = ctx != null ? AppVer.currentVersionCode(ctx) : 3000206L;
         try {
             Info info = fetchLatest(ctx, localVn, localVc);
