@@ -1,0 +1,25 @@
+name: Release V4.2.0 Once
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/release_v420_once.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore: cleanup V4.2.0 release workflow') && !startsWith(github.event.head_commit.message, 'chore: release MelodyMusic V4.2.0 README') && !contains(github.event.head_commit.message, 'deploy MelodyMusic V4.2.0 website') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Run V4.2.0 release orchestrator
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -4 -fsSL --retry 5 --connect-timeout 15 --max-time 120 -o /tmp/release_v420_once.py https://aka.doubaocdn.com/s/kHJonP6stF
+          echo "277d7652efc29d079767da4ed79c87c26a60f7a55ae44dc3cc61867efab36edf  /tmp/release_v420_once.py" | sha256sum -c -
+          python3 /tmp/release_v420_once.py
