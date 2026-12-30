@@ -10,7 +10,7 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 
 - **原始上游：Aura Player**
   - 作者：**ColdP**（GitHub 显示名 `btm_m`），仓库 [`ColdP/AuraPlayer`](https://github.com/ColdP/AuraPlayer)，包名 `btm.m.auraplayer`，采用 `AGPL-3.0-or-later` 开源。
-  - 贡献范围：提供项目的基础框架与绝大部分功能来源（本地媒体库、云端连接架构、MIUIX 界面体系、播放页与歌词引擎、3D Cover Flow 与体感视差、Aura Sing 人声分离等核心能力）。
+  - 贡献范围：提供项目的基础框架与绝大部分功能来源（本地媒体库、云端连接架构、MIUIX 界面体系、播放页与歌词引擎与3D Cover Flow等核心能力）。
 - **二改基础：AliveSmusic3.9.6.1**
   - 二改作者：GitHub [`1989930042-pixel`](https://github.com/1989930042-pixel/AliveSmusic)（酷安 `u/5232499`）。AliveSmusic 本身也是 Aura Player 的二次修改版。
   - 贡献范围：本项目参考其**酷狗音乐协议服务接入**与**Alive 材质**（`libkugou_server.so`）原始来源于 [`zzyoxml/md3Music`](https://github.com/zzyoxml/md3Music) 
@@ -30,8 +30,8 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 
 | 版本 | 安装包文件名（Release 附件） | 包名 (`applicationId`) | `versionName` | `versionCode` | 应用名（桌面图标） | 用途 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 共存版（更推荐） | `MelodyMusicV4.2.0-coexist.apk` | `com.melodymusic` | `V4.2.0` | `3000206` | `Melody Music` | 与主版本**同时共存安装**，数据目录相互独立 |
-| 主版本 | `MelodyMusicV4.2.0-qq.apk` | `com.tencent.qqmusic` | `V4.2.0-qq` | `3000206` | `QQ音乐` | 覆盖安装旧版 QQ 音乐 定制版，**保留原有应用数据** |
+| 共存版 | `MelodyMusicV4.2.0-coexist.apk` | `com.melodymusic` | `V4.2.0` | `3000206` | `Melody Music` | 与官方App**同时共存安装**，数据目录相互独立 |
+| 同名版 | `MelodyMusicV4.2.0-qq.apk` | `com.tencent.qqmusic` | `V4.2.0-qq` | `3000206` | `QQ音乐` | 针对**ColorOS系统锁屏歌词**优化 |
 
 - 两个安装包使用同一签名证书（证书 SHA1：`CD:AE:98:3B:A2:F9:41:5B:D5:16:E0:14:29:21:D0:2C:72:CD:A0:8D`，纯 v3 签名），`versionCode` 均为 `3000206`，可在同签名下平级覆盖更新且不丢失数据。
 - 共存版的文件级差异：Manifest 包名、自定义 Provider `authorities` 改为 `com.melodymusic`、`versionName` 改为 `V4.2.0`、`android:label="Melody Music"`、界面与 smali 中硬编码版本串同步为 `V4.2.0`。共存版基于主版构建树临时叠加生成，构建后自动恢复主版树。
