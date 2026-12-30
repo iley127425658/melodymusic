@@ -11,7 +11,7 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 - **原始上游：Aura Player**
   - 作者：**ColdP**（GitHub 显示名 `btm_m`），仓库 [`ColdP/AuraPlayer`](https://github.com/ColdP/AuraPlayer)，包名 `btm.m.auraplayer`，采用 `AGPL-3.0-or-later` 开源。
   - 贡献范围：提供项目的基础框架与绝大部分功能来源（本地媒体库、云端连接架构、MIUIX 界面体系、播放页与歌词引擎、3D Cover Flow 与体感视差、Aura Sing 人声分离等核心能力）。
-- **二改基础：AliveSmusic**
+- **二改基础：AliveSmusic3.9.6.1**
   - 二改作者：GitHub [`1989930042-pixel`](https://github.com/1989930042-pixel/AliveSmusic)（酷安 `u/5232499`）。AliveSmusic 本身也是 Aura Player 的二次修改版。
   - 贡献范围：本项目参考其**酷狗音乐协议服务接入**与**Alive 材质**（`libkugou_server.so`）原始来源于 [`zzyoxml/md3Music`](https://github.com/zzyoxml/md3Music) 
 - **上游关联组件**
