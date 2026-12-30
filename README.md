@@ -1,6 +1,6 @@
 # MelodyMusic
 
-MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」的二次修改版本，**并非原创项目**。本项目的基础框架与绝大部分功能来源于上游开源播放器 **[Aura Player](https://github.com/ColdP/AuraPlayer)**（作者 **ColdP / btm_m**），并基于其二改分支 **[AliveSmusic](https://github.com/1989930042-pixel/AliveSmusic)** 系列版本继续深度定制，集成 QQ 音乐、网易云音乐、酷狗等多音源能力，对界面材质、动画、多音源体验、灵动岛/锁屏歌词、人声伴奏分离与检查更新等进行了大量改造。
+MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」的二次修改版本，**并非原创项目**。本项目的基础框架与绝大部分功能来源于上游开源播放器 **[Aura Player](https://github.com/ColdP/AuraPlayer)**（作者 **ColdP / btm_m**），并借鉴二改分支 **[AliveSmusic](https://github.com/1989930042-pixel/AliveSmusic)** 的材质与酷狗音乐协议接入继续深度定制，集成 QQ 音乐、网易云音乐、酷狗等多音源能力，对界面材质、动画、多音源体验、灵动岛/锁屏歌词、人声伴奏分离与检查更新等进行了大量改造。
 
 本仓库托管项目的**定制 Java 源码模块、构建/签名/校验脚本、历史补丁脚本、设计与交接文档**，并通过 **GitHub Releases** 分发两个已签名的最新安装包。
 
@@ -13,7 +13,7 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
   - 贡献范围：提供项目的基础框架与绝大部分功能来源（本地媒体库、云端连接架构、MIUIX 界面体系、播放页与歌词引擎、3D Cover Flow 与体感视差、Aura Sing 人声分离等核心能力）。
 - **二改基础：AliveSmusic**
   - 二改作者：GitHub [`1989930042-pixel`](https://github.com/1989930042-pixel/AliveSmusic)（酷安 `u/5232499`）。AliveSmusic 本身也是 Aura Player 的二次修改版。
-  - 贡献范围：本项目直接在其系列分支（QQ 音乐 `com.tencent.qqmusic` 包名适配底包）之上继续修改；**酷狗音乐协议服务接入**与**Alive 材质**参考并沿用自 AliveSmusic 二改分支——酷狗 Rust 协议服务（`libkugou_server.so`）原始来源于 [`zzyoxml/md3Music`](https://github.com/zzyoxml/md3Music) 并由 AliveSmusic 作者集成，Alive 材质由 AliveSmusic 作者在 Aura Player 原有 HyperOS 玻璃底栏材质基础上改造新增。
+  - 贡献范围：本项目参考其**酷狗音乐协议服务接入**与**Alive 材质**（`libkugou_server.so`）原始来源于 [`zzyoxml/md3Music`](https://github.com/zzyoxml/md3Music) 
 - **上游关联组件**
   - 玻璃组件、导航动画、关于/捐赠页布局与空间封面视差管线参考了 ColdP 的 [HyperChanger](https://github.com/ColdP/HyperChanger) 与 [HyperChanger Depth Wallpaper](https://github.com/ColdP/HyperChanger-Depth-Wallpaper)。
   - 逐字歌词与动态封面、歌词匹配参考了 [HyperMusicCover](https://github.com/zyl6932/HyperMusicCover) 与 [HyperLyrics Enhanced](https://github.com/juren233/HyperLyrics-Enhanced)。
