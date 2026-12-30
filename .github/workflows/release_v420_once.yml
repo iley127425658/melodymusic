@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   release:
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore: cleanup V4.2.0 release workflow') && !startsWith(github.event.head_commit.message, 'chore: release MelodyMusic V4.2.0 README') && !contains(github.event.head_commit.message, 'deploy MelodyMusic V4.2.0 website') }}
+    if: "${{ !startsWith(github.event.head_commit.message, 'chore') && !contains(github.event.head_commit.message, 'deploy MelodyMusic V4.2.0 website') }}"
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
