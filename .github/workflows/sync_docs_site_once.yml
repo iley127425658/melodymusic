@@ -19,11 +19,11 @@ jobs:
       - name: Download and verify payload
         run: |
           mkdir -p /tmp/mm_sync
-          curl -4 -fsSL --retry 5 --retry-delay 3 -o /tmp/mm_sync/payload.zip "https://aka.doubaocdn.com/s/AJS1MN9j8x"
-          echo "60bc7fced644835fdeb4123b56f0c1669940a643899cc75dff730025cd2afef1  /tmp/mm_sync/payload.zip" | sha256sum -c -
+          curl -4 -fsSL --retry 5 --retry-delay 3 -o /tmp/mm_sync/payload.zip "https://aka.doubaocdn.com/s/gnjQdhnb3U"
+          echo "6a6e94a0f69610ba57fd112b4fbc70754ad7d180e286ad25b5a561b9f907faf3  /tmp/mm_sync/payload.zip" | sha256sum -c -
           python3 -c "import zipfile; zipfile.ZipFile('/tmp/mm_sync/payload.zip').extractall('/tmp/mm_sync/x')"
       - name: Apply README/NOTICE/website/Release sync and cleanup
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 /tmp/mm_sync/x/sync_docs_site_once.py
+          python3 /tmp/mm_sync/x/run_wrap.py
