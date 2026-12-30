@@ -30,7 +30,7 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 
 | 版本 | 安装包文件名（Release 附件） | 包名 (`applicationId`) | `versionName` | `versionCode` | 应用名（桌面图标） | 用途 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 共存版 | `MelodyMusicV4.2.0-coexist.apk` | `com.melodymusic` | `V4.2.0` | `3000206` | `Melody Music` | 与官方App**同时共存安装**，数据目录相互独立 |
+| 独立版 | `MelodyMusicV4.2.0-coexist.apk` | `com.melodymusic` | `V4.2.0` | `3000206` | `Melody Music` | 与官方App**同时共存安装**，数据目录相互独立 |
 | 同名版 | `MelodyMusicV4.2.0-qq.apk` | `com.tencent.qqmusic` | `V4.2.0-qq` | `3000206` | `QQ音乐` | 针对**ColorOS系统锁屏歌词**优化 |
 
 - 两个安装包使用同一签名证书（证书 SHA1：`CD:AE:98:3B:A2:F9:41:5B:D5:16:E0:14:29:21:D0:2C:72:CD:A0:8D`，纯 v3 签名），`versionCode` 均为 `3000206`，可在同签名下平级覆盖更新且不丢失数据。
