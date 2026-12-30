@@ -1,0 +1,23 @@
+Frozen section sha256 (main README): 42b7657d90e2988dad201f27e10427f0b89049742666f062dd4d9af93aff8bc9
+FAILED CMD: ['git', 'push', 'origin', 'main']
+OUT: 
+ERR: fatal: could not read Username for 'https://github.com': No such device or address
+
+
+=== TRACEBACK ===
+Traceback (most recent call last):
+  File "/tmp/mm_sync/x/run_wrap.py", line 32, in <module>
+    runpy.run_path("/tmp/mm_sync/x/sync_docs_site_once.py", run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tmp/mm_sync/x/sync_docs_site_once.py", line 156, in <module>
+    git_push_with_retry(m_dir, "main", "chore: sync attribution notice and version labels")
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mm_sync/x/sync_docs_site_once.py", line 61, in git_push_with_retry
+    sh(["git", "push", "origin", branch], cwd=repo_dir)
+    ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mm_sync/x/sync_docs_site_once.py", line 47, in sh
+    raise RuntimeError("cmd failed rc=%d" % r.returncode)
+RuntimeError: cmd failed rc=128
