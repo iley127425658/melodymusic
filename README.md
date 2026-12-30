@@ -96,9 +96,13 @@ melodymusic/
 ├── NOTICE.md                      # 上游来源、第三方归属与开源声明
 ├── .gitignore
 ├── patch_src/
-│   ├── src/aurabuyfix/            # 自定义 Java 注入模块源码（含伴听、智能混音、切歌预热、登录健康、自动续播等模块）
-│   ├── stubs/aurabuyfix/          # javac 编译期桩类（CRef、HomeRecSkeleton，不打包进 DEX）
-│   └── smali_overrides/aurabuyfix/# V4.1.0 定稿自研类与相关模块的精确编译 smali（含根目录 SearchLock*.smali）
+│   ├── src/aurabuyfix/            # 自研注入模块 Java 源码（V4.2.0 定稿：私人电台、听歌统计与海报分享、音频可视化、桌面图标切换、引导流程、设置 / 歌词页 / 进度条动效等）
+│   ├── src_root/                  # 根包自研源码（PrRadioLambda）
+│   ├── stubs/                     # javac 编译期桩类（CRef、HomeRecSkeleton、cd2，不打包进 DEX）
+│   ├── icon_dark_res/             # 桌面深色款图标资源（图标切换功能素材）
+│   ├── radio_res/                 # 私人电台卡片素材（黑胶唱片、唱片光效、播放 / 暂停图标）
+│   ├── apply_b4_smali_overrides.py# 纯 smali 层补丁记录（ReportData 统计分流包装、i66 搜索闪退修复）
+│   └── smali_overrides/           # V4.2.0 定稿精确 smali 快照：aurabuyfix/ 全量自研类 + SearchLock*、PrRadioLambda、rp、qr0、v50、vb3、btm/m/auraplayer/AuraApplication
 ├── analysis/
 │   ├── apply_diag_hooks.py        # compile_java()：javac + D8 编译自定义 Java 为 classes3.dex 源
 │   ├── build_mod.py               # apktool 重打包 + 注入 classes3.dex + apksig 签名
@@ -110,27 +114,54 @@ melodymusic/
 │   ├── build_uifix38_both.py      # 早期双版本统一构建 + v3-only 签名校验 + DEX 审计
 │   ├── build_v402_both.py         # 早期 V4.0.2 主版 + 共存版构建
 │   ├── build_v410_both.py         # V4.1.0 主版 + 共存版正式构建（纯 v3 签名、包名/版本断言与 DEX 审计）
-│   └── patches/                   # 后期关键补丁脚本（含 patch_v410_tree.py 等，支持增量补丁重放）
+│   ├── build_v420_both.py         # V4.2.0 主版 + 共存版正式构建（纯 v3 签名、包名/版本断言）
+│   ├── v420/                      # V4.2.0 各阶段（b2~b10）最终补丁 / 编译 / 注入脚本，按编号顺序执行（内含说明 README）
+│   ├── gen_dark_icons.py          # 桌面深色款图标生成脚本（输出到 patch_src/icon_dark_res）
+│   ├── gen_radio_assets.py        # 私人电台卡片素材生成脚本（输出到 patch_src/radio_res）
+│   ├── slim_resources.py          # 包体瘦身脚本（语言资源裁剪、PNG 无损转 WebP 统计）
+│   └── patches/                   # 后期关键补丁脚本（含 patch_v410_tree.py、apply_b4_smali_overrides.py 等）
 ├── update_mirrors.json            # 应用内更新下载器远端镜像列表配置
 ├── tools/
 │   ├── signcli/*.java             # SignApk（基于 apksig 的 v3 签名工具）与证书检查源码
 │   └── dexcheck/DexMethodCheck.java
-└── docs/
-    ├── BUILDING.md                # 详细环境依赖、编译与签名构建指南
-    ├── HANDOVER_mod23_20.md       # 最新阶段交接文档
+└── docs/                          # 构建指南、各轮方案与审计报告：
+    ├── AliveSmusic_深度解析_动画与UI清单.md
+    ├── BUILDING.md
+    ├── HANDOVER_V4.0.2.md
     ├── HANDOVER_mod23_15.md
+    ├── HANDOVER_mod23_20.md
+    ├── MelodyMusic_V4.1.0第二批性能审计报告.md
+    ├── V4.0.3三项改动方案.md
+    ├── V4.0.3第二批改动方案_图标切换_包体瘦身_性能审计.md
+    ├── uifix38_patch_notes.md
+    ├── uifix39_patch_notes.md
+    ├── 动效优化方案.md
+    ├── 播放页进度条优化方案.md
+    ├── 收藏页三平台歌单合并方案.md
+    ├── 歌单定位当前播放悬浮按钮方案.md
+    ├── 流量与运存优化方案.md
+    ├── 私人电台优化方案.md
+    ├── 私人电台方案.md
+    ├── 设置优化方案.md
     ├── 设计语言不统一清单.md
-    └── AliveSmusic_深度解析_动画与UI清单.md
+    ├── 音频可视化优化方案.md
+    └── 首次欢迎流程优化方案.md
 ```
 
 ## 构建与验收速览
 
-详细步骤见 [`docs/BUILDING.md`](docs/BUILDING.md)。当前在 Windows 工作机上，先对已解包主树编译并重放自研 smali 覆盖，再执行 V4.1.0 树补丁与正式双版本构建：
+详细步骤见 [`docs/BUILDING.md`](docs/BUILDING.md)。V4.1.0 及更早版本的完整重放链保留在 `scripts/patches/`；V4.2.0 在已解包主树（`singfix_v3/dec_clean`）上按阶段增量补丁，最终由 `scripts/build_v420_both.py` 出双版本包：
 
 ```powershell
-python scripts/patches/compile_v410_java.py
-python scripts/patches/patch_v410_tree.py
-python scripts/build_v410_both.py
+# 方式一：直接从 V4.2.0 定稿 smali 快照构建（自研类 + 宿主级覆盖整包覆盖到解包树）
+#   将 patch_src/smali_overrides/ 下文件按相对路径覆盖到解包树的 smali*/ 目录
+python scripts/build_v420_both.py
+
+# 方式二：从补丁脚本按阶段重放（需先按 scripts/v420/README.md 改好本机路径常量）
+python scripts/v420/b2_01_apply_icon_switch.py
+...
+python scripts/v420/b10_01_compile.py
+python scripts/build_v420_both.py
 ```
 
 构建完成后自动执行 `analysis/verify_build.py` 四项校验，并通过 androguard 断言包名、`versionName`、`versionCode` 与应用标签文本。

@@ -139,6 +139,7 @@ public final class ChartRoll {
     }
 
     private static void animateSubSongs(final TextView tv, long delay, long dur, android.view.animation.Interpolator interp) {
+        if (tv == null) return;
         final String full;
         try {
             CharSequence cs = tv.getText();
@@ -146,53 +147,11 @@ public final class ChartRoll {
         } catch (Throwable t) {
             return;
         }
-        // Find last arabic digit run (e.g. "收录 123 首不同歌曲" -> 123).
-        int end = -1, start = -1;
-        for (int i = full.length() - 1; i >= 0; i--) {
-            char c = full.charAt(i);
-            boolean d = (c >= '0' && c <= '9');
-            if (d && end < 0) { end = i + 1; start = i; }
-            else if (d && end > 0) { start = i; }
-            else if (end > 0) { break; }
-        }
-        if (start < 0 || end < 0 || end <= start) return;
-        final String prefix = full.substring(0, start);
-        final String suffix = full.substring(end);
-        long target;
-        try {
-            target = Long.parseLong(full.substring(start, end));
-        } catch (Throwable t) {
-            return;
-        }
-        if (target <= 0) return;
-
         synchronized (sTextAnims) {
             ValueAnimator old = sTextAnims.remove(tv);
             if (old != null) { try { old.cancel(); } catch (Throwable ignored) {} }
         }
-        tv.setText(prefix + "0" + suffix);
-
-        ValueAnimator va = ValueAnimator.ofFloat(0f, 1f);
-        va.setDuration(dur);
-        va.setStartDelay(delay);
-        va.setInterpolator(interp);
-        final long tFinal = target;
-        va.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            @Override public void onAnimationUpdate(ValueAnimator animation) {
-                try {
-                    float p = ((Float) animation.getAnimatedValue()).floatValue();
-                    long cur = Math.round(tFinal * p);
-                    tv.setText(prefix + Long.toString(cur) + suffix);
-                } catch (Throwable ignored) {}
-            }
-        });
-        va.addListener(new AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(Animator animation) {
-                try { tv.setText(full); } catch (Throwable ignored) {}
-                synchronized (sTextAnims) { sTextAnims.remove(tv); }
-            }
-        });
-        synchronized (sTextAnims) { sTextAnims.put(tv, va); }
-        va.start();
+        // 新形式：rotationX 0->90 换字后 ->0 配 scaleY，保留 220/1050 调用延迟与时长节奏由外部传入
+        NumberFlip.flipSwapText(tv, full, delay, Math.max(420L, Math.min(dur, 480L)));
     }
 }

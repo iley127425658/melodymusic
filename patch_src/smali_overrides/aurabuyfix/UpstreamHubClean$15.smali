@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Laurabuyfix/UpstreamHubClean;->clickRow(Ljava/lang/Object;ILjava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;)V
+    value = Laurabuyfix/UpstreamHubClean;->toggleInternal(Ljava/lang/Object;ILjava/lang/String;Ljava/lang/String;ZLaurabuyfix/UpstreamHubClean$Writer;Laurabuyfix/UpstreamHubClean$ValReader;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,17 +18,23 @@
 
 
 # instance fields
+.field final synthetic val$checked:Z
+
 .field final synthetic val$composer:Ljava/lang/Object;
 
-.field final synthetic val$r:Ljava/lang/Runnable;
+.field final synthetic val$rowId:Ljava/lang/String;
+
+.field final synthetic val$st:Ljava/lang/Object;
 
 .field final synthetic val$summary:Ljava/lang/String;
 
 .field final synthetic val$title:Ljava/lang/String;
 
+.field final synthetic val$writer:Laurabuyfix/UpstreamHubClean$Writer;
+
 
 # direct methods
-.method constructor <init>(Ljava/lang/Runnable;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
+.method constructor <init>(Ljava/lang/Object;Ljava/lang/String;Laurabuyfix/UpstreamHubClean$Writer;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/Object;)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -36,14 +42,20 @@
         }
     .end annotation
 
-    .line 293
-    iput-object p1, p0, Laurabuyfix/UpstreamHubClean$15;->val$r:Ljava/lang/Runnable;
+    .line 290
+    iput-object p1, p0, Laurabuyfix/UpstreamHubClean$15;->val$st:Ljava/lang/Object;
 
-    iput-object p2, p0, Laurabuyfix/UpstreamHubClean$15;->val$title:Ljava/lang/String;
+    iput-object p2, p0, Laurabuyfix/UpstreamHubClean$15;->val$rowId:Ljava/lang/String;
 
-    iput-object p3, p0, Laurabuyfix/UpstreamHubClean$15;->val$summary:Ljava/lang/String;
+    iput-object p3, p0, Laurabuyfix/UpstreamHubClean$15;->val$writer:Laurabuyfix/UpstreamHubClean$Writer;
 
-    iput-object p4, p0, Laurabuyfix/UpstreamHubClean$15;->val$composer:Ljava/lang/Object;
+    iput-object p4, p0, Laurabuyfix/UpstreamHubClean$15;->val$title:Ljava/lang/String;
+
+    iput-object p5, p0, Laurabuyfix/UpstreamHubClean$15;->val$summary:Ljava/lang/String;
+
+    iput-boolean p6, p0, Laurabuyfix/UpstreamHubClean$15;->val$checked:Z
+
+    iput-object p7, p0, Laurabuyfix/UpstreamHubClean$15;->val$composer:Ljava/lang/Object;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -60,17 +72,17 @@
         }
     .end annotation
 
-    .line 295
+    .line 292
     new-instance v0, Laurabuyfix/UpstreamHubClean$15$1;
 
     invoke-direct {v0, p0}, Laurabuyfix/UpstreamHubClean$15$1;-><init>(Laurabuyfix/UpstreamHubClean$15;)V
 
-    invoke-static {v0}, Laurabuyfix/CRef;->f0(Laurabuyfix/CRef$Cb0;)Ljava/lang/Object;
+    invoke-static {v0}, Laurabuyfix/CRef;->f1(Laurabuyfix/CRef$Cb1;)Ljava/lang/Object;
 
     move-result-object v5
 
     .line 301
-    invoke-static {}, Laurabuyfix/UpstreamHubClean;->access$1100()Ljava/lang/reflect/Method;
+    invoke-static {}, Laurabuyfix/UpstreamHubClean;->access$1000()Ljava/lang/reflect/Method;
 
     move-result-object v0
 
@@ -78,24 +90,24 @@
 
     iget-object v2, p0, Laurabuyfix/UpstreamHubClean$15;->val$summary:Ljava/lang/String;
 
-    sget-object v3, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+    iget-boolean v3, p0, Laurabuyfix/UpstreamHubClean$15;->val$checked:Z
+
+    invoke-static {v3}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+
+    move-result-object v3
+
+    sget-object v4, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
     iget-object v6, p0, Laurabuyfix/UpstreamHubClean$15;->val$composer:Ljava/lang/Object;
 
-    const/4 v4, 0x0
+    const/4 v7, 0x0
 
     .line 302
-    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-
-    move-result-object v7
-
-    const/16 v4, 0xc
-
-    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    invoke-static {v7}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v8
 
-    const/4 v4, 0x0
+    move-object v7, v8
 
     filled-new-array/range {v1 .. v8}, [Ljava/lang/Object;
 

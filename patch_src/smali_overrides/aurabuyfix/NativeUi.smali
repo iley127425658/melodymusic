@@ -209,7 +209,7 @@
     return-object v0
 .end method
 
-.method public static showLightDialog(Landroid/content/Context;Ljava/lang/String;Landroid/widget/LinearLayout;Z)Landroid/app/Dialog;
+.method public static showLightDialog4Raw(Landroid/content/Context;Ljava/lang/String;Landroid/widget/LinearLayout;Z)Landroid/app/Dialog;
     .locals 1
 
     const/4 v0, 0x0
@@ -222,7 +222,7 @@
     return-object p0
 .end method
 
-.method public static showLightDialog(Landroid/content/Context;Ljava/lang/String;Landroid/widget/LinearLayout;ZLjava/lang/Runnable;)Landroid/app/Dialog;
+.method public static showLightDialog5Raw(Landroid/content/Context;Ljava/lang/String;Landroid/widget/LinearLayout;ZLjava/lang/Runnable;)Landroid/app/Dialog;
     .locals 9
 
     if-nez p0, :cond_0
@@ -465,6 +465,7 @@
     .line 133
     :cond_3
     :goto_0
+    invoke-static {v3}, Laurabuyfix/UiTextScale;->watch(Ljava/lang/Object;)V
     invoke-virtual {v1, v3}, Landroid/app/Dialog;->setContentView(Landroid/view/View;)V
 
     .line 134
@@ -608,3 +609,21 @@
 
     return-object v0
 .end method
+
+.method public static showLightDialog(Landroid/content/Context;Ljava/lang/String;Landroid/widget/LinearLayout;Z)Landroid/app/Dialog;
+    .locals 1
+    invoke-static {p0, p1, p2, p3}, Laurabuyfix/MotionDialogShell;->show4(Landroid/content/Context;Ljava/lang/String;Landroid/widget/LinearLayout;Z)Landroid/app/Dialog;
+    move-result-object v0
+    check-cast v0, Landroid/app/Dialog;
+    return-object v0
+.end method
+
+.method public static showLightDialog(Landroid/content/Context;Ljava/lang/String;Landroid/widget/LinearLayout;ZLjava/lang/Runnable;)Landroid/app/Dialog;
+    .locals 1
+    invoke-static {p0, p1, p2, p3, p4}, Laurabuyfix/MotionDialogShell;->show5(Landroid/content/Context;Ljava/lang/String;Landroid/widget/LinearLayout;ZLjava/lang/Runnable;)Landroid/app/Dialog;
+    move-result-object v0
+    check-cast v0, Landroid/app/Dialog;
+    return-object v0
+.end method
+
+

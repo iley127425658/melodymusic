@@ -11,197 +11,269 @@ import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewParent;
-
-/**
- * Heartbeat loading skeleton aligned 1:1 with the loaded heartbeat list.
- *
- * The parent Box wraps its loading child in padding(32.dp) + Alignment.Center, so instead of relying
- * on layout position we self-correct in onDraw via getLocationOnScreen() to place row 0's cover at the
- * exact screen position measured from the loaded list:
- *   cover left = 19.8dp from screen left, cover 0 top = 210.55dp from screen top,
- *   cover = 44dp, row pitch = 61.26dp (62dp rhythm of real rows incl. divider), 30 rows (共30首).
- * Ancestor ViewGroup clipping is disabled so translated rows outside own bounds are not clipped.
- */
+import java.lang.ref.WeakReference;
+/* loaded from: D:\melody_final_work\b6_work\hb_anim_w\hb.dex */
 public final class HeartbeatSkeletonView extends View {
     private static final float COVER_DP = 44.0f;
     private static final float PITCH_DP = 61.26f;
+    private static final int ROW_COUNT = 30;
     private static final float TARGET_COVER_LEFT_DP = 19.8f;
     private static final float TARGET_COVER_TOP0_DP = 210.55f;
-    private static final float TEXT_LEFT_FROM_COVER_LEFT_DP = 55.7f; // 44dp cover + 11.7dp gap
-    private static final int ROW_COUNT = 30;
-
+    private static final float TEXT_LEFT_FROM_COVER_LEFT_DP = 55.7f;
+    private boolean attached;
+    private final int[] cardLoc;
+    private WeakReference<View> cardRef;
     private final float d;
-    private final int tint;
+    private final int[] loc;
+    private final Paint pBar;
+    private final Paint pSweep;
+    private final RectF rect;
     private final long t0;
-    private final int[] loc = new int[2];
-    private final Paint pBar = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint pSweep = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF rect = new RectF();
-    private boolean attached = true;
+    private final int tint;
 
-    public HeartbeatSkeletonView(Context ctx, int tint) {
-        super(ctx);
-        this.d = ctx.getResources().getDisplayMetrics().density;
-        this.tint = tint;
+    @Override // android.view.View
+    public boolean dispatchTouchEvent(MotionEvent motionEvent) {
+        return false;
+    }
+
+    @Override // android.view.View
+    public boolean onTouchEvent(MotionEvent motionEvent) {
+        return false;
+    }
+
+    public HeartbeatSkeletonView(Context context, int i) {
+        super(context);
+        this.loc = new int[2];
+        this.cardLoc = new int[2];
+        this.pBar = new Paint(1);
+        Paint paint = new Paint(1);
+        this.pSweep = paint;
+        this.rect = new RectF();
+        this.attached = true;
+        this.d = context.getResources().getDisplayMetrics().density;
+        this.tint = i;
         this.t0 = SystemClock.uptimeMillis();
-        pSweep.setStyle(Paint.Style.FILL);
-        setBackgroundColor(Color.TRANSPARENT);
+        paint.setStyle(Paint.Style.FILL);
+        setBackgroundColor(0);
         setClickable(false);
         setFocusable(false);
         setImportantForAccessibility(2);
     }
 
-    private float dp(float v) {
-        return v * d;
+    private float dp(float f) {
+        return f * this.d;
     }
 
-    @Override
-    public boolean dispatchTouchEvent(MotionEvent ev) {
-        return false;
-    }
-
-    @Override
-    public boolean onTouchEvent(MotionEvent ev) {
-        return false;
-    }
-
-    @Override
+    @Override // android.view.View
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        attached = true;
-        disableClippingUpwards();
+        this.attached = true;
+        setClipBounds(null);
         postInvalidateOnAnimation();
     }
 
-    private void disableClippingUpwards() {
-        try {
-            setClipBounds(null);
-            ViewParent p = getParent();
-            int depth = 0;
-            while (p instanceof ViewGroup && depth < 12) {
-                ViewGroup vg = (ViewGroup) p;
-                vg.setClipChildren(false);
-                vg.setClipToPadding(false);
-                p = vg.getParent();
-                depth++;
-            }
-        } catch (Throwable ignored) {
-        }
-    }
-
-    @Override
+    @Override // android.view.View
     protected void onDetachedFromWindow() {
-        attached = false;
+        this.attached = false;
         super.onDetachedFromWindow();
     }
 
-    @Override
-    protected void onVisibilityChanged(View changedView, int visibility) {
-        super.onVisibilityChanged(changedView, visibility);
-        if (visibility == VISIBLE && attached) {
-            disableClippingUpwards();
+    @Override // android.view.View
+    protected void onVisibilityChanged(View view, int i) {
+        super.onVisibilityChanged(view, i);
+        if (i == 0 && this.attached) {
             postInvalidateOnAnimation();
         }
     }
 
-    @Override
-    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        int w = MeasureSpec.getSize(widthMeasureSpec);
-        if (w <= 0) {
-            w = getResources().getDisplayMetrics().widthPixels;
+    @Override // android.view.View
+    protected void onMeasure(int i, int i2) {
+        int size = View.MeasureSpec.getSize(i);
+        if (size <= 0) {
+            size = getResources().getDisplayMetrics().widthPixels;
         }
-        setMeasuredDimension(w, Math.round(dp(ROW_COUNT * PITCH_DP)));
+        setMeasuredDimension(size, Math.round(dp(1837.7999f)));
     }
 
-    @Override
+    private View findRadioCard() {
+        try {
+            WeakReference<View> weakReference = this.cardRef;
+            View view = weakReference != null ? weakReference.get() : null;
+            if (view == null || !view.isShown() || view.getWidth() <= 0 || view.getHeight() <= 0) {
+                View findRadioCardInTree = findRadioCardInTree(getRootView());
+                this.cardRef = findRadioCardInTree != null ? new WeakReference<>(findRadioCardInTree) : null;
+                return findRadioCardInTree;
+            }
+            return view;
+        } catch (Throwable unused) {
+            return null;
+        }
+    }
+
+    private static View findRadioCardInTree(View view) {
+        if (view != null && view.getVisibility() == 0) {
+            if ("aurabuyfix.PrivateRadioCardView".equals(view.getClass().getName())) {
+                return view;
+            }
+            if (view instanceof ViewGroup) {
+                ViewGroup viewGroup = (ViewGroup) view;
+                int childCount = viewGroup.getChildCount();
+                for (int i = 0; i < childCount; i++) {
+                    View findRadioCardInTree = findRadioCardInTree(viewGroup.getChildAt(i));
+                    if (findRadioCardInTree != null) {
+                        return findRadioCardInTree;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override // android.view.View
     protected void onDraw(Canvas canvas) {
+        float f;
+        float f2;
+        float f3;
+        long uptimeMillis;
+        long j;
+        float f4;
+        float f5;
+        float f6;
+        boolean z;
+        float f7;
+        boolean z2;
+        int i;
+        float f8;
         super.onDraw(canvas);
-        int screenW = getResources().getDisplayMetrics().widthPixels;
-        getLocationOnScreen(loc);
-
-        // Target screen position of row 0 cover top-left.
-        float targetScreenX = dp(TARGET_COVER_LEFT_DP);
-        float targetScreenY = dp(TARGET_COVER_TOP0_DP);
-        // Translate so local (0,0) maps to target screen position.
-        float dx = targetScreenX - loc[0];
-        float dy = targetScreenY - loc[1];
-
-        disableClippingUpwards();
-        canvas.save();
-        canvas.translate(dx, dy);
-
-        float coverSize = dp(COVER_DP);
-        float pitch = dp(PITCH_DP);
-        float textX = dp(TEXT_LEFT_FROM_COVER_LEFT_DP);
-        // Local right limit: keep bars clear of the duration / more-button column on the right.
-        float baseScreenX = loc[0] + dx; // == targetScreenX
-        float rightLocal = screenW - dp(72.0f) - baseScreenX;
-        float maxTextW = Math.max(dp(24.0f), rightLocal - textX - dp(6.0f));
-        boolean dark = isLightTint();
-
-        long now = SystemClock.uptimeMillis();
-        float elapsed = (now - t0) / 1000.0f;
-        float enter = 1.0f - (float) Math.pow(1.0 - Math.min(1.0, (now - t0) / 240.0), 2.0);
-
-        for (int i = 0; i < ROW_COUNT; i++) {
-            float coverY = i * pitch;
-            float breath = ((float) Math.sin(3.0f * elapsed - i * 0.23f) * 0.5f + 0.5f);
-            int alpha = (int) (enter * 255 * (dark ? (0.10f + 0.05f * breath) : (0.075f + 0.04f * breath)));
-            if (alpha < 8) alpha = 8;
-            if (alpha > 90) alpha = 90;
-
-            pBar.setColor(withA(tint, alpha));
-            rect.set(0, coverY, coverSize, coverY + coverSize);
-            canvas.drawRoundRect(rect, dp(4.0f), dp(4.0f), pBar);
-
-            float r1 = 0.42f + 0.24f * frac(i * 0.6180339f);
-            float r2 = 0.30f + 0.22f * frac(i * 0.3819660f + 0.3f);
-            float bar1H = dp(11.5f);
-            float bar2H = dp(10.0f);
-            // Align with real title line and subtitle line centers measured on loaded rows.
-            float bar1Top = coverY + dp(6.2f);
-            float bar2Top = coverY + dp(28.5f);
-
-            rect.set(textX, bar1Top, textX + maxTextW * r1, bar1Top + bar1H);
-            canvas.drawRoundRect(rect, dp(4.0f), dp(4.0f), pBar);
-
-            pBar.setColor(withA(tint, Math.max(6, (int) (alpha * 0.86f))));
-            rect.set(textX, bar2Top, textX + maxTextW * r2, bar2Top + bar2H);
-            canvas.drawRoundRect(rect, dp(4.0f), dp(4.0f), pBar);
-
-            // Horizontal sweep across this row.
-            float sweepW = dp(140.0f);
-            float f6 = (elapsed % 1.9f) / 1.9f;
-            float sx = (-sweepW) + ((rightLocal + sweepW * 2) * f6);
-            canvas.save();
-            canvas.clipRect(0, coverY, rightLocal, coverY + coverSize);
-            int[] cols = new int[]{0, withA(-1, dark ? 14 : 24), 0};
-            pSweep.setShader(new LinearGradient(sx, 0, sx + sweepW, 0, cols,
-                    new float[]{0.0f, 0.5f, 1.0f}, Shader.TileMode.CLAMP));
-            canvas.drawRect(sx, coverY, sx + sweepW, coverY + coverSize, pSweep);
-            pSweep.setShader(null);
-            canvas.restore();
+        int i2 = getResources().getDisplayMetrics().widthPixels;
+        getLocationOnScreen(this.loc);
+        View findRadioCard = findRadioCard();
+        boolean z3 = findRadioCard != null && findRadioCard.isShown();
+        if (z3) {
+            findRadioCard.getLocationOnScreen(this.cardLoc);
+            f = this.cardLoc[0];
+            f2 = findRadioCard.getWidth() + f;
+            f3 = this.cardLoc[1] + findRadioCard.getHeight();
+        } else {
+            f = 0.0f;
+            f2 = 0.0f;
+            f3 = 0.0f;
         }
-
+        float dp = dp(TARGET_COVER_LEFT_DP);
+        if (z3) {
+            dp = Math.max(dp, f);
+        }
+        float dp2 = dp(TARGET_COVER_TOP0_DP);
+        if (z3) {
+            dp2 = Math.max(dp2, dp(10.0f) + f3);
+        }
+        float f9 = dp2;
+        float f10 = i2;
+        float max = Math.max(dp(80.0f), (z3 ? Math.min(f10 - dp(12.0f), f2) : f10 - dp(72.0f)) - dp);
+        int[] iArr = this.loc;
+        float f11 = dp - iArr[0];
+        float f12 = f9 - iArr[1];
+        canvas.save();
+        if (getMeasuredWidth() > 0) {
+            i2 = getMeasuredWidth();
+        }
+        canvas.clipRect(0.0f, 0.0f, i2, getMeasuredHeight() > 0 ? getMeasuredHeight() : Math.round(dp(1837.7999f)));
+        canvas.translate(f11, f12);
+        float dp3 = dp(COVER_DP);
+        float dp4 = dp(PITCH_DP);
+        float dp5 = dp(TEXT_LEFT_FROM_COVER_LEFT_DP);
+        float max2 = Math.max(dp(24.0f), (max - dp5) - dp(6.0f));
+        boolean isLightTint = isLightTint();
+        float f13 = f3;
+        float uptimeMillis2 = ((float) (SystemClock.uptimeMillis() - this.t0)) / 1000.0f;
+        float pow = 1.0f - ((float) Math.pow(1.0d - Math.min(1.0d, (uptimeMillis - j) / 240.0d), 2.0d));
+        int i3 = 0;
+        while (i3 < ROW_COUNT) {
+            float f14 = i3;
+            float f15 = f14 * dp4;
+            float f16 = f9 + f15;
+            float f17 = f16 + dp3;
+            if ((!z3 || f16 >= f13 + dp(8.0f)) && f17 > 0.0f) {
+                f4 = f9;
+                float sin = (((float) Math.sin((3.0f * uptimeMillis2) - (0.23f * f14))) * 0.5f) + 0.5f;
+                float f18 = 255.0f * pow;
+                if (isLightTint) {
+                    f5 = sin * 0.05f;
+                    f6 = 0.1f;
+                } else {
+                    f5 = sin * 0.04f;
+                    f6 = 0.075f;
+                }
+                int i4 = (int) (f18 * (f5 + f6));
+                if (i4 < 8) {
+                    i4 = 8;
+                }
+                if (i4 > 90) {
+                    i4 = 90;
+                }
+                this.pBar.setColor(withA(this.tint, i4));
+                float f19 = f15 + dp3;
+                this.rect.set(0.0f, f15, dp3, f19);
+                int i5 = i3;
+                canvas.drawRoundRect(this.rect, dp(4.0f), dp(4.0f), this.pBar);
+                float dp6 = dp(11.5f);
+                float dp7 = dp(10.0f);
+                float dp8 = dp(6.2f) + f15;
+                z = z3;
+                float dp9 = dp(28.5f) + f15;
+                f7 = pow;
+                this.rect.set(dp5, dp8, (((frac(0.6180339f * f14) * 0.24f) + 0.42f) * max2) + dp5, dp6 + dp8);
+                canvas.drawRoundRect(this.rect, dp(4.0f), dp(4.0f), this.pBar);
+                this.pBar.setColor(withA(this.tint, Math.max(6, (int) (i4 * 0.86f))));
+                this.rect.set(dp5, dp9, (((frac((f14 * 0.381966f) + 0.3f) * 0.22f) + 0.3f) * max2) + dp5, dp7 + dp9);
+                canvas.drawRoundRect(this.rect, dp(4.0f), dp(4.0f), this.pBar);
+                float dp10 = dp(140.0f);
+                float f20 = (-dp10) + (((2.0f * dp10) + max) * ((uptimeMillis2 % 1.9f) / 1.9f));
+                canvas.save();
+                canvas.clipRect(0.0f, f15, max, f19);
+                z2 = false;
+                float f21 = f20 + dp10;
+                this.pSweep.setShader(new LinearGradient(f20, 0.0f, f21, 0.0f, new int[]{0, withA(-1, isLightTint ? 14 : 24), 0}, new float[]{0.0f, 0.5f, 1.0f}, Shader.TileMode.CLAMP));
+                i = i5;
+                f8 = dp5;
+                canvas.drawRect(f20, f15, f21, f19, this.pSweep);
+                this.pSweep.setShader(null);
+                canvas.restore();
+            } else {
+                f8 = dp5;
+                z = z3;
+                f7 = pow;
+                f4 = f9;
+                z2 = false;
+                i = i3;
+            }
+            i3 = i + 1;
+            dp5 = f8;
+            f9 = f4;
+            z3 = z;
+            pow = f7;
+        }
         canvas.restore();
-
-        if (attached && isShown()) {
+        if (this.attached && isShown()) {
             postInvalidateOnAnimation();
         }
     }
 
-    private static float frac(float v) {
-        return v - (float) Math.floor(v);
+    private static float frac(float f) {
+        return f - ((float) Math.floor(f));
     }
 
     private boolean isLightTint() {
-        return (Color.red(tint) * 0.299 + Color.green(tint) * 0.587 + Color.blue(tint) * 0.114) > 140.0;
+        return ((((double) Color.red(this.tint)) * 0.299d) + (((double) Color.green(this.tint)) * 0.587d)) + (((double) Color.blue(this.tint)) * 0.114d) > 140.0d;
     }
 
-    private static int withA(int color, int a) {
-        if (a < 0) a = 0;
-        if (a > 255) a = 255;
-        return Color.argb(a, Color.red(color), Color.green(color), Color.blue(color));
+    private static int withA(int i, int i2) {
+        if (i2 < 0) {
+            i2 = 0;
+        }
+        if (i2 > 255) {
+            i2 = 255;
+        }
+        return Color.argb(i2, Color.red(i), Color.green(i), Color.blue(i));
     }
 }

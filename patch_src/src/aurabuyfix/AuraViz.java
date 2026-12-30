@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
+import android.graphics.RadialGradient;
+import android.graphics.SweepGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -42,12 +44,12 @@ public final class AuraViz {
 
     private static final String[] POS_NAMES = {"进度条上方", "进度条上下"};
     private static final String[] RENDER_NAMES = {"封面魔法色", "翡翠流光", "纯白净透"};
-    private static final String[] STYLE_NAMES = {"圆角柱律动", "丝绸流光带", "跳跃光点阵", "LED方格频谱"};
+    private static final String[] STYLE_NAMES = {"圆角柱律动", "LED方格频谱", "环形律动", "粒子流体", "曲线波形"};
 
     private static volatile int sPosMode = 0;
     private static volatile int sAmpPct = 100;
     private static volatile int sRenderMode = 0;
-    private static volatile int sStyleMode = 0;
+    private static volatile int sStyleMode = 4;
     private static volatile boolean sInited = false;
 
     private static volatile Object sPosState;
@@ -71,6 +73,11 @@ public final class AuraViz {
     private static final int DEFAULT_COL_B = -40120;
     private static volatile int sTargetColA = DEFAULT_COL_A;
     private static volatile int sTargetColB = DEFAULT_COL_B;
+    private static volatile int sTargetBase = 0xFF3B82F6;
+    private static volatile int sTargetMid = 0xFF62B6F6;
+    private static volatile int sTargetTip = 0xFF9CE0FF;
+    private static final String KEY_STYLE_V2 = "style_v2";
+    private static final String KEY_STYLE_V3 = "style_v3";
 
     // ---- Audio / FFT constants (pure Java, desktop-testable) ----
     private static final int FFT_N = 2048;
@@ -191,10 +198,33 @@ public final class AuraViz {
                 SharedPreferences sp = c != null ? c.getSharedPreferences(PREFS, 0) : null;
                 if (sp != null) {
                     // Only two positions supported; legacy mode 2 maps back to 0 (above track).
-                    sPosMode = sp.getInt(KEY_POS, 0) == 1 ? 1 : 0;
+                    sPosMode = 0;
                     sAmpPct = 100; // amplitude slider removed; fixed strong internal gain
                     sRenderMode = clamp(sp.getInt(KEY_RENDER, 0), 0, 2);
-                    sStyleMode = clamp(sp.getInt(KEY_STYLE, 0), 0, 3);
+                    if (!sp.getBoolean(KEY_STYLE_V3, false)) {
+                        boolean hadV2 = sp.getBoolean(KEY_STYLE_V2, false);
+                        int oldSt = sp.getInt(KEY_STYLE, 4);
+                        int nvSt;
+                        if (!sp.contains(KEY_STYLE)) {
+                            nvSt = 4;
+                        } else if (hadV2) {
+                            // b5 6-style indices: 0柱 1LED 2环形 3唱片 4粒子流体 5曲线波形
+                            if (oldSt == 0) nvSt = 0;
+                            else if (oldSt == 1) nvSt = 1;
+                            else if (oldSt == 2) nvSt = 2;
+                            else if (oldSt == 4) nvSt = 3;
+                            else nvSt = 4; // 唱片式(3)或旧5 -> 曲线波形(4)
+                        } else {
+                            // 更早 4-style indices: 0柱 1丝绸 2光点 3LED
+                            if (oldSt == 0) nvSt = 0;
+                            else if (oldSt == 3) nvSt = 1;
+                            else nvSt = 4;
+                        }
+                        sp.edit().putInt(KEY_STYLE, nvSt).putBoolean(KEY_STYLE_V2, true).putBoolean(KEY_STYLE_V3, true).apply();
+                        sStyleMode = nvSt;
+                    } else {
+                        sStyleMode = clamp(sp.getInt(KEY_STYLE, 4), 0, STYLE_NAMES.length - 1);
+                    }
                 }
             } catch (Throwable ignored) {
             }
@@ -827,6 +857,84 @@ public final class AuraViz {
         return Color.argb(clamp(alpha, 0, 255), Color.red(color), Color.green(color), Color.blue(color));
     }
 
+    private static float lerpF(float a, float b, float t) {
+        return a + (b - a) * t;
+    }
+
+    private static float[] rgbToHsl(int color) {
+        float r = ((color >> 16) & 255) / 255f;
+        float g = ((color >> 8) & 255) / 255f;
+        float b = (color & 255) / 255f;
+        float max = Math.max(r, Math.max(g, b));
+        float min = Math.min(r, Math.min(g, b));
+        float h = 0f, s = 0f, l = (max + min) / 2f;
+        if (max != min) {
+            float d = max - min;
+            s = l > 0.5f ? d / (2f - max - min) : d / (max + min);
+            if (max == r) h = (g - b) / d + (g < b ? 6f : 0f);
+            else if (max == g) h = (b - r) / d + 2f;
+            else h = (r - g) / d + 4f;
+            h *= 60f;
+        }
+        return new float[]{h, s, l};
+    }
+
+    private static float hue2rgb(float p, float q, float t) {
+        if (t < 0f) t += 1f;
+        if (t > 1f) t -= 1f;
+        if (t < 1f / 6f) return p + (q - p) * 6f * t;
+        if (t < 0.5f) return q;
+        if (t < 2f / 3f) return p + (q - p) * (2f / 3f - t) * 6f;
+        return p;
+    }
+
+    private static int hslToRgb(float hDeg, float s, float l) {
+        float h = (hDeg % 360f) / 360f;
+        if (h < 0f) h += 1f;
+        s = clampF(s, 0f, 1f);
+        l = clampF(l, 0f, 1f);
+        if (s < 0.0001f) {
+            int v = Math.round(l * 255f);
+            return Color.rgb(v, v, v);
+        }
+        float q = l < 0.5f ? l * (1f + s) : (l + s - l * s);
+        float p = 2f * l - q;
+        int r = Math.round(hue2rgb(p, q, h + 1f / 3f) * 255f);
+        int g = Math.round(hue2rgb(p, q, h) * 255f);
+        int b = Math.round(hue2rgb(p, q, h - 1f / 3f) * 255f);
+        return Color.rgb(clamp(r, 0, 255), clamp(g, 0, 255), clamp(b, 0, 255));
+    }
+
+    private static int lerpHsl(int c1, int c2, float t) {
+        if (t <= 0f) return c1 | 0xFF000000;
+        if (t >= 1f) return c2 | 0xFF000000;
+        float[] a = rgbToHsl(c1);
+        float[] b = rgbToHsl(c2);
+        float dh = b[0] - a[0];
+        if (dh > 180f) dh -= 360f;
+        if (dh < -180f) dh += 360f;
+        return hslToRgb(a[0] + dh * t, lerpF(a[1], b[1], t), lerpF(a[2], b[2], t));
+    }
+
+    private static float lumOf(int c) {
+        return (0.299f * ((c >> 16) & 255) + 0.587f * ((c >> 8) & 255) + 0.114f * (c & 255)) / 255f;
+    }
+
+    private static int[] makeCoverTrio(int primary, int accent) {
+        float[] ph = rgbToHsl(primary);
+        float[] ah = rgbToHsl(accent);
+        float dh = Math.abs(ph[0] - ah[0]);
+        dh = Math.min(dh, 360f - dh);
+        if (dh < 35f || ah[1] < 0.12f) {
+            ah[0] = (ph[0] + 150f) % 360f;
+            ah[1] = Math.max(ah[1], 0.55f);
+        }
+        int base = hslToRgb(ph[0], clampF(ph[1], 0.55f, 0.95f), clampF(ph[2] * 0.78f, 0.26f, 0.52f));
+        int mid = hslToRgb(ph[0], clampF(ph[1], 0.55f, 0.95f), clampF(ph[2], 0.46f, 0.64f));
+        int tip = hslToRgb(ah[0], clampF(ah[1], 0.60f, 0.95f), clampF(ah[2] * 1.08f + 0.08f, 0.62f, 0.82f));
+        return new int[]{base, mid, tip};
+    }
+
     private static float smoothSample(float[] arr, float pos) {
         int n = arr.length;
         if (pos < 0.0f) pos = 0.0f;
@@ -865,13 +973,41 @@ public final class AuraViz {
         private final float[] ptsX = new float[80];
         private final float[] ptsU = new float[80];
         private final float[] ptsU2 = new float[80];
+        private final float[] auxX = new float[40];
+        private final float[] auxYA = new float[40];
+        private final float[] auxYB = new float[40];
         private final float[] mapPts = new float[4];
 
         private int colA = DEFAULT_COL_A;
         private int colB = DEFAULT_COL_B;
         private int c0 = DEFAULT_COL_A;
         private int c1 = DEFAULT_COL_B;
+        private int colB0 = 0xFF3B82F6, colBM = 0xFF62B6F6, colBT = 0xFF9CE0FF;
+        private boolean sTrioInit;
+        private float coverLum = 0.45f, glowBoost, darken, targetGlow, targetDark;
+        private float lastDt = 0.016f, nowSec, spinDeg;
+        private final Matrix shaderMat = new Matrix();
+        private final java.util.Random pRnd = new java.util.Random();
+        private final float[] vinSin = new float[32], vinCos = new float[32];
+        private Shader ringSw; private int rswB, rswM, rswT; private float rswX, rswY, rswRot;
+        private Shader vinDiscG; private int vdgA, vdgB; private float vdgX, vdgY, vdgR;
+        private Shader vinSheen; private float vshX, vshY;
+        private Shader ribG1, ribG2; private int ribB, ribM, ribT; private float ribY0, ribY1;
+        private Shader ribLineG; private int ribLB, ribLM, ribLT; private float ribLX0, ribLX1;
+        private Shader waveLineG; private int wlgB, wlgT, wlgA; private float wlgX0, wlgX1;
+        private Shader waveFillG; private int wfgC; private float wfgY0, wfgY1;
         private float phase = 0f;
+        private float chainSpin = 0f;
+        private float aurPh1 = 0f, aurPh2 = 0f, aurPh3 = 0f;
+        private final float[] aurX = new float[33];
+        private final float[] aurY1 = new float[33];
+        private final float[] aurY2 = new float[33];
+        private final float[] aurY3 = new float[33];
+        private final Path aurP1 = new Path(), aurP2 = new Path(), aurP3 = new Path();
+        private final Path aurF1 = new Path(), aurF2 = new Path(), aurF3 = new Path();
+        private LinearGradient aurG1, aurG2, aurG3;
+        private int aurG1C = -1, aurG2C = -1, aurG3C = -1;
+        private float aurG1Y0 = -999f, aurG1Y1 = -999f, aurG2Y0 = -999f, aurG2Y1 = -999f, aurG3Y0 = -999f, aurG3Y1 = -999f;
 
         private float activity = 0.0f;
         private View sCvView;
@@ -881,7 +1017,17 @@ public final class AuraViz {
             float left, right, baseY, maxH, dir;
             LinearGradient grad;
             float gL = -1f, gR = -1f, gT = -1f, gB = -1f;
-            int gC0, gC1;
+            int gC0, gC1, gCM;
+            final float[] peak = new float[32];
+            final float[] hold = new float[48];
+            final float[] px = new float[80];
+            final float[] py = new float[80];
+            final float[] pvx = new float[80];
+            final float[] pvy = new float[80];
+            final float[] plife = new float[80];
+            final float[] pmax = new float[80];
+            final float[] pseed = new float[80];
+            boolean pinited;
         }
 
         private final Band bandA = new Band();
@@ -901,6 +1047,11 @@ public final class AuraViz {
             setFocusableInTouchMode(false);
             setBackgroundColor(0);
             setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            for (int i = 0; i < 32; i++) {
+                double a = -Math.PI / 2.0 + 2.0 * Math.PI * i / 32.0;
+                this.vinCos[i] = (float) Math.cos(a);
+                this.vinSin[i] = (float) Math.sin(a);
+            }
         }
 
         @Override
@@ -928,32 +1079,85 @@ public final class AuraViz {
 
         private void tickColors(float dt) {
             try {
-                ensureAudioRefl();
+                AuraViz.ensureAudioRefl();
                 if (mAudioTickCover != null) mAudioTickCover.invoke(null, new Object[0]);
                 if (fAudioColA != null) sTargetColA = fAudioColA.getInt(null);
                 if (fAudioColB != null) sTargetColB = fAudioColB.getInt(null);
             } catch (Throwable ignored) {
             }
-            float k = Math.min(1.0f, dt * 4.0f);
-            colA = lerpColor(colA, sTargetColA, k);
-            colB = lerpColor(colB, sTargetColB, k);
-
-            int rMode = sRenderMode;
-            // Higher transparency (~45%-56% alpha) so bars read cleanly without obscuring UI underneath.
-            if (rMode == 1) {
-                // Emerald flow (theme green with higher transparency)
-                c0 = withAlpha(0xFF31C27C, 130);
-                c1 = withAlpha(0xFF62F2C6, 142);
-            } else if (rMode == 2) {
-                // Clean translucent white
-                c0 = 0x70F2F5FA;
-                c1 = 0x82FFFFFF;
-            } else {
-                // Cover magic-color gradient with higher transparency
-                c0 = withAlpha(lerpColor(colA, -1, 0.14f), 125);
-                c1 = withAlpha(lerpColor(colB, -1, 0.18f), 138);
+            boolean coverOk = !(sTargetColA == DEFAULT_COL_A || sTargetColB == DEFAULT_COL_B);
+            if (coverOk) {
+                int[] trio = AuraViz.makeCoverTrio(sTargetColA, sTargetColB);
+                sTargetBase = trio[0];
+                sTargetMid = trio[1];
+                sTargetTip = trio[2];
+                coverLum = lumOf(sTargetColA);
             }
+            int tgB = sTargetBase, tgM = sTargetMid, tgT = sTargetTip;
+            if (sRenderMode == 1) {
+                tgB = 0xFF0E8F5B; tgM = 0xFF31C27C; tgT = 0xFF7CF7D0;
+            } else if (sRenderMode == 2) {
+                tgB = 0xFFDCEBFF; tgM = 0xFFF4F9FF; tgT = 0xFFFFFFFF;
+            }
+            float k = 1f - (float) Math.exp(-dt / 0.18f);
+            if (!sTrioInit) {
+                colB0 = tgB; colBM = tgM; colBT = tgT;
+                sTrioInit = true;
+            } else {
+                colB0 = lerpHsl(colB0, tgB, k);
+                colBM = lerpHsl(colBM, tgM, k);
+                colBT = lerpHsl(colBT, tgT, k);
+            }
+            if (coverLum < 0.42f) {
+                targetGlow = clampF((0.42f - coverLum) / 0.24f, 0f, 1f);
+                targetDark = 0f;
+            } else if (coverLum > 0.72f) {
+                targetDark = clampF((coverLum - 0.72f) / 0.23f, 0f, 1f);
+                targetGlow = 0f;
+            } else {
+                targetGlow = 0f;
+                targetDark = 0f;
+            }
+            float ka = Math.min(1f, dt * 4f);
+            glowBoost += (targetGlow - glowBoost) * ka;
+            darken += (targetDark - darken) * ka;
+            colA = colB0;
+            colB = colBT;
+            c0 = withAlpha(colMid(), 140);
+            c1 = withAlpha(colTip(), 150);
         }
+
+        private int colBase() { return adaptC(colB0, 0); }
+        private int colMid() { return adaptC(colBM, 1); }
+        private int colTip() { return adaptC(colBT, 2); }
+
+        private int adaptC(int c, int role) {
+            if (glowBoost < 0.01f && darken < 0.01f) return c | 0xFF000000;
+            float[] hsl = rgbToHsl(c);
+            float l = hsl[2];
+            if (glowBoost > 0f) {
+                if (role == 0) l = lerpF(l, 0.52f, glowBoost * 0.55f);
+                else if (role == 1) l = lerpF(l, 0.66f, glowBoost * 0.40f);
+                else l = lerpF(l, 0.86f, glowBoost);
+            }
+            if (darken > 0f) {
+                if (role == 2) l = lerpF(l, 0.72f, darken * 0.5f);
+                else l = l * (1f - 0.22f * darken);
+            }
+            hsl[2] = clampF(l, 0.10f, 0.94f);
+            return hslToRgb(hsl[0], hsl[1], hsl[2]);
+        }
+
+        private int alphaSolid() {
+            return clamp(Math.round(225f + glowBoost * 22f - darken * 38f), 170, 250);
+        }
+
+        private int alphaBar() {
+            int a = sRenderMode == 2 ? 120 : 152;
+            a += Math.round(glowBoost * 46f - darken * 28f);
+            return clamp(a, 110, 205);
+        }
+
 
         private void stepAudio(float dt, float nowSec) {
             long now = System.currentTimeMillis();
@@ -1103,11 +1307,20 @@ public final class AuraViz {
                 if (w <= 0 || h <= 0) return;
 
                 long now = System.currentTimeMillis();
+                if (!VisibilityGate.allowForAmbientView(this)) {
+                    lastFrameMs = now;
+                    if (isAttachedToWindow() && isOnFast()) postInvalidateDelayed(450L);
+                    return;
+                }
                 float dt = lastFrameMs == 0L ? 0.016f : Math.min(0.05f, Math.max(0.001f, (now - lastFrameMs) / 1000.0f));
                 lastFrameMs = now;
 
                 tickColors(dt);
-                stepAudio(dt, now / 1000.0f);
+                this.lastDt = Math.min(dt, 0.05f);
+                this.nowSec = now / 1000.0f;
+                if (isAudioFresh()) this.spinDeg = (this.spinDeg + this.lastDt * 80.0f) % 360.0f;
+                if (isAudioFresh()) this.chainSpin = (this.chainSpin + this.lastDt * 38.0f) % 360.0f;
+                stepAudio(dt, this.nowSec);
 
                 computeAllBands();
                 drawBand(canvas, bandA);
@@ -1235,15 +1448,18 @@ public final class AuraViz {
             return topmost;
         }
 
-        private void ensureBandGrad(Band b, float y0, float y1, int topC, int botC) {
-            if (b.grad != null && b.gL == b.left && b.gR == b.right
-                    && Math.abs(b.gT - y0) < 0.5f && Math.abs(b.gB - y1) < 0.5f
-                    && b.gC0 == topC && b.gC1 == botC) return;
+        private void ensureBarGrad(Band b, float y0, float y1, int topC, int midC, int botC) {
             float gy0 = Math.min(y0, y1), gy1 = Math.max(y0, y1);
             if (gy1 - gy0 < 1f) gy1 = gy0 + 1f;
-            b.grad = new LinearGradient(0, gy0, 0, gy1, topC, botC, Shader.TileMode.CLAMP);
-            b.gL = b.left; b.gR = b.right; b.gT = y0; b.gB = y1; b.gC0 = topC; b.gC1 = botC;
+            if (b.grad != null && b.gL == b.left && b.gR == b.right
+                    && Math.abs(b.gT - y0) < 0.5f && Math.abs(b.gB - y1) < 0.5f
+                    && b.gC0 == topC && b.gCM == midC && b.gC1 == botC) return;
+            b.grad = new LinearGradient(0f, gy0, 0f, gy1, new int[]{topC, midC, botC},
+                    new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+            b.gL = b.left; b.gR = b.right; b.gT = y0; b.gB = y1;
+            b.gC0 = topC; b.gCM = midC; b.gC1 = botC;
         }
+
 
         private final float[] hsBuf = new float[80];
 
@@ -1264,13 +1480,16 @@ public final class AuraViz {
 
             switch (style) {
                 case 1:
-                    drawFlowCurve(c, b, rMode, amp);
+                    drawLedMatrix(c, b, rMode, amp);
                     break;
                 case 2:
-                    drawBouncingDots(c, b, rMode, amp);
+                    drawRingChain(c, b, rMode, amp);
                     break;
                 case 3:
-                    drawLedMatrix(c, b, rMode, amp);
+                    drawAuroraDust(c, b, rMode, amp);
+                    break;
+                case 4:
+                    drawCurveWave(c, b, rMode, amp);
                     break;
                 default:
                     drawClassicQQ(c, b, rMode, amp);
@@ -1282,151 +1501,285 @@ public final class AuraViz {
         /** 圆角柱律动：高饱和度、高不透明度的实心圆角柱，浓郁底色过渡到鲜亮顶端。 */
         private void drawClassicQQ(Canvas c, Band b, int rMode, float amp) {
             final int count = 28;
-            float pitch = (b.right - b.left) / count;
-            float bw = clampF(pitch * 0.58f, dp(3.0f), dp(6.8f));
-            float r = bw * 0.5f;
+            float innerW = b.right - b.left;
+            float pitch = innerW / count;
+            float bw = clampF(pitch * 0.56f, dp(3.0f), dp(6.5f));
+            float radius = Math.min(bw * 0.5f, dp(3.5f));
             float maxH = b.maxH;
-            float minH = Math.min(dp(1.5f), maxH * 0.12f);
-
-            int tipC, baseC;
-            if (rMode == 1) {
-                baseC = 0xFF159A5B;
-                tipC = 0xFF5BF3B7;
-            } else if (rMode == 2) {
-                baseC = 0xEEF4F7FC;
-                tipC = 0xFFFFFFFF;
-            } else {
-                baseC = withAlpha(lerpColor(colA, 0xFF101010, 0.16f), 248);
-                tipC = withAlpha(lerpColor(colB, -1, 0.10f), 245);
-            }
-            float y0 = b.dir < 0 ? b.baseY - maxH : b.baseY;
-            float y1 = b.dir < 0 ? b.baseY : b.baseY + maxH;
-            // Tip color sits at the outward tip (top for bandA, bottom for bandB)
-            int topC = b.dir < 0 ? tipC : baseC;
-            int botC = b.dir < 0 ? baseC : tipC;
-            ensureBandGrad(b, y0, y1, topC, botC);
+            float minH = Math.min(dp(2f), maxH * 0.06f);
+            int aSol = alphaSolid();
+            int cb = colBase(), cm = colMid(), ct = colTip();
+            int baseSoft = withAlpha(cb, Math.round(aSol * 0.52f));
+            int topC = b.dir < 0 ? withAlpha(ct, aSol) : baseSoft;
+            int midC = withAlpha(cm, aSol);
+            int botC = b.dir < 0 ? baseSoft : withAlpha(ct, aSol);
+            float gy0 = b.dir < 0 ? b.baseY - maxH : b.baseY;
+            float gy1 = b.dir < 0 ? b.baseY : b.baseY + maxH;
+            ensureBarGrad(b, gy0, gy1, topC, midC, botC);
+            pBar.setStyle(Paint.Style.FILL);
             pBar.setShader(b.grad);
 
-            float ampGain = clampF(amp, 0.5f, 2.5f);
-            float[] hs = hsBuf;
             for (int i = 0; i < count; i++) {
                 float t = i / (float) (count - 1);
-                float tilt = 1.12f - 0.20f * t;
-                float v = sample(dispBands, t * (NB - 1.001f)) * tilt * ampGain;
-                if (v > 1.0f) v = 1.0f;
-                if (v < 0.0f) v = 0.0f;
-                hs[i] = minH + v * (maxH - minH);
+                float v = sample(dispBands, t * (NB - 1.001f)) * (1.12f - 0.20f * t) * amp * 0.78f;
+                v = clampF(v, 0f, 1f);
+                hsBuf[i] = minH + v * (maxH - minH);
             }
             for (int i = 0; i < count; i++) {
-                float prev = hs[Math.max(0, i - 1)], next = hs[Math.min(count - 1, i + 1)];
-                hs[i] = prev * 0.10f + hs[i] * 0.80f + next * 0.10f;
+                hsBuf[i] = hsBuf[Math.max(0, i - 1)] * 0.1f + hsBuf[i] * 0.8f + hsBuf[Math.min(count - 1, i + 1)] * 0.1f;
             }
 
-            float span = b.right - b.left - 2f * r;
+            float span = innerW - bw;
+            pGlow.setStyle(Paint.Style.FILL);
+            pGlow.setShader(null);
+            float decay = this.lastDt * maxH * 0.9f;
             for (int i = 0; i < count; i++) {
-                float cx = b.left + r + span * i / (float) (count - 1);
-                float h = Math.min(hs[i], b.maxH);
+                float cx = b.left + bw * 0.5f + span * i / (float) (count - 1);
+                float h = Math.min(hsBuf[i], maxH);
                 float top = b.dir < 0 ? b.baseY - h : b.baseY;
                 float bot = b.dir < 0 ? b.baseY : b.baseY + h;
-                c.drawRoundRect(cx - r, top, cx + r, bot, r, r, pBar);
+                c.drawRoundRect(cx - bw * 0.5f, top, cx + bw * 0.5f, bot, radius, radius, pBar);
             }
             pBar.setShader(null);
+
+            // Top highlight strip + slow-falling peak glow dot (alpha 35%)
+            for (int i = 0; i < count; i++) {
+                float cx = b.left + bw * 0.5f + span * i / (float) (count - 1);
+                float h = Math.min(hsBuf[i], maxH);
+                if (h > dp(5f)) {
+                    float hl0 = b.dir < 0 ? b.baseY - h + dp(0.8f) : b.baseY + h - dp(2.2f);
+                    float hl1 = b.dir < 0 ? b.baseY - h + dp(2.2f) : b.baseY + h - dp(0.8f);
+                    float hl = cx - bw * 0.5f + dp(1f), hr = cx + bw * 0.5f - dp(1f);
+                    if (hr > hl + 1f) {
+                        pGlow.setColor(0x2EFFFFFF);
+                        c.drawRoundRect(hl, hl0, hr, hl1, dp(0.7f), dp(0.7f), pGlow);
+                    }
+                }
+                float pk = Math.max(h, b.peak[i] - decay);
+                if (pk > maxH) pk = maxH;
+                b.peak[i] = pk;
+                float py = b.baseY + b.dir * Math.min(Math.max(0f, maxH - dp(1.2f)), pk);
+                pGlow.setColor(withAlpha(ct, 89));
+                c.drawCircle(cx, py, dp(1f), pGlow);
+            }
+            if (glowBoost > 0.08f) {
+                pGlow.setColor(withAlpha(ct, Math.round(glowBoost * 32f)));
+                for (int i = 0; i < count; i += 2) {
+                    float cx = b.left + bw * 0.5f + span * i / (float) (count - 1);
+                    float py = b.baseY + b.dir * Math.max(0f, hsBuf[i] - dp(2f));
+                    c.drawCircle(cx, py, bw * 0.9f, pGlow);
+                }
+            }
         }
+
 
         /**
          * 丝绸流光带（重做）：双层平滑流动的丝缎波带，两端自然收尖无硬切边，
          * 3 段半透明渐变填充 + 边缘柔光 + 一道随时间从左向右扫过的高光流线。
          */
-        private void drawFlowCurve(Canvas c, Band b, int rMode, float amp) {
-            final int n = 33;
-            float maxH = b.maxH;
-            float span = b.right - b.left;
-            float ampGain = clampF(amp, 0.5f, 2.5f);
+        /** 粒子流体底层丝带：三层三色渐变 + 边缘柔光 + 扫动高光盘（复用缓存 Shader，不逐帧 new）。 */
+        
 
-            for (int i = 0; i < n; i++) {
-                float t = i / (float) (n - 1);
-                // Smooth taper to zero thickness at both ends -> silk ribbon pointed ends, no vertical walls
-                float taper = smooth01(t / 0.13f) * smooth01((1f - t) / 0.13f);
+        private void drawAuroraDust(Canvas c, Band b, int rMode, float amp) {
+            float innerW = b.right - b.left;
+            if (innerW <= 4f || b.maxH <= 2f) return;
+            float maxH = b.maxH, baseY = b.baseY, dir = b.dir, span = innerW;
+            float dt = this.lastDt;
+            boolean fresh = activity > 0.05f && isAudioFresh();
 
-                // Front ribbon: silky low-freq envelope + travelling swells
-                float env = sample(smoothB, t * (NB - 1.001f)) * 0.65f + sample(envA, t * (NB - 1.001f)) * 0.35f;
-                float w1 = (float) Math.sin(t * 4.4 - phase * 1.5);
-                float w2 = (float) Math.sin(t * 8.6 + phase * 2.2);
-                float h1 = maxH * clampF(0.20f + env * 0.52f * ampGain + (0.30f * w1 + 0.10f * w2), 0.06f, 1f);
-                h1 *= taper;
+            // Advance three curtain phases (left/right alternating flow)
+            aurPh1 += dt * 0.30f * 6.2831855f;
+            aurPh2 -= dt * 0.22f * 6.2831855f;
+            aurPh3 += dt * 0.15f * 6.2831855f;
 
-                // Back ribbon: offset phase, wider/lighter veil for silk layering
-                float wb1 = (float) Math.sin(t * 4.0 - (phase * 1.5f) + 1.1f);
-                float wb2 = (float) Math.sin(t * 7.4 - phase * 1.9f - 0.6f);
-                float h2 = maxH * clampF(0.26f + env * 0.42f * ampGain + (0.24f * wb1 + 0.08f * wb2), 0.08f, 0.95f) * 0.88f;
-                h2 *= taper;
+            int cb = colBase(), cm = colMid(), ct = colTip();
+            float sum1 = 0f, sum2 = 0f, sum3 = 0f;
+            for (int i = 0; i < 33; i++) {
+                float t = i / 32f;
+                float taper = smooth01(t / 0.10f) * smooth01((1f - t) / 0.10f);
+                float v1 = sample(dispBands, t * 0.55f * (NB - 1.001f));
+                float v2 = sample(dispBands, (0.15f + 0.70f * t) * (NB - 1.001f));
+                float v3 = sample(dispBands, (0.45f + 0.55f * t) * (NB - 1.001f));
+                sum1 += v1; sum2 += v2; sum3 += v3;
+                float w1 = (float) Math.sin(t * 5.2f - aurPh1) * 0.06f + (float) Math.sin(t * 11f - aurPh1 * 1.3f) * 0.025f;
+                float w2 = (float) Math.sin(t * 6.4f - aurPh2 + 1.3f) * 0.05f;
+                float w3 = (float) Math.sin(t * 8.2f - aurPh3 + 2.5f) * 0.04f;
+                float h1 = maxH * clampF(0.16f + v1 * 0.74f * amp * 0.85f + w1, 0.04f, 0.88f) * taper;
+                float h2 = maxH * clampF(0.13f + v2 * 0.56f * amp * 0.85f + w2, 0.03f, 0.72f) * taper;
+                float h3 = maxH * clampF(0.10f + v3 * 0.44f * amp * 0.85f + w3, 0.02f, 0.56f) * taper;
+                aurX[i] = b.left + t * span;
+                aurY1[i] = baseY + dir * h1;
+                aurY2[i] = baseY + dir * h2;
+                aurY3[i] = baseY + dir * h3;
+            }
+            float lv1 = sum1 / 33f, lv2 = sum2 / 33f, lv3 = sum3 / 33f;
+            float yOut = baseY + dir * maxH * 0.95f;
 
-                ptsX[i] = b.left + t * span;
-                ptsU[i] = b.baseY + b.dir * h1;
-                ptsU2[i] = b.baseY + b.dir * h2;
+            // Curtain fill gradients (rebuilt only on color/geometry change)
+            int ca1 = Math.round(115f * (0.55f + 0.45f * lv1)) + (rMode == 2 ? 20 : 0);
+            int ca2 = Math.round(148f * (0.55f + 0.45f * lv2)) + (rMode == 2 ? 20 : 0);
+            int ca3 = Math.round(184f * (0.55f + 0.45f * lv3)) + (rMode == 2 ? 15 : 0);
+            ca1 = clamp(ca1, 30, 190); ca2 = clamp(ca2, 40, 220); ca3 = clamp(ca3, 50, 240);
+            int pack1 = withAlpha(cb, ca1), pack2 = withAlpha(cm, ca2), pack3 = withAlpha(ct, ca3);
+            if (aurG1 == null || aurG1C != pack1 || aurG1Y0 != yOut || aurG1Y1 != baseY) {
+                aurG1 = new LinearGradient(0f, yOut, 0f, baseY,
+                        new int[]{pack1, withAlpha(cb, ca1 / 3), withAlpha(cb, 0)},
+                        new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
+                aurG1C = pack1; aurG1Y0 = yOut; aurG1Y1 = baseY;
+            }
+            if (aurG2 == null || aurG2C != pack2 || aurG2Y0 != yOut || aurG2Y1 != baseY) {
+                aurG2 = new LinearGradient(0f, yOut, 0f, baseY,
+                        new int[]{pack2, withAlpha(cm, ca2 / 3), withAlpha(cm, 0)},
+                        new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
+                aurG2C = pack2; aurG2Y0 = yOut; aurG2Y1 = baseY;
+            }
+            if (aurG3 == null || aurG3C != pack3 || aurG3Y0 != yOut || aurG3Y1 != baseY) {
+                aurG3 = new LinearGradient(0f, yOut, 0f, baseY,
+                        new int[]{pack3, withAlpha(ct, ca3 / 3), withAlpha(ct, 0)},
+                        new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
+                aurG3C = pack3; aurG3Y0 = yOut; aurG3Y1 = baseY;
             }
 
-            float y0 = b.dir < 0 ? b.baseY - maxH : b.baseY;
-            float y1 = b.dir < 0 ? b.baseY : b.baseY + maxH;
-            // Map gradient stops so outer crest is vivid and baseline fades out
-            float gyCrest = b.dir < 0 ? y0 : y1;
-            float gyBase = b.baseY;
+            buildOpenCurve(aurP1, aurX, aurY1, 33);
+            buildOpenCurve(aurP2, aurX, aurY2, 33);
+            buildOpenCurve(aurP3, aurX, aurY3, 33);
 
-            int baseTint = rMode == 2 ? 0xFFFFFFFF : lerpColor(c0, -1, 0.08f) | 0xFF000000;
-            int tipTint = rMode == 2 ? 0xFFFFFFFF : lerpColor(c1, -1, 0.25f) | 0xFF000000;
-
-            // 1. Back veil ribbon
-            buildOpenCurve(pathEcho, ptsX, ptsU2, n);
-            pathFill.reset();
-            pathFill.set(pathEcho);
-            pathFill.lineTo(ptsX[n - 1], b.baseY);
-            pathFill.lineTo(ptsX[0], b.baseY);
-            pathFill.close();
-            pFill.setShader(new LinearGradient(
-                    0, gyCrest, 0, gyBase,
-                    new int[]{withAlpha(baseTint, 95), withAlpha(baseTint, 40), withAlpha(baseTint, 6)},
-                    new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
-            c.drawPath(pathFill, pFill);
-
-            // 2. Main silk ribbon fill (3-stop vertical gradient)
-            buildOpenCurve(pathMain, ptsX, ptsU, n);
-            pathFill.reset();
-            pathFill.set(pathMain);
-            pathFill.lineTo(ptsX[n - 1], b.baseY);
-            pathFill.lineTo(ptsX[0], b.baseY);
-            pathFill.close();
-            int aTip = rMode == 2 ? 225 : 195;
-            pFill.setShader(new LinearGradient(
-                    0, gyCrest, 0, gyBase,
-                    new int[]{withAlpha(tipTint, aTip), withAlpha(baseTint, 110), withAlpha(baseTint, 16)},
-                    new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP));
-            c.drawPath(pathFill, pFill);
+            buildCurtainFill(aurF1, aurY1, b);
+            buildCurtainFill(aurF2, aurY2, b);
+            buildCurtainFill(aurF3, aurY3, b);
+            pFill.setStyle(Paint.Style.FILL);
+            pFill.setShader(aurG1);
+            c.drawPath(aurF1, pFill);
+            pFill.setShader(aurG2);
+            c.drawPath(aurF2, pFill);
+            pFill.setShader(aurG3);
+            c.drawPath(aurF3, pFill);
             pFill.setShader(null);
 
-            // 3. Soft glow along the main crest
-            pGlow.setStyle(Paint.Style.STROKE);
-            pGlow.setShader(null);
-            pGlow.setStrokeWidth(dp(4.5f));
-            pGlow.setStrokeCap(Paint.Cap.ROUND);
-            pGlow.setColor(withAlpha(tipTint, rMode == 2 ? 45 : 52));
-            c.drawPath(pathMain, pGlow);
-            pGlow.setStyle(Paint.Style.FILL);
+            // L3 glow underlay when dark cover
+            pLine.setShader(null);
+            pLine.setStyle(Paint.Style.STROKE);
+            pLine.setStrokeCap(Paint.Cap.ROUND);
+            if (glowBoost > 0.02f) {
+                pLine.setStrokeWidth(dp(6f));
+                pLine.setColor(withAlpha(ct, Math.round(glowBoost * 46f)));
+                c.drawPath(aurP3, pLine);
+            }
 
-            // 4. Crisp crest line with a sweeping specular highlight (true flowing light)
-            pLine.setShader(null);
-            pLine.setStrokeWidth(dp(1.6f));
-            int lineDim = withAlpha(tipTint, rMode == 2 ? 175 : 160);
-            int lineHot = withAlpha(rMode == 2 ? 0xFFFFFFFF : lerpColor(tipTint, -1, 0.45f) | 0xFF000000, 245);
-            float sweep = (float) ((phase * 0.22) % 1.0); // ~3.6s per sweep across
-            float hw = span * 0.45f;
-            float gx0 = b.left - hw + sweep * (span + 2f * hw);
-            pLine.setShader(new LinearGradient(
-                    gx0 - hw, 0, gx0 + hw, 0,
-                    new int[]{lineDim, lineHot, lineDim},
-                    new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
-            c.drawPath(pathMain, pLine);
-            pLine.setShader(null);
+            // Crest silk edge strokes 1.2dp, alpha ~25%
+            pLine.setStrokeWidth(dp(1.2f));
+            pLine.setColor(withAlpha(cb, Math.round(64f * (0.6f + 0.4f * lv1))));
+            c.drawPath(aurP1, pLine);
+            pLine.setColor(withAlpha(cm, Math.round(72f * (0.6f + 0.4f * lv2))));
+            c.drawPath(aurP2, pLine);
+            pLine.setColor(withAlpha(ct, Math.round(84f * (0.6f + 0.4f * lv3))));
+            c.drawPath(aurP3, pLine);
+
+            // Star dust particles (80 preallocated slots, ~56 live on screen)
+            if (!b.pinited) {
+                for (int i = 0; i < 80; i++) {
+                    b.pseed[i] = pRnd.nextFloat();
+                    b.pmax[i] = 1.4f + pRnd.nextFloat() * 1.4f;
+                    float u = pRnd.nextFloat();
+                    b.px[i] = b.left + u * span;
+                    b.py[i] = interp33(aurY2, u);
+                    b.plife[i] = i < 56 ? (pRnd.nextFloat() * b.pmax[i] * 0.9f) : (b.pmax[i] + 1f);
+                }
+                b.pinited = true;
+            }
+
+            pGlow.setStyle(Paint.Style.FILL);
+            pGlow.setShader(null);
+            float speedMul = fresh ? 1f : 0.15f;
+            float edgeTop = dir < 0 ? (baseY - maxH) : baseY;
+            float edgeBot = dir < 0 ? baseY : (baseY + maxH);
+
+            for (int i = 0; i < 80; i++) {
+                b.plife[i] += dt;
+                float uLife = b.plife[i] / b.pmax[i];
+                float tPos = clampF((b.px[i] - b.left) / span, 0.01f, 0.99f);
+                float yL = interp33(aurY2, Math.max(0f, tPos - 0.04f));
+                float yR = interp33(aurY2, Math.min(1f, tPos + 0.04f));
+                float slope = (yR - yL) / Math.max(1f, 0.08f * span);
+                float len = (float) Math.sqrt(1f + slope * slope);
+                float localLevel = sample(smoothB, tPos * (NB - 1.001f));
+                float spd = dp(14f + 26f * localLevel) * speedMul;
+                float vx = (1f / len) * spd + (pRnd.nextFloat() - 0.5f) * dp(8f);
+                float vy = (slope / len) * spd + (pRnd.nextFloat() - 0.5f) * dp(8f);
+                b.px[i] += vx * dt;
+                b.py[i] += vy * dt;
+
+                boolean dead = (uLife >= 1f) || (b.px[i] < b.left - dp(2f)) || (b.px[i] > b.right + dp(2f));
+                if (dead) {
+                    if (fresh && i < 56) {
+                        b.pseed[i] = pRnd.nextFloat();
+                        b.pmax[i] = 1.4f + pRnd.nextFloat() * 1.4f;
+                        b.plife[i] = 0f;
+                        uLife = 0f;
+                        float ux = pRnd.nextFloat();
+                        b.px[i] = b.left + ux * span;
+                        b.py[i] = interp33(aurY2, ux) - dir * pRnd.nextFloat() * dp(4f);
+                    } else {
+                        b.plife[i] = b.pmax[i];
+                        continue;
+                    }
+                }
+                uLife = clampF(uLife, 0f, 1f);
+                float seed = b.pseed[i];
+                float twinkle = 0.62f + 0.38f * (float) Math.sin(nowSec * (2f + 3f * seed) + seed * 20f);
+                float baseA = 115f + 100f * seed + (glowBoost > 0.02f ? 25f : 0f);
+                float aF = baseA * (float) Math.sin(Math.PI * uLife) * twinkle;
+                // edge fade near clip bounds
+                float d1 = Math.abs(b.py[i] - edgeTop), d2 = Math.abs(b.py[i] - edgeBot);
+                float minEdge = Math.min(d1, d2);
+                if (minEdge < dp(5f)) aF *= (0.6f + 0.4f * (minEdge / Math.max(1f, dp(5f))));
+                int al = clamp((int) aF, 0, 235);
+                if (al <= 3) continue;
+
+                int pcol = lerpColor(cm, ct, seed);
+                float pr = dp(0.9f + 1.1f * seed);
+
+                // trailing dot (behind flow direction, ~1.5dp offset, radius 1.2dp, alpha*0.35)
+                float tx = b.px[i] - vx * 0.045f, ty = b.py[i] - vy * 0.045f;
+                pGlow.setColor(withAlpha(pcol, Math.round(al * 0.35f)));
+                c.drawCircle(tx, ty, dp(1.2f), pGlow);
+
+                if (i % 8 == 0) {
+                    // starburst particle: 2.2dp dot + 5dp cross rays (0.9dp line width)
+                    pGlow.setColor(withAlpha(pcol, al));
+                    c.drawCircle(b.px[i], b.py[i], dp(2.2f), pGlow);
+                    pLine.setStyle(Paint.Style.STROKE);
+                    pLine.setStrokeWidth(dp(0.9f));
+                    pLine.setColor(withAlpha(pcol, al));
+                    float ray = dp(2.5f);
+                    c.drawLine(b.px[i] - ray, b.py[i], b.px[i] + ray, b.py[i], pLine);
+                    c.drawLine(b.px[i], b.py[i] - ray, b.px[i], b.py[i] + ray, pLine);
+                    pGlow.setStyle(Paint.Style.FILL);
+                } else {
+                    pGlow.setColor(withAlpha(pcol, al));
+                    c.drawCircle(b.px[i], b.py[i], pr, pGlow);
+                }
+            }
         }
+
+        private void buildCurtainFill(Path dst, float[] ys, Band b) {
+            dst.reset();
+            dst.moveTo(aurX[0], ys[0]);
+            for (int i = 1; i < 33; i++) dst.lineTo(aurX[i], ys[i]);
+            dst.lineTo(aurX[32], b.baseY);
+            dst.lineTo(aurX[0], b.baseY);
+            dst.close();
+        }
+
+        private static float interp33(float[] arr, float t) {
+            if (t <= 0f) return arr[0];
+            if (t >= 1f) return arr[32];
+            float f = t * 32f;
+            int i = (int) f;
+            float r = f - i;
+            return arr[i] + (arr[i + 1] - arr[i]) * r;
+        }
+
 
         private static float smooth01(float x) {
             if (x <= 0f) return 0f;
@@ -1435,88 +1788,223 @@ public final class AuraViz {
         }
 
         /** 跳跃光点阵：无柱子无连线，18 颗发光圆珠随频段上下跳动并改变大小。 */
-        private void drawBouncingDots(Canvas c, Band b, int rMode, float amp) {
-            final int count = 18;
-            float pitch = (b.right - b.left) / count;
-            float maxH = b.maxH;
-            float baseR = clampF(pitch * 0.21f, dp(2.6f), dp(4.8f));
-            float minCenterOff = baseR * 1.5f; // keeps whole circle clear of baseline
-            float ampGain = clampF(amp, 0.5f, 2.5f);
+        
 
-            pBar.setShader(null);
+        private void drawRingChain(Canvas c, Band b, int rMode, float amp) {
+            float innerW = b.right - b.left;
+            if (innerW <= 4f || b.maxH <= 2f) return;
+            float maxH = b.maxH, baseY = b.baseY, dir = b.dir;
+            int N = clamp((int) Math.floor(innerW / (maxH * 0.52f)), 5, 12);
+            float rBase = maxH * 0.30f;
+            float yMid = baseY + dir * maxH * 0.50f;
+            float maxR = maxH * 0.32f;
+            int colB = colBase(), colM = colMid(), colT = colTip();
+            boolean fresh = isAudioFresh();
+            float spinBase = fresh ? this.chainSpin : (this.chainSpin);
+
+            pLine.setShader(null);
+            pLine.setStyle(Paint.Style.STROKE);
+            pLine.setStrokeCap(Paint.Cap.ROUND);
             pGlow.setShader(null);
-            pBar.setStyle(Paint.Style.FILL);
             pGlow.setStyle(Paint.Style.FILL);
 
-            float span = b.right - b.left;
-            for (int i = 0; i < count; i++) {
-                float t = (i + 0.5f) / count;
-                float v1 = sample(dispBands, t * (NB - 1.001f));
-                float v2 = sample(envA, t * (NB - 1.001f));
-                float v = clampF((v1 * 0.7f + v2 * 0.3f) * ampGain, 0f, 1f);
-                float r = baseR * (0.82f + 0.36f * v);
-                float centerOff = minCenterOff + v * (maxH - minCenterOff);
-                if (centerOff < r) centerOff = r;
-                if (centerOff > maxH - r) centerOff = Math.max(r, maxH - r);
-                float cx = b.left + t * span;
-                float cy = b.baseY + b.dir * centerOff;
+            for (int i = 0; i < N; i++) {
+                float t = i / (float) Math.max(1, N - 1);
+                float xi = b.left + innerW * (i + 0.5f) / N;
+                float yi = yMid + (i % 2 == 0 ? 1f : -1f) * dir * maxH * 0.14f;
+                float vi = clampF(sample(dispBands, t * (NB - 1.001f)) * amp * 0.85f, 0f, 1f);
+                float ri = rBase * (0.55f + 0.55f * vi);
+                if (ri > maxR) ri = maxR;
+                float wave = 0.72f + 0.28f * (float) Math.sin(t * 6.2831855f * 1.5f - nowSec * 2.4f);
+                int ringCol = trioLerp(colB, colM, colT, t);
+                int brightCol = lerpColor(colT, 0xFFFFFFFF, 0.20f);
 
-                int coreCol = lerpColor(c0, c1, v);
-                // Soft outer glow halo
-                pGlow.setColor(withAlpha(coreCol, 38));
-                c.drawCircle(cx, cy, r * 2.1f, pGlow);
-                // Solid bright orb body
-                pBar.setColor(withAlpha(coreCol, 200));
-                c.drawCircle(cx, cy, r, pBar);
-                // Tiny specular highlight for bubble-like depth
-                pGlow.setColor(0x66FFFFFF);
-                c.drawCircle(cx - r * 0.32f, cy - r * 0.32f, Math.max(1f, r * 0.28f), pGlow);
+                // 1. interlock dark backing stroke (cuts into previous ring at overlap)
+                pLine.setStrokeWidth(dp(5f));
+                pLine.setColor(0x6B0B0B0D);
+                c.drawCircle(xi, yi, ri, pLine);
+
+                // 2. main ring (alpha ~85% * brightness wave)
+                int ma = clamp(Math.round(217f * wave), 70, 235);
+                pLine.setStrokeWidth(dp(2.4f));
+                pLine.setColor(withAlpha(ringCol, ma));
+                c.drawCircle(xi, yi, ri, pLine);
+
+                // 3. self-rotating bright arc (120 deg sweep, staggered per ring)
+                pLine.setStrokeWidth(dp(2.4f));
+                pLine.setColor(withAlpha(brightCol, Math.min(255, Math.round(ma * 1.1f))));
+                float spin = (spinBase + i * 53f) % 360f;
+                c.drawArc(xi - ri, yi - ri, xi + ri, yi + ri, spin, 120f, false, pLine);
+
+                // 4. inner echo ring r*0.72, 1dp, alpha 22%
+                pLine.setStrokeWidth(dp(1f));
+                pLine.setColor(withAlpha(ringCol, Math.round(ma * 0.26f)));
+                c.drawCircle(xi, yi, ri * 0.72f, pLine);
+
+                // 5. center dot + glow halo
+                float dotR = dp(1.4f + 1.6f * vi);
+                pGlow.setColor(withAlpha(colT, Math.round(ma * 0.30f)));
+                c.drawCircle(xi, yi, dotR + dp(3f), pGlow);
+                pGlow.setColor(withAlpha(colT, Math.min(255, Math.round(ma * 1.15f))));
+                c.drawCircle(xi, yi, dotR, pGlow);
             }
-        }
 
-        /** LED方格频谱：一列列分段方块按能量点亮，未点亮的格子留暗色底纹，阶梯跳段感极强。 */
-        private void drawLedMatrix(Canvas c, Band b, int rMode, float amp) {
-            final int count = 22;
-            float maxH = b.maxH;
-            float pitch = (b.right - b.left) / count;
-            float bw = clampF(pitch * 0.66f, dp(3.0f), dp(8.0f));
-            float r = Math.min(dp(1.3f), bw * 0.3f);
-            float gap = dp(2.2f);
-            // Choose segment count so each LED block stays a chunky square-ish tile (4..12 segments)
-            int segs = Math.round(maxH / dp(6.2f));
-            if (segs < 4) segs = 4;
-            if (segs > 12) segs = 12;
-            float segH = (maxH - (segs - 1) * gap) / segs;
-            if (segH < dp(1.4f)) segH = dp(1.4f);
-
-            float ampGain = clampF(amp, 0.5f, 2.5f);
-            pBar.setShader(null);
-
-            for (int i = 0; i < count; i++) {
-                float t = i / (float) (count - 1);
-                float v = clampF(sample(dispBands, t * (NB - 1.001f)) * ampGain * (1.10f - 0.15f * t), 0f, 1f);
-                int lit = Math.round(v * segs);
-                if (v > 0.04f && lit < 1) lit = 1;
-                float left = b.left + t * (b.right - b.left - bw);
-                // Recompute exact inset so first col left = b.left and last col right = b.right
-                float step = (b.right - b.left - bw) / (count - 1);
-                left = b.left + step * i;
-
-                for (int s = 0; s < segs; s++) {
-                    // s=0 sits nearest the progress bar baseline
-                    float dist = s * (segH + gap);
-                    float top = b.dir < 0 ? (b.baseY - dist - segH) : (b.baseY + dist);
-                    float bot = top + segH;
-                    if (s < lit) {
-                        int col = lerpColor(c0, c1, s / (float) Math.max(1, segs - 1));
-                        pBar.setColor(withAlpha(col, 188));
-                    } else {
-                        pBar.setColor(withAlpha(c0, 22));
-                    }
-                    c.drawRoundRect(left, top, left + bw, bot, r, r, pBar);
+            if (glowBoost > 0.08f) {
+                pGlow.setColor(withAlpha(colT, Math.round(glowBoost * 22f)));
+                for (int i = 0; i < N; i++) {
+                    float xi = b.left + innerW * (i + 0.5f) / N;
+                    float yi = yMid + (i % 2 == 0 ? 1f : -1f) * dir * maxH * 0.14f;
+                    c.drawCircle(xi, yi, maxR + dp(4f), pGlow);
                 }
             }
         }
+
+        private static int trioLerp(int cb, int cm, int ct, float t) {
+            if (t <= 0f) return cb;
+            if (t >= 1f) return ct;
+            return t < 0.5f ? lerpColor(cb, cm, t * 2f) : lerpColor(cm, ct, (t - 0.5f) * 2f);
+        }
+
+        
+
+        private void drawCurveWave(Canvas c, Band b, int rMode, float amp) {
+            final int n = 33;
+            float innerW = b.right - b.left;
+            if (innerW <= 4f) return;
+            int cb = colBase(), cm = colMid(), ct = colTip();
+            float baseY = b.baseY, dir = b.dir, maxH = b.maxH;
+            for (int i = 0; i < n; i++) {
+                float t = i / (float) (n - 1);
+                float taper = smooth01(t / 0.06f) * smooth01((1f - t) / 0.06f);
+                float v = clampF(sample(dispBands, t * (NB - 1.001f)) * amp * 0.72f, 0f, 1f);
+                float vA = clampF(sample(dispBands, t * (NB - 1.001f) + 1.5f) * amp * 0.72f * 0.62f, 0f, 1f);
+                float vB = clampF((1f - sample(dispBands, (1f - t) * (NB - 1.001f))) * 0.38f, 0f, 1f);
+                ptsX[i] = b.left + t * innerW;
+                ptsU[i] = baseY + dir * (v * maxH * 0.86f * taper);
+                auxX[i] = ptsX[i] + (float) Math.sin(this.nowSec * 1.6f) * dp(4f) * (float) Math.sin(Math.PI * t);
+                auxYA[i] = baseY + dir * (vA * maxH * 0.86f * taper);
+                auxYB[i] = baseY + dir * (vB * maxH * 0.86f * taper);
+            }
+            buildOpenCurve(pathMain, ptsX, ptsU, n);
+            pathFill.reset();
+            pathFill.set(pathMain);
+            pathFill.lineTo(ptsX[n - 1], baseY);
+            pathFill.lineTo(ptsX[0], baseY);
+            pathFill.close();
+
+            float gy0 = baseY - dir * maxH;
+            if (waveFillG == null || wfgC != cm || wfgY0 != gy0 || wfgY1 != baseY) {
+                waveFillG = new LinearGradient(0f, gy0, 0f, baseY,
+                        new int[]{withAlpha(cm, 0x38), withAlpha(cm, 0x1F)},
+                        new float[]{0f, 1f}, Shader.TileMode.CLAMP);
+                wfgC = cm; wfgY0 = gy0; wfgY1 = baseY;
+            }
+            pFill.setStyle(Paint.Style.FILL);
+            pFill.setShader(waveFillG);
+            c.drawPath(pathFill, pFill);
+            pFill.setShader(null);
+
+            pLine.setStyle(Paint.Style.STROKE);
+            pLine.setStrokeCap(Paint.Cap.ROUND);
+            pLine.setStrokeJoin(Paint.Join.ROUND);
+            pLine.setShader(null);
+            pLine.setAlpha(255);
+
+            buildOpenCurve(pathEcho, auxX, auxYB, n);
+            pLine.setStrokeWidth(dp(1f));
+            pLine.setColor(withAlpha(cb, 97));
+            c.drawPath(pathEcho, pLine);
+
+            buildOpenCurve(pathEcho, auxX, auxYA, n);
+            pLine.setStrokeWidth(dp(1.4f));
+            pLine.setColor(withAlpha(cm, 153));
+            c.drawPath(pathEcho, pLine);
+
+            if (glowBoost > 0.05f) {
+                pGlow.setStyle(Paint.Style.STROKE);
+                pGlow.setStrokeCap(Paint.Cap.ROUND);
+                pGlow.setStrokeJoin(Paint.Join.ROUND);
+                pGlow.setShader(null);
+                pGlow.setStrokeWidth(dp(6.5f));
+                pGlow.setColor(withAlpha(ct, Math.round(glowBoost * 44f)));
+                c.drawPath(pathMain, pGlow);
+            }
+
+            if (waveLineG == null || wlgB != cb || wlgT != ct || wlgX0 != b.left || wlgX1 != b.right) {
+                waveLineG = new LinearGradient(b.left, 0f, b.right, 0f,
+                        new int[]{cb, ct, cb}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+                wlgB = cb; wlgT = ct; wlgX0 = b.left; wlgX1 = b.right;
+            }
+            pLine.setStrokeWidth(dp(2.4f));
+            pLine.setShader(waveLineG);
+            pLine.setAlpha(alphaSolid());
+            c.drawPath(pathMain, pLine);
+            pLine.setShader(null);
+            pLine.setAlpha(255);
+        }
+
+
+        /** LED方格频谱：一列列分段方块按能量点亮，未点亮的格子留暗色底纹，阶梯跳段感极强。 */
+        /** LED方格频谱：20~44 列 x 14 格，亮暗底格 + 慢衰减峰值拖尾，逐行三色取色。 */
+        private void drawLedMatrix(Canvas c, Band b, int rMode, float amp) {
+            float innerW = b.right - b.left;
+            int count = clamp(Math.round(innerW / dp(12f)), 20, 44);
+            final int segs = 14;
+            float segH = dp(4f), gap = dp(1.5f);
+            float totH = segs * segH + (segs - 1) * gap;
+            if (totH > b.maxH) {
+                float sc = (b.maxH - dp(0.5f)) / totH;
+                if (sc < 0.25f) sc = 0.25f;
+                segH *= sc; gap *= sc;
+            }
+            float step = innerW / count;
+            float bw = Math.min(step * 0.70f, segH * 1.15f);
+            if (bw < dp(1.8f)) bw = dp(1.8f);
+            float r = Math.min(dp(1f), bw * 0.3f);
+            int litA = clamp(Math.round(212 + glowBoost * 23 - darken * 22), 190, 235);
+            int cB = colBase(), cM = colMid(), cT = colTip();
+            int bgA = sRenderMode == 2 ? 30 : 28;
+            pBar.setStyle(Paint.Style.FILL);
+            pBar.setShader(null);
+            pBar.setAlpha(255);
+
+            for (int i = 0; i < count; i++) {
+                float t = i / (float) Math.max(1, count - 1);
+                float v = clampF(sample(dispBands, t * (NB - 1.001f)) * amp * 0.82f, 0f, 1f);
+                float litF = v * segs;
+                int lit = (int) litF;
+                float rem = litF - lit;
+                float hold = Math.max(litF, b.hold[i] - lastDt * 15f);
+                if (hold > segs) hold = segs;
+                b.hold[i] = hold;
+
+                float left = b.left + i * step + (step - bw) * 0.5f;
+                for (int s = 0; s < segs; s++) {
+                    float dist = s * (segH + gap);
+                    float top = b.dir < 0 ? (b.baseY - dist - segH) : (b.baseY + dist);
+                    float bot = top + segH;
+                    float rt = left + bw;
+                    if (s < lit || (s == lit && rem > 0.2f)) {
+                        float strength = s < lit ? (1f - 0.15f * (s / (float) segs)) : (rem - 0.2f) / 0.8f;
+                        int col = s < segs / 2 ? lerpColor(cB, cM, s / (float) (segs / 2 - 1))
+                                : lerpColor(cM, cT, (s - segs / 2) / (float) (segs - segs / 2 - 1));
+                        if (s == lit - 1) col = lerpColor(col, 0xFFFFFFFF, 0.22f);
+                        pBar.setColor(withAlpha(col, Math.round(litA * strength)));
+                        c.drawRoundRect(left, top, rt, bot, r, r, pBar);
+                    } else if (s < hold) {
+                        int col = s < segs / 2 ? lerpColor(cB, cM, s / (float) (segs / 2 - 1))
+                                : lerpColor(cM, cT, (s - segs / 2) / (float) (segs - segs / 2 - 1));
+                        float hf = (hold - s) / Math.max(1f, hold - litF + 0.001f);
+                        pBar.setColor(withAlpha(col, Math.round(litA * 0.55f * clampF(hf, 0.25f, 1f))));
+                        c.drawRoundRect(left, top, rt, bot, r, r, pBar);
+                    } else {
+                        pBar.setColor(withAlpha(cM, bgA));
+                        c.drawRoundRect(left, top, rt, bot, r, r, pBar);
+                    }
+                }
+            }
+        }
+
 
         private void buildOpenCurve(Path path, float[] xs, float[] ys, int n) {
             path.reset();

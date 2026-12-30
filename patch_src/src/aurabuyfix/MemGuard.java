@@ -66,6 +66,7 @@ public final class MemGuard {
     }
 
     private static void trimCaches(int divisor) {
+        try { aurabuyfix.BigObjGuard.onLowMemory(); } catch (Throwable t) {}
         List<LruCache> caches = collectCaches();
         for (int i = 0; i < caches.size(); i++) {
             try {
@@ -82,11 +83,15 @@ public final class MemGuard {
     }
 
     @SuppressWarnings("unchecked")
+    public static String[] cacheHolderClasses() {
+        return new String[] {
+            "aurabuyfix.CoverOverlay", "aurabuyfix.SharedArtCache", "aurabuyfix.ThumbMemOpt"
+        };
+    }
+
     private static List<LruCache> collectCaches() {
         List<LruCache> out = new ArrayList<LruCache>();
-        String[] classNames = new String[] {
-            "aurabuyfix.CoverOverlay"
-        };
+        String[] classNames = cacheHolderClasses();
         for (int i = 0; i < classNames.length; i++) {
             try {
                 Class<?> cls = Class.forName(classNames[i]);

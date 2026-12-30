@@ -3,7 +3,7 @@
 .source "UpstreamHubClean.java"
 
 # interfaces
-.implements Laurabuyfix/UpstreamHubClean$ValReader;
+.implements Laurabuyfix/UpstreamHubClean$Writer;
 
 
 # annotations
@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 243
+    .line 254
     iput-object p1, p0, Laurabuyfix/UpstreamHubClean$13;->val$prefKey:Ljava/lang/String;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -40,11 +40,15 @@
 
 
 # virtual methods
-.method public read(Z)Z
+.method public write(Z)V
     .locals 2
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Throwable;
+        }
+    .end annotation
 
-    .line 245
-    :try_start_0
+    .line 256
     iget-object v0, p0, Laurabuyfix/UpstreamHubClean$13;->val$prefKey:Ljava/lang/String;
 
     const-string v1, "auto_resume_on_start"
@@ -55,20 +59,25 @@
 
     if-eqz v0, :cond_0
 
-    invoke-static {}, Laurabuyfix/ModSwitches;->isAutoResume()Z
-
-    move-result p1
+    invoke-static {p1}, Laurabuyfix/ModSwitches;->setAutoResume(Z)V
 
     goto :goto_0
 
+    .line 257
     :cond_0
-    invoke-static {}, Laurabuyfix/ModSwitches;->isHideHomeCard()Z
+    iget-object v0, p0, Laurabuyfix/UpstreamHubClean$13;->val$prefKey:Ljava/lang/String;
 
-    move-result p1
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    const-string v1, "hide_home_card"
 
-    :catchall_0
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_1
+
+    invoke-static {p1}, Laurabuyfix/ModSwitches;->setHideHomeCard(Z)V
+
+    :cond_1
     :goto_0
-    return p1
+    return-void
 .end method

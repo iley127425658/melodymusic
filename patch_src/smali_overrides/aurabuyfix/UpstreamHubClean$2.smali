@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 124
+    .line 123
     iput-object p1, p0, Laurabuyfix/UpstreamHubClean$2;->val$stackContent:Ljava/lang/Object;
 
     iput-object p2, p0, Laurabuyfix/UpstreamHubClean$2;->val$composer:Ljava/lang/Object;
@@ -52,7 +52,7 @@
         }
     .end annotation
 
-    .line 126
+    .line 125
     invoke-static {}, Laurabuyfix/UpstreamHubClean;->access$600()Ljava/lang/reflect/Method;
 
     move-result-object v0

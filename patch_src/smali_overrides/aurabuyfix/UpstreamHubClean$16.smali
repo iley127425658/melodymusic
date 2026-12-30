@@ -3,12 +3,12 @@
 .source "UpstreamHubClean.java"
 
 # interfaces
-.implements Ljava/lang/reflect/InvocationHandler;
+.implements Laurabuyfix/CRef$Body;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Laurabuyfix/UpstreamHubClean;->makeJ21(ILaurabuyfix/UpstreamHubClean$ItemBody;)Ljava/lang/Object;
+    value = Laurabuyfix/UpstreamHubClean;->clickRow(Ljava/lang/Object;ILjava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,11 +18,17 @@
 
 
 # instance fields
-.field final synthetic val$body:Laurabuyfix/UpstreamHubClean$ItemBody;
+.field final synthetic val$composer:Ljava/lang/Object;
+
+.field final synthetic val$r:Ljava/lang/Runnable;
+
+.field final synthetic val$summary:Ljava/lang/String;
+
+.field final synthetic val$title:Ljava/lang/String;
 
 
 # direct methods
-.method constructor <init>(Laurabuyfix/UpstreamHubClean$ItemBody;)V
+.method constructor <init>(Ljava/lang/Runnable;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -30,8 +36,14 @@
         }
     .end annotation
 
-    .line 308
-    iput-object p1, p0, Laurabuyfix/UpstreamHubClean$16;->val$body:Laurabuyfix/UpstreamHubClean$ItemBody;
+    .line 309
+    iput-object p1, p0, Laurabuyfix/UpstreamHubClean$16;->val$r:Ljava/lang/Runnable;
+
+    iput-object p2, p0, Laurabuyfix/UpstreamHubClean$16;->val$title:Ljava/lang/String;
+
+    iput-object p3, p0, Laurabuyfix/UpstreamHubClean$16;->val$summary:Ljava/lang/String;
+
+    iput-object p4, p0, Laurabuyfix/UpstreamHubClean$16;->val$composer:Ljava/lang/Object;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -40,131 +52,59 @@
 
 
 # virtual methods
-.method public invoke(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;
-    .locals 2
-
-    .line 310
-    invoke-virtual {p2}, Ljava/lang/reflect/Method;->getName()Ljava/lang/String;
-
-    move-result-object p2
+.method public run()V
+    .locals 9
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Throwable;
+        }
+    .end annotation
 
     .line 311
-    const-string v0, "d"
+    new-instance v0, Laurabuyfix/UpstreamHubClean$16$1;
 
-    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-direct {v0, p0}, Laurabuyfix/UpstreamHubClean$16$1;-><init>(Laurabuyfix/UpstreamHubClean$16;)V
 
-    move-result v0
+    invoke-static {v0}, Laurabuyfix/CRef;->f0(Laurabuyfix/CRef$Cb0;)Ljava/lang/Object;
 
-    if-eqz v0, :cond_1
+    move-result-object v5
 
-    if-eqz p3, :cond_1
+    .line 317
+    invoke-static {}, Laurabuyfix/UpstreamHubClean;->access$1100()Ljava/lang/reflect/Method;
 
-    array-length v0, p3
+    move-result-object v0
 
-    const/4 v1, 0x3
+    iget-object v1, p0, Laurabuyfix/UpstreamHubClean$16;->val$title:Ljava/lang/String;
 
-    if-ne v0, v1, :cond_1
+    iget-object v2, p0, Laurabuyfix/UpstreamHubClean$16;->val$summary:Ljava/lang/String;
 
-    .line 312
-    invoke-static {p3}, Laurabuyfix/UpstreamHubClean;->access$1200([Ljava/lang/Object;)Ljava/lang/Object;
+    sget-object v3, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
-    move-result-object p1
+    iget-object v6, p0, Laurabuyfix/UpstreamHubClean$16;->val$composer:Ljava/lang/Object;
 
-    if-eqz p1, :cond_0
-
-    .line 314
-    :try_start_0
-    iget-object p2, p0, Laurabuyfix/UpstreamHubClean$16;->val$body:Laurabuyfix/UpstreamHubClean$ItemBody;
-
-    invoke-interface {p2, p1}, Laurabuyfix/UpstreamHubClean$ItemBody;->run(Ljava/lang/Object;)V
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
-
-    .line 316
-    :catchall_0
-    :cond_0
-    invoke-static {}, Laurabuyfix/CRef;->unit()Ljava/lang/Object;
-
-    move-result-object p1
-
-    return-object p1
+    const/4 v4, 0x0
 
     .line 318
-    :cond_1
-    const-string v0, "equals"
+    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result-object v7
 
-    move-result v0
+    const/16 v4, 0xc
 
-    if-eqz v0, :cond_4
+    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    const/4 p2, 0x0
+    move-result-object v8
 
-    if-eqz p3, :cond_2
+    const/4 v4, 0x0
 
-    array-length v0, p3
+    filled-new-array/range {v1 .. v8}, [Ljava/lang/Object;
 
-    if-lez v0, :cond_2
+    move-result-object v1
 
-    aget-object p3, p3, p2
+    const/4 v2, 0x0
 
-    goto :goto_0
+    .line 317
+    invoke-virtual {v0, v2, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 
-    :cond_2
-    const/4 p3, 0x0
-
-    :goto_0
-    if-ne p1, p3, :cond_3
-
-    const/4 p2, 0x1
-
-    :cond_3
-    invoke-static {p2}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
-
-    move-result-object p1
-
-    return-object p1
-
-    .line 319
-    :cond_4
-    const-string p3, "hashCode"
-
-    invoke-virtual {p3, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p3
-
-    if-eqz p3, :cond_5
-
-    invoke-static {p1}, Ljava/lang/System;->identityHashCode(Ljava/lang/Object;)I
-
-    move-result p1
-
-    invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-
-    move-result-object p1
-
-    return-object p1
-
-    .line 320
-    :cond_5
-    const-string p1, "toString"
-
-    invoke-virtual {p1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p1
-
-    if-eqz p1, :cond_6
-
-    const-string p1, "UpstreamHubCleanGroupLambda"
-
-    return-object p1
-
-    .line 321
-    :cond_6
-    invoke-static {}, Laurabuyfix/CRef;->unit()Ljava/lang/Object;
-
-    move-result-object p1
-
-    return-object p1
+    return-void
 .end method

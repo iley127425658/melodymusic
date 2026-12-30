@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 27
+    .line 42
     iput-wide p1, p0, Laurabuyfix/CutSpeed$1;->val$seq:J
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -45,11 +45,11 @@
 
     const-wide/16 v0, 0x140
 
-    .line 30
+    .line 45
     :try_start_0
     invoke-static {v0, v1}, Ljava/lang/Thread;->sleep(J)V
 
-    .line 31
+    .line 46
     iget-wide v0, p0, Laurabuyfix/CutSpeed$1;->val$seq:J
 
     invoke-static {}, Laurabuyfix/CutSpeed;->access$000()J
@@ -68,7 +68,7 @@
 
     goto :goto_0
 
-    .line 32
+    .line 47
     :cond_0
     iget-wide v0, p0, Laurabuyfix/CutSpeed$1;->val$seq:J
 

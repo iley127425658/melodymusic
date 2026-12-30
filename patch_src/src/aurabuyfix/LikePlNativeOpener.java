@@ -1,7 +1,5 @@
 package aurabuyfix;
 
-import android.os.Handler;
-import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -16,13 +14,16 @@ import java.util.List;
  * native LikePlView overlay, so header, buttons, song rows, menus and animations
  * are 100% identical to every other playlist while keeping the local songs.
  *
- * Falls back to the original aura_like_pl page on any failure or empty state.
+ * Synchronously navigates inside the tile's onClick call stack so the native
+ * seamless card source remains armed (方案 §5.6). Falls back to the original
+ * aura_like_pl page on failure or empty state, also inline on the same stack.
  */
 public final class LikePlNativeOpener {
     private static final String TAG = "AuraLikePlNative";
     private static final long FAKE_LOCAL_ID = 778899001L;
     private static final long DEBOUNCE_MS = 700L;
-    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** 与 LikePl 卡片 f32.d 完全一致的封面 URI（不使用首曲网络封面，避免展开换图）。 */
+    private static final String CARD_COVER = "android.resource://com.tencent.qqmusic/2131165357";
     private static volatile long sLastOpenAt = 0L;
 
     private LikePlNativeOpener() {
@@ -34,17 +35,13 @@ public final class LikePlNativeOpener {
             return;
         }
         sLastOpenAt = now;
-        MAIN.post(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    openNativeNow();
-                } catch (Throwable th) {
-                    Log.w(TAG, "openNativeNow failed, fallback to aura_like_pl", th);
-                    fallback();
-                }
-            }
-        });
+        // 严禁 MAIN.post：必须在 tile source.arm() -> onClick() 同一调用栈内同步完成跳转
+        try {
+            openNativeNow();
+        } catch (Throwable th) {
+            Log.w(TAG, "openNativeNow failed, fallback to aura_like_pl inline", th);
+            fallback();
+        }
     }
 
     private static void openNativeNow() throws Throwable {
@@ -59,19 +56,8 @@ public final class LikePlNativeOpener {
             return;
         }
 
-        // Cover URL: reuse first non-empty song artwork, same as card cover.
-        String cover = "";
-        try {
-            Method artM = Class.forName("aurabuyfix.FavLib").getMethod("artworkOf", Object.class);
-            for (Object s : songs) {
-                Object u = artM.invoke(null, s);
-                if (u instanceof String && !((String) u).isEmpty()) {
-                    cover = (String) u;
-                    break;
-                }
-            }
-        } catch (Throwable ignored) {
-        }
+        // 方案 A：卡片封面与详情 ww0.d / xi4.c 统一使用本地图标常量，去掉 artworkOf 循环
+        String cover = CARD_COVER;
 
         // 1. ww0(long id, String title, int count, String cover, int type, long f, String platform, String extra)
         Class<?> ww0Cls = Class.forName("ww0");
@@ -102,12 +88,11 @@ public final class LikePlNativeOpener {
         Object xi4 = xi4Cls.getConstructor(String.class, String.class, String.class, List.class, String.class)
                 .newInstance("cloud:" + FAKE_LOCAL_ID, "喜欢", "", songs, cover);
 
-        // 4. Open via native v50.M3 (auraOrig_M3: sets current xi4, current xw0, h2 session id, etc.)
+        // 4. Open via native v50.M3 (sets current xi4, current xw0, h2 session id, etc.)
         Method m3 = v50.getClass().getMethod("M3", xi4Cls, xw0Cls);
         m3.invoke(v50, xi4, xw0);
 
-        // 5. Read session id from v50.h2 (z45.h()) and navigate exactly like ko card onClick:
-        //    nav.b("collection:" + sessionId) via nc2 interface method.
+        // 5. Read session id from v50.h2 (z45.h()) and navigate synchronously via nc2.b("collection:"+id)
         Field fh2 = v50.getClass().getField("h2");
         Object h2 = fh2.get(v50);
         long sessionId = ((Number) h2.getClass().getMethod("h").invoke(h2)).longValue();
@@ -115,7 +100,7 @@ public final class LikePlNativeOpener {
         Class<?> nc2Cls = Class.forName("nc2");
         Method navB = nc2Cls.getMethod("b", Object.class);
         navB.invoke(nav, route);
-        Log.i(TAG, "opened local 喜欢 via native detail route=" + route + " count=" + songs.size());
+        Log.i(TAG, "opened local 喜欢 synchronously via native route=" + route + " count=" + songs.size());
     }
 
     private static void setMutableStateField(Class<?> cls, String fieldName, Object target, Object value) throws Exception {

@@ -88,13 +88,13 @@ public final class LoginVault {
             SharedPreferences.Editor ed = sp != null ? sp.edit() : null;
             if ("netease".equals(tag)) {
                 sUntilNe = now + 20000L;
-                if (ed != null) ed.putBoolean("ex_ne", true).remove("ne_json").commit();
+                if (ed != null) ed.putBoolean("ex_ne", true).remove("ne_json").apply();
             } else if ("qq".equals(tag)) {
                 sUntilQq = now + 20000L;
-                if (ed != null) ed.putBoolean("ex_qq", true).remove("qq_json").commit();
+                if (ed != null) ed.putBoolean("ex_qq", true).remove("qq_json").apply();
             } else if ("kugou".equals(tag)) {
                 sUntilKg = now + 20000L;
-                if (ed != null) ed.putBoolean("ex_kg", true).remove("kg_cookie").commit();
+                if (ed != null) ed.putBoolean("ex_kg", true).remove("kg_cookie").remove("kg_dfid").apply();
             }
         } catch (Throwable ignored) {}
     }
@@ -222,19 +222,23 @@ public final class LoginVault {
                 }
             } catch (Throwable ignored) {}
 
-            // Kugou: kugouCookie in aura.cloud
+            // Kugou: kugouCookie in aura.cloud (strict valid-cookie guard + dfid snapshot + L field sync)
             try {
                 SharedPreferences cp = cloud(ctx);
                 String cur = cp.getString("kugouCookie", "");
                 String saved = v.getString("kg_cookie", "");
-                if (cur != null && cur.trim().length() > 0) {
+                boolean exKg = v.getBoolean("ex_kg", false);
+                if (KugouSessionKeeper.hasRealKugouCookie(cur) && !exKg) {
                     SharedPreferences.Editor ed = v.edit().putString("kg_cookie", cur).putBoolean("ex_kg", false);
                     String nick = cp.getString("kugouNickname", "");
                     String av = cp.getString("kugouAvatar", "");
                     if (nick != null && nick.length() > 0) ed.putString("kg_nick", nick);
                     if (av != null && av.length() > 0) ed.putString("kg_avatar", av);
+                    String df = KugouSessionKeeper.cookieValue(cur, "dfid");
+                    if (df.length() == 0) df = cp.getString("kugouDfid", "");
+                    if (df != null && df.length() > 0) ed.putString("kg_dfid", df);
                     ed.apply();
-                } else if (saved != null && saved.trim().length() > 0 && !v.getBoolean("ex_kg", false)) {
+                } else if (!exKg && KugouSessionKeeper.hasRealKugouCookie(saved)) {
                     SharedPreferences.Editor ed = cp.edit().putString("kugouCookie", saved);
                     if (cp.getString("kugouNickname", "").length() == 0) {
                         String nick = v.getString("kg_nick", "");
@@ -244,9 +248,18 @@ public final class LoginVault {
                         String av = v.getString("kg_avatar", "");
                         if (av != null && av.length() > 0) ed.putString("kugouAvatar", av);
                     }
-                    ed.commit();
+                    String savedDf = v.getString("kg_dfid", "");
+                    String df = KugouSessionKeeper.cookieValue(saved, "dfid");
+                    if (df.length() > 0) ed.putString("kugouDfid", df);
+                    else if (savedDf != null && savedDf.length() > 0) ed.putString("kugouDfid", savedDf);
+                    ed.apply();
+                    try {
+                        java.lang.reflect.Field lf = appObj.getClass().getField("L");
+                        if (lf.getType() == String.class) lf.set(appObj, saved);
+                    } catch (Throwable ignoredField) {}
                 }
             } catch (Throwable ignored) {}
+            try { KugouSessionKeeper.onAppCreate(appObj); } catch (Throwable ignored) {}
         } catch (Throwable ignored) {}
     }
 
@@ -257,6 +270,7 @@ public final class LoginVault {
             if (ctx == null) return;
             doCapture(ctx, platform);
             if ("kugou".equals(platform)) {
+                try { KugouSessionKeeper.onCookieChanged(ctx); } catch (Throwable ignored) {}
                 exec().execute(new Runnable() {
                     @Override
                     public void run() {
@@ -290,15 +304,18 @@ public final class LoginVault {
             if ("kugou".equals(platform)) {
                 SharedPreferences cp = cloud(ctx);
                 String cur = cp.getString("kugouCookie", "");
-                if (cur != null && cur.trim().length() > 0) {
+                if (KugouSessionKeeper.hasRealKugouCookie(cur) && !v.getBoolean("ex_kg", false)) {
                     SharedPreferences.Editor ed = v.edit().putString("kg_cookie", cur).putBoolean("ex_kg", false);
                     String nick = cp.getString("kugouNickname", "");
                     String av = cp.getString("kugouAvatar", "");
                     if (nick != null && nick.length() > 0) ed.putString("kg_nick", nick);
                     if (av != null && av.length() > 0) ed.putString("kg_avatar", av);
-                    ed.commit();
+                    String df = KugouSessionKeeper.cookieValue(cur, "dfid");
+                    if (df.length() == 0) df = cp.getString("kugouDfid", "");
+                    if (df != null && df.length() > 0) ed.putString("kg_dfid", df);
+                    ed.apply();
                 } else if (System.currentTimeMillis() < sUntilKg) {
-                    v.edit().remove("kg_cookie").putBoolean("ex_kg", true).commit();
+                    v.edit().remove("kg_cookie").remove("kg_dfid").putBoolean("ex_kg", true).apply();
                 }
                 return;
             }
@@ -314,14 +331,14 @@ public final class LoginVault {
                     String uin = cloud(ctx).getString("qqUin", "");
                     if (uin != null && uin.length() > 0) ed.putString("qq_uin", uin);
                 }
-                ed.commit();
+                ed.apply();
             } else {
                 boolean inWindow = "qq".equals(platform)
                         ? (System.currentTimeMillis() < sUntilQq)
                         : (System.currentTimeMillis() < sUntilNe);
                 if (inWindow) {
                     v.edit().remove("qq".equals(platform) ? "qq_json" : "ne_json")
-                            .putBoolean("qq".equals(platform) ? "ex_qq" : "ex_ne", true).commit();
+                            .putBoolean("qq".equals(platform) ? "ex_qq" : "ex_ne", true).apply();
                 }
             }
         } catch (Throwable ignored) {}

@@ -162,6 +162,7 @@ public final class SfxSettingsPage {
     }
 
     private static void renderRows(final Object composer, final Object dx1Obj) throws Exception {
+        // 1. Ambient sound entry row (native click row h21.d), opens the warm native bottom panel.
         CRef.group(composer, 0x5a11010, new CRef.Body() {
             public void run() throws Throwable {
                 if (sAmbTickState == null) {
@@ -192,6 +193,7 @@ public final class SfxSettingsPage {
             }
         });
 
+        // 2. Host-native sound toggles sharing Ldx1 state + Leo callbacks.
         renderToggle(composer, dx1Obj, "fade", "音频淡入淡出", "播放与暂停时平滑调整音量", "g", 11, 0x5a11011, false);
         renderToggle(composer, dx1Obj, "loud", "歌曲响度统一", "自动平衡不同歌曲的响度，避免切歌时音量忽大忽小", "i", 0, 0x5a11012, false);
         renderToggle(composer, dx1Obj, "clip", "防爆音削波保护", "平滑抑制高响度音轨的真峰值削波与爆音", "k", 1, 0x5a11013, false);

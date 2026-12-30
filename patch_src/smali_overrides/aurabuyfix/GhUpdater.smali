@@ -2498,7 +2498,7 @@
     goto :goto_0
 
     :cond_0
-    const-string v0, "V4.1.0-qq"
+    const-string v0, "V4.2.0-qq"
 
     :goto_0
     if-eqz p0, :cond_1

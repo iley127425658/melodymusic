@@ -24,6 +24,7 @@
 
     .line 165
     invoke-direct {p0, p1}, Landroid/widget/ScrollView;-><init>(Landroid/content/Context;)V
+    invoke-static/range {p0 .. p0}, Laurabuyfix/UiTextScale;->watch(Ljava/lang/Object;)V
 
     iput p2, p0, Laurabuyfix/NativeUi$MaxHScrollView;->mMaxH:I
 

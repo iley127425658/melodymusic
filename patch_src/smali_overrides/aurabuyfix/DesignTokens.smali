@@ -579,54 +579,9 @@
 .end method
 
 .method public static animationsEnabled(Landroid/content/Context;)Z
-    .locals 4
-
-    const/4 v0, 0x1
-
-    .line 453
-    :try_start_0
-    invoke-static {}, Landroid/animation/ValueAnimator;->areAnimatorsEnabled()Z
-
-    move-result v1
-
-    const/4 v2, 0x0
-
-    if-nez v1, :cond_0
-
-    return v2
-
-    :cond_0
-    if-eqz p0, :cond_2
-
-    .line 455
-    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
-
-    move-result-object p0
-
-    const-string v1, "animator_duration_scale"
-
-    const/high16 v3, 0x3f800000    # 1.0f
-
-    invoke-static {p0, v1, v3}, Landroid/provider/Settings$Global;->getFloat(Landroid/content/ContentResolver;Ljava/lang/String;F)F
-
-    move-result p0
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
-
-    const v1, 0x3c23d70a    # 0.01f
-
-    cmpl-float p0, p0, v1
-
-    if-lez p0, :cond_1
-
-    goto :goto_0
-
-    :cond_1
-    move v0, v2
-
-    :catchall_0
-    :cond_2
-    :goto_0
+    .locals 1
+    invoke-static {p0}, Laurabuyfix/MotionFx;->animationsEnabled(Landroid/content/Context;)Z
+    move-result v0
     return v0
 .end method
 
@@ -2864,7 +2819,7 @@
     return-void
 .end method
 
-.method public static onTheme(Ljava/lang/Object;)V
+.method public static onThemeOrig(Ljava/lang/Object;)V
     .locals 0
 
     if-eqz p0, :cond_0
@@ -3360,19 +3315,7 @@
 
 .method public static press(Landroid/view/View;F)V
     .locals 0
-
-    if-nez p0, :cond_0
-
-    return-void
-
-    .line 468
-    :cond_0
-    new-instance p1, Laurabuyfix/DesignTokens$1;
-
-    invoke-direct {p1}, Laurabuyfix/DesignTokens$1;-><init>()V
-
-    invoke-virtual {p0, p1}, Landroid/view/View;->setOnTouchListener(Landroid/view/View$OnTouchListener;)V
-
+    invoke-static {p0, p1}, Laurabuyfix/MotionFx;->press(Landroid/view/View;F)V
     return-void
 .end method
 
@@ -4905,3 +4848,11 @@
 
     return p0
 .end method
+
+.method public static onTheme(Ljava/lang/Object;)V
+    .locals 0
+    invoke-static {p0}, Laurabuyfix/ThemeFade;->hookTheme(Ljava/lang/Object;)V
+    invoke-static {p0}, Laurabuyfix/DesignTokens;->onThemeOrig(Ljava/lang/Object;)V
+    return-void
+.end method
+

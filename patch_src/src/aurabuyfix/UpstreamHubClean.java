@@ -98,7 +98,6 @@ public final class UpstreamHubClean {
             MemGuardEnsure();
             LoginHealth.startSampling();
             if (mH21C == null) {
-                // Fallback flat rendering if group card method signature not found.
                 renderFlatRows(composer);
                 return;
             }
@@ -138,7 +137,7 @@ public final class UpstreamHubClean {
     }
 
     private static void renderFlatRows(final Object composer) throws Throwable {
-        toggleHub(composer, 0x5b30001, "cut_prefetch_enabled", true, "切歌预热与队列加速", "提前预取下首封面，连续快切时自动丢弃过期任务", null);
+        toggleHub(composer, 0x5b30001, "cut_prefetch_enabled", true, "切歌预热与队列加速", "预取下首音频与封面，连续快切自动丢弃过期任务", null);
         toggleHub(composer, 0x5b30002, "ai_word_lyrics_enabled", false, "逐字歌词", "开启卡拉 OK 式逐字高亮", null);
         toggleHub(composer, 0x5b30003, "intro_wait_dots", false, "前奏等待省略号", "歌曲前奏无人声时在歌词位置显示动态省略号", null);
         toggleHub(composer, 0x5b30004, "kugou_fix_enabled", false, "酷狗链接修复", "增强酷狗概念版歌单链接解析", null);
@@ -173,7 +172,7 @@ public final class UpstreamHubClean {
     }
 
     private static void renderGroupPlayQueue(final Object cc) throws Throwable {
-        toggleHub(cc, 0x5b22101, "cut_prefetch_enabled", true, "切歌预热与队列加速", "预取下首封面，连续快切自动丢弃过期任务", null);
+        toggleHub(cc, 0x5b22101, "cut_prefetch_enabled", true, "切歌预热与队列加速", "预取下首音频与封面，连续快切自动丢弃过期任务", null);
         toggleModSwitch(cc, 0x5b22102, "auto_resume_on_start", "启动自动续播", "非手动暂停的情况下，下次打开自动恢复播放与进度");
     }
 
@@ -199,11 +198,28 @@ public final class UpstreamHubClean {
     private static void renderGroupVisual(Object cc) throws Throwable {
         toggleHub(cc, 0x5b22401, "high_refresh_rate_enabled", false, "强制高刷新率", "开启后列表与动画更流畅（切换后重进设置生效）", "UpstreamHub$6");
         toggleHub(cc, 0x5b22402, "seamless_dim_fix", true, "一镜压暗平滑过渡", "背景压暗随展开进度平滑渐显，关闭则恢复线性过渡", null);
+        toggleHub(cc, 0x5b22403, "bg_power_adapt_enabled", true, "后台功耗与内存自适应", "切到后台或锁屏时暂停动态封面与陀螺仪采样，智能收拢封面缓存", null);
     }
 
     private static void renderGroupMix(Object cc) throws Throwable {
         toggleHub(cc, 0x5b22501, "auramix_v3_enabled", true, "智能混音增强算法", "114 BPM 节拍先验、增益软膝与尾窗网格对齐", null);
         toggleHub(cc, 0x5b22502, "auramix_v3_gain", true, "混音响度平滑保护", "限制补偿增益上限并平滑音量微调", null);
+        toggleHub(cc, 0x5b22503, "mix_xfade_enabled", true, "自然交叉淡化增强", "等功率曲线融合与 BPM 自适应混音，差异大时平滑退化", null);
+        choiceRow(cc, 0x5b22504, "mix_xfade_duration", 1, "混音过渡时长",
+                new String[]{"短", "标准", "长"}, new String[]{"短", "标准", "长"});
+        choiceRow(cc, 0x5b22505, "mix_xfade_strength", 0, "混音淡化强度",
+                new String[]{"柔和", "鲜明"}, new String[]{"柔和", "鲜明"});
+    }
+
+    private static void choiceRow(final Object composer, final int key, final String prefKey, final int defIdx,
+                                  final String title, final String[] options, final String[] labels) throws Throwable {
+        int cur = HubEnv.prefInt(prefKey, defIdx);
+        if (cur < 0 || cur >= options.length) cur = defIdx;
+        AuraPanelUi.addChoice(composer, key, title, labels, cur, new AuraPanelUi.ChoiceCb() {
+            @Override public void onChoice(int index) {
+                try { HubEnv.putInt(prefKey, index); } catch (Throwable ignored) {}
+            }
+        });
     }
 
     private static void toggleHub(final Object composer, final int key, final String prefKey, final boolean defVal,
@@ -313,16 +329,20 @@ public final class UpstreamHubClean {
                     if (composer != null) {
                         try { body.run(composer); } catch (Throwable ignored) {}
                     }
-                    return CRef.unit();
+                    return safeUnit();
                 }
                 if ("equals".equals(mn)) return Boolean.valueOf(proxy == (args != null && args.length > 0 ? args[0] : null));
                 if ("hashCode".equals(mn)) return Integer.valueOf(System.identityHashCode(proxy));
                 if ("toString".equals(mn)) return "UpstreamHubCleanGroupLambda";
-                return CRef.unit();
+                return safeUnit();
             }
         };
         Object proxy = Proxy.newProxyInstance(clsCd2.getClassLoader(), new Class<?>[]{clsCd2}, h);
         return cJ21.newInstance(Integer.valueOf(key), Boolean.TRUE, proxy);
+    }
+
+    private static Object safeUnit() {
+        try { return CRef.unit(); } catch (Throwable t) { return null; }
     }
 
     private static Object findComposer(Object[] args) {

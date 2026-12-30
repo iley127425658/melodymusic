@@ -1,15 +1,5 @@
 package aurabuyfix;
-
-/**
- * Suppresses ArtFx.staggerRow only for heartbeat tab row composition.
- *
- * Heartbeat rows share tk3.p with other lists. ArtFx.staggerRow keys its global
- * FadeEnt map by song object and assigns alpha=0 + delay by composition arrival
- * order. On heartbeat (rp -> hu0(3) -> tk3.p), songs already present in sRowEnts
- * appear instantly at alpha=1 while new songs start at alpha=0 with 0..715ms delay
- * and slide offset, producing bottom-rows-first out-of-order ghost fading after
- * the loading skeleton disappears.
- */
+/* loaded from: D:\melody_final_work\b6_work\hbrfx_w\h.dex */
 public final class HbRowFx {
     private static final ThreadLocal<int[]> DEPTH = new ThreadLocal<>();
 
@@ -17,23 +7,25 @@ public final class HbRowFx {
     }
 
     public static void enter() {
-        int[] d = DEPTH.get();
-        if (d == null) {
-            d = new int[1];
-            DEPTH.set(d);
+        ThreadLocal<int[]> threadLocal = DEPTH;
+        int[] iArr = threadLocal.get();
+        if (iArr == null) {
+            iArr = new int[1];
+            threadLocal.set(iArr);
         }
-        d[0]++;
+        iArr[0] = iArr[0] + 1;
     }
 
     public static void exit() {
-        int[] d = DEPTH.get();
-        if (d != null && d[0] > 0) {
-            d[0]--;
+        int i;
+        int[] iArr = DEPTH.get();
+        if (iArr != null && (i = iArr[0]) > 0) {
+            iArr[0] = i - 1;
         }
     }
 
     public static boolean suppressing() {
-        int[] d = DEPTH.get();
-        return d != null && d[0] > 0;
+        int[] iArr = DEPTH.get();
+        return iArr != null && iArr[0] > 0;
     }
 }

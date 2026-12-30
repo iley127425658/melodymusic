@@ -3,12 +3,12 @@
 .source "UpstreamHubClean.java"
 
 # interfaces
-.implements Laurabuyfix/UpstreamHubClean$Writer;
+.implements Laurabuyfix/AuraPanelUi$ChoiceCb;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Laurabuyfix/UpstreamHubClean;->toggleHub(Ljava/lang/Object;ILjava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    value = Laurabuyfix/UpstreamHubClean;->choiceRow(Ljava/lang/Object;ILjava/lang/String;ILjava/lang/String;[Ljava/lang/String;[Ljava/lang/String;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,13 +18,11 @@
 
 
 # instance fields
-.field final synthetic val$innerRunnable:Ljava/lang/String;
-
 .field final synthetic val$prefKey:Ljava/lang/String;
 
 
 # direct methods
-.method constructor <init>(Ljava/lang/String;Ljava/lang/String;)V
+.method constructor <init>(Ljava/lang/String;)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -32,10 +30,8 @@
         }
     .end annotation
 
-    .line 211
+    .line 218
     iput-object p1, p0, Laurabuyfix/UpstreamHubClean$10;->val$prefKey:Ljava/lang/String;
-
-    iput-object p2, p0, Laurabuyfix/UpstreamHubClean$10;->val$innerRunnable:Ljava/lang/String;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -44,84 +40,17 @@
 
 
 # virtual methods
-.method public write(Z)V
-    .locals 3
-    .annotation system Ldalvik/annotation/Throws;
-        value = {
-            Ljava/lang/Throwable;
-        }
-    .end annotation
+.method public onChoice(I)V
+    .locals 1
 
-    const-string v0, "aurabuyfix."
-
-    .line 213
-    iget-object v1, p0, Laurabuyfix/UpstreamHubClean$10;->val$prefKey:Ljava/lang/String;
-
-    invoke-static {v1, p1}, Laurabuyfix/HubEnv;->putBool(Ljava/lang/String;Z)V
-
-    .line 214
-    const-string v1, "ambient_master_switch"
-
-    iget-object v2, p0, Laurabuyfix/UpstreamHubClean$10;->val$prefKey:Ljava/lang/String;
-
-    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    if-eqz v1, :cond_0
-
-    invoke-static {p1}, Laurabuyfix/AmbientSynth;->setEnabled(Z)V
-
-    .line 215
-    :cond_0
-    const-string v1, "listenbrainz_enabled_mirror"
-
-    iget-object v2, p0, Laurabuyfix/UpstreamHubClean$10;->val$prefKey:Ljava/lang/String;
-
-    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    if-eqz v1, :cond_1
-
-    invoke-static {p1}, Laurabuyfix/ListenBrainzHub;->setEnabled(Z)V
-
-    .line 216
-    :cond_1
-    iget-object p1, p0, Laurabuyfix/UpstreamHubClean$10;->val$innerRunnable:Ljava/lang/String;
-
-    if-eqz p1, :cond_2
-
-    .line 218
+    .line 220
     :try_start_0
-    new-instance p1, Ljava/lang/StringBuilder;
+    iget-object v0, p0, Laurabuyfix/UpstreamHubClean$10;->val$prefKey:Ljava/lang/String;
 
-    invoke-direct {p1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    iget-object v0, p0, Laurabuyfix/UpstreamHubClean$10;->val$innerRunnable:Ljava/lang/String;
-
-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    invoke-static {p1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Ljava/lang/Class;->newInstance()Ljava/lang/Object;
-
-    move-result-object p1
-
-    .line 219
-    check-cast p1, Ljava/lang/Runnable;
-
-    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
+    invoke-static {v0, p1}, Laurabuyfix/HubEnv;->putInt(Ljava/lang/String;I)V
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     :catchall_0
-    :cond_2
     return-void
 .end method

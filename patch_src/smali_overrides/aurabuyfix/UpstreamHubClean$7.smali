@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 183
+    .line 182
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -36,7 +36,7 @@
 
     const/4 v1, 0x0
 
-    .line 184
+    .line 183
     invoke-static {v0, v1}, Laurabuyfix/AmbientSheet;->showDialog(Ljava/lang/Runnable;Z)V
 
     return-void

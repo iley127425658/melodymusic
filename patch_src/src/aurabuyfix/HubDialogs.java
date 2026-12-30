@@ -739,3 +739,4 @@ public final class HubDialogs {
         } catch (Throwable t) { showInfoDialog("曲库快照", info); }
     }
 }
+

@@ -3,12 +3,12 @@
 .source "UpstreamHubClean.java"
 
 # interfaces
-.implements Laurabuyfix/UpstreamHubClean$Writer;
+.implements Laurabuyfix/UpstreamHubClean$ValReader;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Laurabuyfix/UpstreamHubClean;->toggleModSwitch(Ljava/lang/Object;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    value = Laurabuyfix/UpstreamHubClean;->toggleHub(Ljava/lang/Object;ILjava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 238
+    .line 239
     iput-object p1, p0, Laurabuyfix/UpstreamHubClean$12;->val$prefKey:Ljava/lang/String;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -40,18 +40,13 @@
 
 
 # virtual methods
-.method public write(Z)V
+.method public read(Z)Z
     .locals 2
-    .annotation system Ldalvik/annotation/Throws;
-        value = {
-            Ljava/lang/Throwable;
-        }
-    .end annotation
 
-    .line 240
-    iget-object v0, p0, Laurabuyfix/UpstreamHubClean$12;->val$prefKey:Ljava/lang/String;
+    .line 241
+    const-string v0, "listenbrainz_enabled_mirror"
 
-    const-string v1, "auto_resume_on_start"
+    iget-object v1, p0, Laurabuyfix/UpstreamHubClean$12;->val$prefKey:Ljava/lang/String;
 
     invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -59,15 +54,17 @@
 
     if-eqz v0, :cond_0
 
-    invoke-static {p1}, Laurabuyfix/ModSwitches;->setAutoResume(Z)V
+    invoke-static {}, Laurabuyfix/ListenBrainzHub;->enabled()Z
 
-    goto :goto_0
+    move-result p1
 
-    .line 241
+    return p1
+
+    .line 242
     :cond_0
-    iget-object v0, p0, Laurabuyfix/UpstreamHubClean$12;->val$prefKey:Ljava/lang/String;
+    const-string v0, "ambient_master_switch"
 
-    const-string v1, "hide_home_card"
+    iget-object v1, p0, Laurabuyfix/UpstreamHubClean$12;->val$prefKey:Ljava/lang/String;
 
     invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -75,9 +72,19 @@
 
     if-eqz v0, :cond_1
 
-    invoke-static {p1}, Laurabuyfix/ModSwitches;->setHideHomeCard(Z)V
+    invoke-static {}, Laurabuyfix/AmbientSynth;->isEnabled()Z
 
+    move-result p1
+
+    return p1
+
+    .line 243
     :cond_1
-    :goto_0
-    return-void
+    iget-object v0, p0, Laurabuyfix/UpstreamHubClean$12;->val$prefKey:Ljava/lang/String;
+
+    invoke-static {v0, p1}, Laurabuyfix/HubEnv;->prefBool(Ljava/lang/String;Z)Z
+
+    move-result p1
+
+    return p1
 .end method

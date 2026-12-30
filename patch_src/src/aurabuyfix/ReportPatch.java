@@ -171,6 +171,18 @@ public final class ReportPatch implements ViewTreeObserver.OnPreDrawListener {
             applyFooterAndStats(ctrl);
             applyTabBlur(ctrl);
             ensureExportButton(ctrl);
+            Object cObj = getFieldQuiet(ctrl, "content");
+            View rObj = getFieldQuiet(ctrl, "root") instanceof View ? (View) getFieldQuiet(ctrl, "root") : null;
+            if (cObj instanceof ViewGroup) {
+                Object rmObj = getFieldQuiet(ctrl, "rangeMode");
+                int curM = rmObj instanceof Number ? ((Number) rmObj).intValue() : currentMode(ctrl);
+                Object dkO = getFieldQuiet(ctrl, "dark");
+                int mainNow = mainForMode(curM, dkO instanceof Boolean && (Boolean) dkO);
+                applyExtraStatsUI(ctrl, (ViewGroup) cObj, curM, mainNow);
+                ReportChartTap.attach(ctrl, rObj instanceof ViewGroup ? (ViewGroup) rObj : (ViewGroup) cObj, (ViewGroup) cObj);
+                ReportRowNav.attach((ViewGroup) cObj, ctrl);
+                ShareCardBuilder.attachButtons(ctrl, (ViewGroup) cObj, mainNow);
+            }
         } catch (Throwable t) {
             logErr(t);
         }
@@ -204,14 +216,23 @@ public final class ReportPatch implements ViewTreeObserver.OnPreDrawListener {
         return 0x55000000 | (sCurrentAccent & 0x00FFFFFF);
     }
 
-    private static int mainForMode(int mode) {
+    public static int mainForMode(int mode, boolean dark) {
+        if (dark) {
+            if (mode == 2) return 0xFF3D6DB8;
+            if (mode == 3) return 0xFF9A4E4B;
+            return 0xFF8B74C9;
+        }
         if (mode == 1) return AMBER;
         if (mode == 2) return GREEN;
         return BRICK;
     }
 
+    private static int mainForMode(int mode) {
+        return mainForMode(mode, false);
+    }
+
     private static boolean isAnyMainColor(int c) {
-        return c == AMBER || c == GREEN || c == BRICK;
+        return c == AMBER || c == GREEN || c == BRICK || c == 0xFF8B74C9 || c == 0xFF3D6DB8 || c == 0xFF9A4E4B;
     }
 
     private static int blendColor(int c1, int c2, float t) {
@@ -235,9 +256,12 @@ public final class ReportPatch implements ViewTreeObserver.OnPreDrawListener {
             float[] tDark = new float[]{0f, 0.14f, 0.28f, 0.42f, 0.56f, 0.70f};
             int[] stepsLight = new int[6];
             int[] stepsDark = new int[6];
+            boolean darkBg = false;
+            try { Object dk = getFieldQuiet(ctrl, "dark"); darkBg = dk instanceof Boolean && ((Boolean) dk).booleanValue(); } catch (Throwable ignored) {}
             for (int i = 0; i < 6; i++) {
                 stepsLight[i] = blendColor(main, 0xFFFFFFFF, tLight[i]);
-                stepsDark[i] = blendColor(main, 0xFFFFFFFF, tDark[i]);
+                stepsDark[i] = darkBg ? blendColor(main, 0xFF1E1E26, 0.06f + i * 0.16f)
+                        : blendColor(main, 0xFFFFFFFF, tDark[i]);
             }
             boolean changed = writeIntArrayIfDiff(sPiePalLight, stepsLight)
                     | writeIntArrayIfDiff(sPiePalDark, stepsDark);
@@ -305,6 +329,7 @@ public final class ReportPatch implements ViewTreeObserver.OnPreDrawListener {
             if (v.getVisibility() == View.VISIBLE) charts.add(v);
             return;
         }
+        if (v.getTag(TAG_STAT_EXTRA) != null) return;
         if (v instanceof TextView) {
             if (!tabSet.contains(v) && v.getVisibility() == View.VISIBLE) {
                 TextView tv = (TextView) v;
@@ -358,14 +383,17 @@ public final class ReportPatch implements ViewTreeObserver.OnPreDrawListener {
             View v = nv.get(i);
             long delay = Math.min(i * 65L, 520L);
             v.animate().cancel();
-            v.setAlpha(0f);
-            v.setTranslationY(22f * density);
-            v.animate().alpha(1f).translationY(0f)
-                    .setStartDelay(delay).setDuration(420L).setInterpolator(interp);
+            v.setAlpha(1f);
+            v.setTranslationY(0f);
+            NumberFlip.flip(v, delay, 460L, gen);
         }
+        // 图表错峰延迟（首个 170ms 基准 + 每项 150ms 间隔）保留给非覆盖层图表（如词云）做级联进入
+        int nonOvIdx = 0;
         for (int j = 0; j < cv.size(); j++) {
             View v = cv.get(j);
-            long delay = 170L + j * 150L;
+            if (isOverlayManagedChart(v)) continue;
+            long delay = 170L + nonOvIdx * 150L;
+            nonOvIdx++;
             v.animate().cancel();
             v.setAlpha(0f);
             v.setTranslationY(28f * density);
@@ -386,7 +414,7 @@ public final class ReportPatch implements ViewTreeObserver.OnPreDrawListener {
                         }
                     }
                     for (View v : cv) {
-                        if (v.getParent() != null) {
+                        if (v.getParent() != null && !isOverlayManagedChart(v)) {
                             v.setAlpha(1f);
                             v.setTranslationY(0f);
                         }
@@ -400,7 +428,9 @@ public final class ReportPatch implements ViewTreeObserver.OnPreDrawListener {
     private static void applySkinAndMotion(Object ctrl) {
         try {
             int mode = currentMode(ctrl);
-            int main = mainForMode(mode);
+            Object dkObj = getFieldQuiet(ctrl, "dark");
+            boolean dkNow = dkObj instanceof Boolean && ((Boolean) dkObj).booleanValue();
+            int main = mainForMode(mode, dkNow);
             sCurrentAccent = main;
             updatePiePalette(mode, main, ctrl);
 
@@ -481,10 +511,11 @@ public final class ReportPatch implements ViewTreeObserver.OnPreDrawListener {
                         ArrayList<View> cs = new ArrayList<View>();
                         collectSkinViews(root, main, origAccentOf(ctrlRef), ts,
                                 getFieldQuiet(ctrlRef, "summaryTv"), ns, cs);
+                        View barV = null;
+                        View pieV = null;
                         try {
                             Object rvO = getFieldQuiet(ctrlRef, "rhythmView");
-                            View barV = (rvO instanceof View) ? (View) rvO : null;
-                            View pieV = null;
+                            barV = (rvO instanceof View) ? (View) rvO : null;
                             Object gcO = getFieldQuiet(ctrlRef, "genreCardBox");
                             if (gcO instanceof ViewGroup) {
                                 pieV = findViewByClassName((ViewGroup) gcO, "aurabuyfix.ReportUi$GenrePieView");
@@ -494,6 +525,9 @@ public final class ReportPatch implements ViewTreeObserver.OnPreDrawListener {
                             if (subO instanceof TextView) subTv = (TextView) subO;
                             ChartRoll.rollAll(barV, pieV, subTv);
                         } catch (Throwable ignored) {}
+                        Object dkO2 = getFieldQuiet(ctrlRef, "dark");
+                        boolean darkNow = dkO2 instanceof Boolean && (Boolean) dkO2;
+                        applyChartOverlays(ctrlRef, mode, main, darkNow, barV, pieV, gen);
                         playStagger(ns, cs, root, ssOf(ctrlRef), gen);
                     } catch (Throwable t) {
                         logErr(t);
@@ -895,7 +929,7 @@ public final class ReportPatch implements ViewTreeObserver.OnPreDrawListener {
             final View btnRef = glass;
             View.OnClickListener click = new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    ReportPoster.export(ctrl, btnRef);
+                    openFullPoster(ctrl, btnRef);
                 }
             };
             glass.setOnClickListener(click);
@@ -1005,5 +1039,228 @@ public final class ReportPatch implements ViewTreeObserver.OnPreDrawListener {
             StartupGuard.logHookError(t);
         } catch (Throwable ignored) {
         }
+    }
+
+    private static final int TAG_STAT_EXTRA = 0x5A5A32E1;
+    private static final int TAG_DAILY_TV = 0x5A5A32E2;
+    private static final int TAG_DISCOVER_CARD = 0x5A5A32E3;
+    private static final int TAG_OVERLAY_PIE = 0x5A5A32E4;
+    private static final int TAG_OVERLAY_BAR = 0x5A5A32E5;
+
+    private static boolean isOverlayManagedChart(View v) {
+        if (v == null) return false;
+        String cls = v.getClass().getName();
+        return "aurabuyfix.ReportUi$GenrePieView".equals(cls) || "aurabuyfix.ReportUi$RhythmChartView".equals(cls);
+    }
+
+    private static void openFullPoster(Object ctrl, View btn) {
+        try {
+            Class<?> ap = Class.forName("aurabuyfix.AuraPoster");
+            Method m = ap.getMethod("export", Object.class, View.class);
+            m.invoke(null, ctrl, btn);
+        } catch (Throwable t) {
+            try { ReportPoster.export(ctrl, btn); } catch (Throwable e) { logErr(e); }
+        }
+    }
+
+    private static void applyChartOverlays(Object ctrl, int mode, int main, boolean dark, View barV, View pieV, int gen) {
+        try {
+            int accent = main;
+            float[] ts = {0f, 0.16f, 0.32f, 0.48f, 0.64f, 0.80f};
+            int[] pal = new int[6];
+            for (int i = 0; i < 6; i++) pal[i] = blendColor(main, dark ? 0xFF22222B : 0xFFFFFFFF, ts[i]);
+            int hole = 0xFFFFFFFF;
+            try { hole = DesignTokens.cardBgForContext(pieV != null ? pieV.getContext() : (barV != null ? barV.getContext() : null)); }
+            catch (Throwable ignored) { hole = dark ? 0xFF1E1E26 : 0xFFFFFFFF; }
+
+            if (pieV instanceof ViewGroup) {
+                // rare
+            }
+            if (pieV != null && pieV.getParent() instanceof ViewGroup) {
+                ViewGroup p = (ViewGroup) pieV.getParent();
+                // ChartOverlay 嵌在原位包裹容器内；整卡根到覆盖层走查时 playStagger 不会改原 View alpha
+                NumberFlip.ChartOverlay ov = NumberFlip.installOverlay(ctrl, p, pieV, true, pal, accent, hole, dark, 80L, 950L);
+                if (ov != null) pieV.setTag(TAG_OVERLAY_PIE, ov);
+            }
+            if (barV != null && barV.getParent() instanceof ViewGroup) {
+                ViewGroup p = (ViewGroup) barV.getParent();
+                NumberFlip.ChartOverlay ov = NumberFlip.installOverlay(ctrl, p, barV, false, pal, accent, hole, dark, 220L, 1050L);
+                if (ov != null) barV.setTag(TAG_OVERLAY_BAR, ov);
+            }
+            if (pieV != null && pieV.getTag(TAG_OVERLAY_PIE) != null || barV != null && barV.getTag(TAG_OVERLAY_BAR) != null) {
+                ReportChartTap.attach(ctrl, pieV != null ? findTopGroup(pieV) : null, pieV != null ? findTopGroup(pieV) : null);
+            }
+        } catch (Throwable t) {
+            logErr(t);
+        }
+    }
+
+    private static ViewGroup findTopGroup(View v) {
+        View cur = v;
+        ViewGroup last = cur.getParent() instanceof ViewGroup ? (ViewGroup) cur.getParent() : null;
+        while (cur.getParent() instanceof ViewGroup) {
+            ViewGroup p = (ViewGroup) cur.getParent();
+            if (p.getChildCount() <= 12) last = p;
+            cur = p;
+        }
+        return last;
+    }
+
+    private static void applyExtraStatsUI(final Object ctrl, final ViewGroup content, final int mode, final int main) {
+        try {
+            ListenStatEngine.StatExtra ex = ListenStatEngine.extraOf(ctrl);
+            if (ex == null) return;
+            Object dkO = getFieldQuiet(ctrl, "dark");
+            final boolean dark = dkO instanceof Boolean && (Boolean) dkO;
+
+            // b4r4: do not scatter loose TextViews into random containers; keep metrics inside one native-style card.
+            View strayDaily = findTagged(content, TAG_DAILY_TV);
+            if (strayDaily != null && strayDaily.getParent() instanceof ViewGroup) {
+                ((ViewGroup) strayDaily.getParent()).removeView(strayDaily);
+            }
+
+            View cardV = findTagged(content, TAG_DISCOVER_CARD);
+            ViewGroup card;
+            if (cardV instanceof ViewGroup) {
+                card = (ViewGroup) cardV;
+            } else {
+                card = new LinearLayout(content.getContext());
+                ((LinearLayout) card).setOrientation(LinearLayout.VERTICAL);
+                card.setTag(TAG_STAT_EXTRA, Boolean.TRUE);
+                card.setTag(TAG_DISCOVER_CARD, Boolean.TRUE);
+                TextView line1 = new TextView(content.getContext());
+                line1.setTag(TAG_STAT_EXTRA, Boolean.TRUE);
+                line1.setTag(0x5A5A32E6, Boolean.TRUE);
+                TextView line2 = new TextView(content.getContext());
+                line2.setTag(TAG_STAT_EXTRA, Boolean.TRUE);
+                line2.setTag(0x5A5A32E7, Boolean.TRUE);
+                card.addView(line1);
+                LinearLayout.LayoutParams l2lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                l2lp.topMargin = dp(content.getContext(), 6f);
+                card.addView(line2, l2lp);
+            }
+
+            // Native card background color from controller.cardBg when available; fully opaque.
+            int cardBgColor = dark ? 0xFF1C1C1E : 0xFFFFFFFF;
+            try {
+                Object cbO = getFieldQuiet(ctrl, "cardBg");
+                if (cbO instanceof Integer) cardBgColor = (Integer) cbO;
+            } catch (Throwable ignored) {}
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(cardBgColor);
+            bg.setCornerRadius(dp(content.getContext(), 16f));
+            card.setBackground(bg);
+            card.setPadding(dp(content.getContext(), 16f), dp(content.getContext(), 13f),
+                    dp(content.getContext(), 16f), dp(content.getContext(), 13f));
+
+            // Position: right below summaryTv block (or before artistsCardBox fallback), aligned to artistsCardBox margins.
+            int targetIndex = -1;
+            View summaryV = getFieldQuiet(ctrl, "summaryTv") instanceof View ? (View) getFieldQuiet(ctrl, "summaryTv") : null;
+            if (summaryV != null) {
+                View cur = summaryV;
+                while (cur != null && cur.getParent() != content) cur = cur.getParent() instanceof View ? (View) cur.getParent() : null;
+                if (cur != null && cur.getParent() == content) targetIndex = content.indexOfChild(cur) + 1;
+            }
+            if (targetIndex < 0) {
+                Object ab = getFieldQuiet(ctrl, "artistsCardBox");
+                if (ab instanceof View && ((View) ab).getParent() == content) targetIndex = content.indexOfChild((View) ab);
+            }
+            if (targetIndex < 0) targetIndex = content.getChildCount();
+            targetIndex = Math.max(0, Math.min(targetIndex, content.getChildCount()));
+
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            Object ab2 = getFieldQuiet(ctrl, "artistsCardBox");
+            if (ab2 instanceof View && ((View) ab2).getParent() == content && ((View) ab2).getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) ((View) ab2).getLayoutParams();
+                clp.leftMargin = mlp.leftMargin;
+                clp.rightMargin = mlp.rightMargin;
+            }
+            clp.topMargin = dp(content.getContext(), 4f);
+            clp.bottomMargin = dp(content.getContext(), 12f);
+
+            int curIdx = card.getParent() == content ? content.indexOfChild(card) : -1;
+            if (card.getParent() == null) {
+                content.addView(card, targetIndex, clp);
+            } else if (curIdx >= 0 && curIdx != targetIndex && card.getParent() instanceof ViewGroup) {
+                ViewGroup pg = (ViewGroup) card.getParent();
+                pg.removeView(card);
+                content.addView(card, targetIndex, clp);
+            } else if (card.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams lp0 = (ViewGroup.MarginLayoutParams) card.getLayoutParams();
+                lp0.leftMargin = clp.leftMargin;
+                lp0.rightMargin = clp.rightMargin;
+            }
+
+            View line1 = findTagged((ViewGroup) cardV_safe(card), 0x5A5A32E6);
+            View line2 = findTagged((ViewGroup) cardV_safe(card), 0x5A5A32E7);
+            if (line1 instanceof TextView) {
+                ((TextView) line1).setText("本期新发现  " + ex.newSongs + " 首新歌 · " + ex.newArtists + " 位新歌手");
+                ((TextView) line1).setTextSize(14.5f);
+                ((TextView) line1).setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                ((TextView) line1).setTextColor(dark ? 0xFFF2F2F5 : 0xFF1C1C1E);
+            }
+            if (line2 instanceof TextView) {
+                ((TextView) line2).setText("日均 " + durZhShort(ex.dailyAvg) + "  ·  歌手 " + ex.artistCount + " 位  ·  专辑 " + ex.albumCount + " 张");
+                ((TextView) line2).setTextSize(12.5f);
+                ((TextView) line2).setTypeface(android.graphics.Typeface.DEFAULT);
+                ((TextView) line2).setTextColor(dark ? 0xFF9A9AA2 : 0xFF66666C);
+            }
+        } catch (Throwable t) {
+            logErr(t);
+        }
+    }
+
+    private static View cardV_safe(View v) {
+        return v;
+    }
+
+    private static View findTagged(ViewGroup root, int key) {
+        if (root == null) return null;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View ch = root.getChildAt(i);
+            if (ch == null) continue;
+            if (ch.getTag(key) != null) return ch;
+            if (ch instanceof ViewGroup) {
+                View r = findTagged((ViewGroup) ch, key);
+                if (r != null) return r;
+            }
+        }
+        return null;
+    }
+
+    private static TextView findTextViewContainsLocal(ViewGroup g, String key) {
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View ch = g.getChildAt(i);
+            if (ch instanceof TextView) {
+                CharSequence cs = ((TextView) ch).getText();
+                if (cs != null && cs.toString().contains(key) && cs.length() <= 10) return (TextView) ch;
+            }
+            if (ch instanceof ViewGroup) {
+                TextView r = findTextViewContainsLocal((ViewGroup) ch, key);
+                if (r != null) return r;
+            }
+        }
+        return null;
+    }
+
+    private static TextView findTextViewExactLocal(ViewGroup g, String s) {
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View ch = g.getChildAt(i);
+            if (ch instanceof TextView && s.contentEquals(((TextView) ch).getText())) return (TextView) ch;
+            if (ch instanceof ViewGroup) {
+                TextView r = findTextViewExactLocal((ViewGroup) ch, s);
+                if (r != null) return r;
+            }
+        }
+        return null;
+    }
+
+    private static String durZhShort(long sec) {
+        if (sec <= 0L) return "0 分钟";
+        long h = sec / 3600L, m = (sec % 3600L) / 60L;
+        if (h > 0) return m > 0 ? h + " 小时 " + m + " 分" : h + " 小时";
+        return m > 0 ? m + " 分钟" : Math.max(1L, sec) + " 秒";
     }
 }

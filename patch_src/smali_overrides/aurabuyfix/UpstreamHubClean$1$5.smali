@@ -25,7 +25,7 @@
 .method constructor <init>(Laurabuyfix/UpstreamHubClean$1;)V
     .locals 0
 
-    .line 119
+    .line 118
     iput-object p1, p0, Laurabuyfix/UpstreamHubClean$1$5;->this$0:Laurabuyfix/UpstreamHubClean$1;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
         }
     .end annotation
 
-    .line 120
+    .line 119
     invoke-static {p1}, Laurabuyfix/UpstreamHubClean;->access$500(Ljava/lang/Object;)V
 
     return-void

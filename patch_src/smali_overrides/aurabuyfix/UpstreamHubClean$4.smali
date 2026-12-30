@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 153
+    .line 152
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -34,7 +34,7 @@
 
     const/4 v0, 0x0
 
-    .line 154
+    .line 153
     invoke-static {v0}, Laurabuyfix/LoginGuard;->showPanel(Ljava/lang/Runnable;)V
 
     return-void

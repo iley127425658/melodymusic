@@ -243,7 +243,6 @@ public final class AmbientSheet {
     }
 
     // Dedicated SoundWave waveform icon for 伴听氛围声 (distinct from VolumeUp speaker icon).
-    // Note: __SW_NAME_TOKEN__ and __SW_ENC_TOKEN__ are replaced at build time from host tc6.smali SoundWave block.
     private static Object getAmbientIcon(Object fallback) {
         if (sAmbientIcon != null) return sAmbientIcon;
         if (sAmbientIconTried) return fallback;
@@ -381,6 +380,7 @@ public final class AmbientSheet {
             outer.setBackground(sheetBg);
             outer.setPadding(dp(ctx, 24), dp(ctx, 8), dp(ctx, 24), dp(ctx, 16));
 
+            // Handle bar
             LinearLayout handleWrap = new LinearLayout(ctx);
             handleWrap.setGravity(Gravity.CENTER_HORIZONTAL);
             View handle = new View(ctx);
@@ -390,6 +390,7 @@ public final class AmbientSheet {
             hwLp.setMargins(0, dp(ctx, 2), 0, dp(ctx, 14));
             outer.addView(handleWrap, hwLp);
 
+            // Header: title + close X
             LinearLayout head = new LinearLayout(ctx);
             head.setOrientation(LinearLayout.HORIZONTAL);
             head.setGravity(Gravity.CENTER_VERTICAL);
@@ -413,6 +414,7 @@ public final class AmbientSheet {
             warnTv.setVisibility(View.GONE);
             outer.addView(warnTv);
 
+            // Master switch row (clean native row, no card border)
             LinearLayout swRow = new LinearLayout(ctx);
             swRow.setOrientation(LinearLayout.HORIZONTAL);
             swRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -432,6 +434,7 @@ public final class AmbientSheet {
             div1.setBackgroundColor(cDiv);
             outer.addView(div1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 1)));
 
+            // Scrollable middle content
             DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
             MaxHScrollView sv = new MaxHScrollView(ctx, (int) (dm.heightPixels * 0.56f));
             LinearLayout body = new LinearLayout(ctx);
@@ -452,6 +455,7 @@ public final class AmbientSheet {
                 });
             }
 
+            // Follow playback row
             LinearLayout fRow = new LinearLayout(ctx);
             fRow.setOrientation(LinearLayout.HORIZONTAL);
             fRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -474,6 +478,7 @@ public final class AmbientSheet {
             fRow.addView(fSw);
             body.addView(fRow);
 
+            // Scene presets in screenshot order: 黑胶, 雨夜, 冬日, 深海
             TextView pLabel = makeText(ctx, "场景预设", 14f, cText, true);
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             plp.setMargins(0, dp(ctx, 10), 0, dp(ctx, 10));
@@ -536,6 +541,7 @@ public final class AmbientSheet {
 
             outer.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+            // Bottom finish button
             TextView doneBtn = makeText(ctx, "完成", 15f, cText, true);
             doneBtn.setGravity(Gravity.CENTER);
             doneBtn.setBackground(roundBg(cCard, dp(ctx, 23)));
@@ -576,6 +582,14 @@ public final class AmbientSheet {
             };
 
             dlg.setContentView(outer);
+            dlg.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+                public void onDismiss(android.content.DialogInterface d) {
+                    if (afterChange != null) {
+                        try { afterChange.run(); } catch (Throwable ignored) {}
+                    }
+                }
+            });
+            // Periodic live status refresh while visible
             final Handler hdl = new Handler(Looper.getMainLooper());
             final Runnable tick = new Runnable() {
                 public void run() {

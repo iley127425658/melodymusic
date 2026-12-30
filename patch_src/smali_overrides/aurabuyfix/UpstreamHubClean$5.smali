@@ -21,7 +21,7 @@
 .method constructor <init>()V
     .locals 0
 
-    .line 156
+    .line 155
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -32,7 +32,7 @@
 .method public run()V
     .locals 0
 
-    .line 157
+    .line 156
     invoke-static {}, Laurabuyfix/LoginHealth;->showHealthPanel()V
 
     return-void
