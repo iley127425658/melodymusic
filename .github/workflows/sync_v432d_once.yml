@@ -1,0 +1,27 @@
+name: sync-v432d-once
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync_v432d_once.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: "${{ !startsWith(github.event.head_commit.message, 'chore') && !contains(github.event.head_commit.message, 'deploy') }}"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download payload and verify sha256
+        run: |
+          set -e
+          curl -4 -fsSL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 3 -o payload.zip "https://aka.doubaocdn.com/s/Ze0osRkgI0"
+          echo "02c4eeb39f17af7b61e43246aa70ac2718998608c5a83d90af46c305a0b6e0e2  payload.zip" | sha256sum -c -
+          unzip -q payload.zip -d payload
+          find payload -maxdepth 3 -type f | sort
+      - name: Apply releases, README, source and website
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          python3 payload/apply_once.py
