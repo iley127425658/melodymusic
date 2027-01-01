@@ -37,8 +37,8 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 - 独立版的文件级差异：Manifest 包名、自定义 Provider `authorities` 改为 `com.melodymusic`、`versionName` 改为 `V5.0`、`android:label="Melody Music"`、界面与 smali 中硬编码版本串同步为 `V5.0`。独立版基于同名版构建树临时叠加生成，构建后自动恢复同名版树。
 - 压缩打包差异：`AndroidManifest.xml` 设 `android:extractNativeLibs="true"`，`classes*.dex`、`lib/**/*.so`、`assets/vocalsep/mss-model.tflite` 改为 deflate 压缩存储（安装时由系统解压到应用 lib 目录），功能与版本号不变。
 - V5.0 安装包已重新压缩至 18.34 MiB（19,227,539 字节，原 34.32 MiB），以便通过 jsDelivr CDN（单文件上限 20 MB）分发；SHA256：
-  - 独立版 `MelodyMusicV5.0-coexist.apk`：`55137a87c9102bfa4ea30f43f7e2d21dbe35b214f3c06527ee88e88199d76c8c`
-  - 同名版 `MelodyMusicV5.0-qq.apk`：`fecb9cc5d874330893ee64654d81c7c7b73be1c3598f4c37b4d471c2c2322970`
+  - 独立版 `MelodyMusicV5.0-coexist.apk`：`c380a5525b5a06689d4a961ec5134b82e9e8fccdeccf443ac73b0558826a6699`
+  - 同名版 `MelodyMusicV5.0-qq.apk`：`90ce9b1361b96b1b08a931c316127aa71591654a15626a91ab9b46a9b0af93e7`
 
 ## 应用内检查更新（GitHub Releases 驱动）
 
@@ -46,14 +46,14 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 
 - 默认 GitHub 账号：`OWNER = "iley127425658"`，本仓库为 `iley127425658/melodymusic`（自动发现逻辑对名为 `melodymusic` 的公开仓库优先级最高，也兼容 `OWNER + "/MelodyMusic"` 直接候选）。
 - 通过公开 GitHub REST API 拉取 Releases 列表，忽略 `draft` / `prerelease`，按数值段比较 `versionName`（如 `5.0 > 4.5`）；直接请求失败或遇到 API 频率限制（HTTP 403/429）时自动改走 `https://gh-proxy.com/` 备用通道重试；按当前包名自动匹配附件：同名版选 `-qq.apk`，独立版选 `-coexist.apk`。
-- 通过内置应用下载器 `UpdateDownloader` 下载：优先走 `cdn.jsdelivr.net` 的 `downloads` 分支 CDN 加速直链（`https://cdn.jsdelivr.net/gh/iley127425658/melodymusic@downloads/<文件名>`，安装包已压缩至 18.34 MiB 以满足 jsDelivr 单文件 20 MB 上限），依次回退 `raw.githubusercontent.com` 的 `downloads` 分支、GitHub Release 直链与 `gh-proxy.com` 镜像，并并发测速排序、4 路 HTTP Range 分块并行与断点续传、SHA-256 与文件大小校验、前台通知栏进度（完成后通知点击拉起安装）、设置页下载进度卡片；远端 `update_mirrors.json` 镜像配置也改由 jsDelivr 拉取；失败或超时支持一键「用浏览器打开发布页」兜底，缺少「安装未知应用」权限时跳转系统设置引导，安装通过内置 `UpdateFileProvider` 授权临时读取 APK。
+- 通过内置应用下载器 `UpdateDownloader` 下载：优先走 `cdn.jsdelivr.net` 的 `downloads-v50` 分支 CDN 加速直链（`https://cdn.jsdelivr.net/gh/iley127425658/melodymusic@downloads-v50/<文件名>`，安装包已压缩至 18.34 MiB 以满足 jsDelivr 单文件 20 MB 上限），依次回退 `raw.githubusercontent.com` 的 `downloads` 分支、GitHub Release 直链与 `gh-proxy.com` 镜像，并并发测速排序、4 路 HTTP Range 分块并行与断点续传、SHA-256 与文件大小校验、前台通知栏进度（完成后通知点击拉起安装）、设置页下载进度卡片；远端 `update_mirrors.json` 镜像配置也改由 jsDelivr 拉取；失败或超时支持一键「用浏览器打开发布页」兜底，缺少「安装未知应用」权限时跳转系统设置引导，安装通过内置 `UpdateFileProvider` 授权临时读取 APK。
 - 原生 `f53` 更新检查接口桥接到 GitHub 结果（远端较新时返回 `localVc + 1` 的合成 code 通过原生比较，真机包 `versionCode` 始终不变）。
-- **发布新版时的约定**：新建一个非草稿、非预发布的 Release，Tag 写目标版本号（例如 `V5.0`），同时上传同名版附件 `MelodyMusicV5.0-qq.apk` 与独立版附件 `MelodyMusicV5.0-coexist.apk`（后缀供两端各自稳定选包），并把两个 APK 同步推送到 `downloads` 分支，供应用内更新与官网 jsDelivr CDN 直链下载使用（单文件需小于 20 MB）。
+- **发布新版时的约定**：新建一个非草稿、非预发布的 Release，Tag 写目标版本号（例如 `V5.0`），同时上传同名版附件 `MelodyMusicV5.0-qq.apk` 与独立版附件 `MelodyMusicV5.0-coexist.apk`（后缀供两端各自稳定选包），并把两个 APK 同时推送到 `downloads` 与 `downloads-v50` 分支（`downloads-v50` 固定供本版应用内更新与官网 jsDelivr CDN 直链下载使用，单文件需小于 20 MB；更新该分支后需调用 purge.jsdelivr.net 刷新缓存）。
 
 ## 本版本（V5.0）近期改动摘要
 
 - 应用内检查更新容错：GitHub REST API 请求失败、超时或触发频率限制（HTTP 403/429）时自动切换 `gh-proxy.com` 备用通道重试，不再出现「检查更新没反应 / 更新不出来」。
-- 下载线路提速：APK 重新压缩分发（约 18.3 MB，原 34.3 MB），应用内更新与官网下载优先使用 `cdn.jsdelivr.net` CDN 加速直链（`@downloads` 分支），依次回退 raw 直链、GitHub Release 直链与 `gh-proxy.com` 镜像；远端 `update_mirrors.json` 也改为经 jsDelivr 获取；移除已失效的 ghfast.top / ghproxy.net / mirror.ghproxy.com 镜像配置，避免测速等待与连接失败。
+- 下载线路提速：APK 重新压缩分发（约 18.3 MB，原 34.3 MB），应用内更新与官网下载优先使用 `cdn.jsdelivr.net` CDN 加速直链（`@downloads-v50` 分支，实测约 3 MB/s），依次回退 raw 直链、GitHub Release 直链与 `gh-proxy.com` 镜像；远端 `update_mirrors.json` 也改为经 jsDelivr 获取；移除已失效的 ghfast.top / ghproxy.net / mirror.ghproxy.com 镜像配置，避免测速等待与连接失败。
 - 人声伴奏分离修复：修正总开关开启但强度处于 0.5 中性值导致完全不处理音频的问题（首次启动一次性迁移到有效强度）；并在 `nn5` 音频旁路分支补上人声分离处理调用，使绕行音效路径的曲目也能正常分离。
 - 播放稳定性修复：修正 V4.8 分离处理使用 `ByteBuffer.duplicate()` 导致下游缓冲区位置未消费、每首歌一播就切歌的问题，改为原地处理并保留 position/limit；同时修复 V4.6 启动迁移寄存器错误导致的启动页卡死。
 - 伴听氛围声默认关闭：`AmbientSynth` 增加一次性迁移，老用户升级后默认关闭伴听氛围声（跟随播放偏好保留，需要时可在播放页菜单手动开启）。
