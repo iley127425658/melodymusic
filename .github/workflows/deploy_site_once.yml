@@ -1,0 +1,25 @@
+name: Deploy Website Once
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/deploy_site_once.yml'
+      - 'tools/deploy_site_once.py'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Run website deploy orchestrator from main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --depth 1 --branch main https://x-access-token:${GITHUB_TOKEN}@github.com/iley127425658/melodymusic.git main_src
+          python3 main_src/tools/deploy_site_once.py
