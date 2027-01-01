@@ -24,39 +24,39 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 
 完整的逐项归属、作者与许可证对照见 [`NOTICE.md`](NOTICE.md)。
 
-## 下载与版本（V4.5）
+## 下载与版本（V5.0）
 
-前往仓库右侧 **发布**（标签 `V4.5`）下载（官网：https://iley127425658.github.io/melodymusic/）。Releases 同步保留 `V4.2.1`、`V4.2.2`、`V4.3.1`、`V4.3.2`、`V4.3.5`、`V4.4` 与 `V4.5` 各版本双包：
+前往仓库右侧 **发布**（标签 `V5.0`）下载（官网：https://iley127425658.github.io/melodymusic/）。Releases 同步保留 `V4.2.1`、`V4.2.2`、`V4.3.1`、`V4.3.2`、`V4.3.5`、`V4.4`、`V4.5` 与 `V5.0` 各版本双包（V4.5 之后的人声分离、氛围声与播放修复统一收录于 V5.0）：
 
 | 版本 | 安装包文件名（Release 附件） | 包名 (`applicationId`) | `versionName` | `versionCode` | 应用名（桌面图标） | 用途 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 独立版 | `MelodyMusicV4.5-coexist.apk` | `com.melodymusic` | `V4.5` | `3000212` | `Melody Music` | 独立包名与图标，可与官方App同时安装，数据目录相互独立 |
-| 同名版 | `MelodyMusicV4.5-qq.apk` | `com.tencent.qqmusic` | `V4.5-qq` | `3000212` | `QQ音乐` | 针对**ColorOS系统锁屏歌词**优化 |
+| 独立版 | `MelodyMusicV5.0-coexist.apk` | `com.melodymusic` | `V5.0` | `3000212` | `Melody Music` | 独立包名与图标，可与官方App同时安装，数据目录相互独立 |
+| 同名版 | `MelodyMusicV5.0-qq.apk` | `com.tencent.qqmusic` | `V5.0-qq` | `3000212` | `QQ音乐` | 针对**ColorOS系统锁屏歌词**优化 |
 
-- 两个安装包使用同一签名证书（证书 SHA1：`CD:AE:98:3B:A2:F9:41:5B:D5:16:E0:14:29:21:D0:2C:72:CD:A0:8D`，纯 v3 签名），V4.5 的 `versionCode` 均为 `3000212`，可在同签名下平级覆盖更新且不丢失数据（早期 V4.2.1 / V4.2.2 的 `versionCode` 为 `3000206`）。
-- 独立版的文件级差异：Manifest 包名、自定义 Provider `authorities` 改为 `com.melodymusic`、`versionName` 改为 `V4.5`、`android:label="Melody Music"`、界面与 smali 中硬编码版本串同步为 `V4.5`。独立版基于同名版构建树临时叠加生成，构建后自动恢复同名版树。
-- V4.5 安装包 SHA256：
-  - 独立版 `MelodyMusicV4.5-coexist.apk`：`62e78222b71eda14d0088290883d91baaab0af0e12c33f67571ee0d4aad3604d`
-  - 同名版 `MelodyMusicV4.5-qq.apk`：`1f8c2871ddd540a78868c1f011e38615705f02294efb7163e39e8c85af3fb104`
+- 两个安装包使用同一签名证书（证书 SHA1：`CD:AE:98:3B:A2:F9:41:5B:D5:16:E0:14:29:21:D0:2C:72:CD:A0:8D`，纯 v3 签名），V5.0 的 `versionCode` 均为 `3000212`，可在同签名下平级覆盖更新且不丢失数据（早期 V4.2.1 / V4.2.2 的 `versionCode` 为 `3000206`）。
+- 独立版的文件级差异：Manifest 包名、自定义 Provider `authorities` 改为 `com.melodymusic`、`versionName` 改为 `V5.0`、`android:label="Melody Music"`、界面与 smali 中硬编码版本串同步为 `V5.0`。独立版基于同名版构建树临时叠加生成，构建后自动恢复同名版树。
+- V5.0 安装包 SHA256：
+  - 独立版 `MelodyMusicV5.0-coexist.apk`：`7d4d6f76eb0ca5beaf93782bd99a3540923d8bbde2b9a1aff223584ebad323b5`
+  - 同名版 `MelodyMusicV5.0-qq.apk`：`5d232c1aa3c29e0a40099f3d14f0163bd6021c6a699208fc706beeb336f681ea`
 
 ## 应用内检查更新（GitHub Releases 驱动）
 
 应用内「关于 MelodyMusic」卡片右侧的 **「检查更新」** 胶囊按钮由 `GhUpdater.java` + `CheckUpdateUi.java` + `UpdateDownloader.java` 实现：
 
 - 默认 GitHub 账号：`OWNER = "iley127425658"`，本仓库为 `iley127425658/melodymusic`（自动发现逻辑对名为 `melodymusic` 的公开仓库优先级最高，也兼容 `OWNER + "/MelodyMusic"` 直接候选）。
-- 通过公开 GitHub REST API 拉取 Releases 列表，忽略 `draft` / `prerelease`，按数值段比较 `versionName`（如 `4.2.0 > 4.1.0`）；按当前包名自动匹配附件：同名版选 `-qq.apk`，独立版选 `-coexist.apk`。
-- 通过内置应用下载器 `UpdateDownloader` 下载：远端 `update_mirrors.json` 镜像列表与直连测速选源、4 路 HTTP Range 分块并行与断点续传、SHA-256 与文件大小校验、前台通知栏进度（完成后通知点击拉起安装）、设置页下载进度卡片；失败或超时支持一键「用浏览器打开发布页」兜底，缺少「安装未知应用」权限时跳转系统设置引导，安装通过内置 `UpdateFileProvider` 授权临时读取 APK。
+- 通过公开 GitHub REST API 拉取 Releases 列表，忽略 `draft` / `prerelease`，按数值段比较 `versionName`（如 `5.0 > 4.5`）；直接请求失败或遇到 API 频率限制（HTTP 403/429）时自动改走 `https://gh-proxy.com/` 备用通道重试；按当前包名自动匹配附件：同名版选 `-qq.apk`，独立版选 `-coexist.apk`。
+- 通过内置应用下载器 `UpdateDownloader` 下载：优先走 `raw.githubusercontent.com` 的 `downloads` 分支高速直链（实测国内速率约为 GitHub Release 直连的 3–4 倍），同时保留 GitHub Release 直链与 `gh-proxy.com` 镜像作为兜底并并发测速排序、4 路 HTTP Range 分块并行与断点续传、SHA-256 与文件大小校验、前台通知栏进度（完成后通知点击拉起安装）、设置页下载进度卡片；失败或超时支持一键「用浏览器打开发布页」兜底，缺少「安装未知应用」权限时跳转系统设置引导，安装通过内置 `UpdateFileProvider` 授权临时读取 APK。
 - 原生 `f53` 更新检查接口桥接到 GitHub 结果（远端较新时返回 `localVc + 1` 的合成 code 通过原生比较，真机包 `versionCode` 始终不变）。
-- **发布新版时的约定**：新建一个非草稿、非预发布的 Release，Tag 写目标版本号（例如 `V4.5`），同时上传同名版附件 `MelodyMusicV4.5-qq.apk` 与独立版附件 `MelodyMusicV4.5-coexist.apk`（后缀供两端各自稳定选包）。
+- **发布新版时的约定**：新建一个非草稿、非预发布的 Release，Tag 写目标版本号（例如 `V5.0`），同时上传同名版附件 `MelodyMusicV5.0-qq.apk` 与独立版附件 `MelodyMusicV5.0-coexist.apk`（后缀供两端各自稳定选包），并把两个 APK 同步推送到 `downloads` 分支，供应用内更新与官网高速直链下载使用。
 
-## 本版本（V4.5）近期改动摘要
+## 本版本（V5.0）近期改动摘要
 
-- 异常流量消耗修复：修正封面预热的流量保护判断反向（移动网络原先仍在后台批量预热封面），并将单次预热上限从 160 张降至 16 张；仅在 Wi-Fi / 非计费网络预热。
-- 封面原始数据磁盘缓存：新增 `ArtDiskCache`（64MB 上限，单张 4MB 上限），封面原图下载后落盘到缓存目录 `art2`，滚动列表与重启应用不再重复下载同一封面。
-- 混音流量控制：`MixFix` 不再强制默认开启混音过渡，V4.5 首次启动时执行一次性重置为关闭；`pv` 在移动网络下跳过远程头预解码。
-- 酷狗换源缓存复用：`KugouHeal` 清理试听 / 负缓存与磁盘片段的间隔从 20 秒放宽到 24 小时，重播同一首不再反复清缓存、重复下载。
-- 流头探测保护：`StreamHeadProbe` 仅在 Wi-Fi / 非计费网络探测，移动网络下跳过约 256KB 的音频头探测流量。
-- 版本与升级：版本名升级为 `V4.5` / `V4.5-qq`，`versionCode` 保持 `3000212`，同签名覆盖安装不丢数据。
+- 应用内检查更新容错：GitHub REST API 请求失败、超时或触发频率限制（HTTP 403/429）时自动切换 `gh-proxy.com` 备用通道重试，不再出现「检查更新没反应 / 更新不出来」。
+- 下载线路提速：应用内更新与官网下载均优先使用 `raw.githubusercontent.com` 的 `downloads` 分支直链（实测国内约 377 KB/s，对比 GitHub Release 直连约 100 KB/s），并保留 Release 直链与可用镜像兜底；移除已失效的 ghfast.top / ghproxy.net / mirror.ghproxy.com 镜像配置，避免测速等待与连接失败。
+- 人声伴奏分离修复：修正总开关开启但强度处于 0.5 中性值导致完全不处理音频的问题（首次启动一次性迁移到有效强度）；并在 `nn5` 音频旁路分支补上人声分离处理调用，使绕行音效路径的曲目也能正常分离。
+- 播放稳定性修复：修正 V4.8 分离处理使用 `ByteBuffer.duplicate()` 导致下游缓冲区位置未消费、每首歌一播就切歌的问题，改为原地处理并保留 position/limit；同时修复 V4.6 启动迁移寄存器错误导致的启动页卡死。
+- 伴听氛围声默认关闭：`AmbientSynth` 增加一次性迁移，老用户升级后默认关闭伴听氛围声（跟随播放偏好保留，需要时可在播放页菜单手动开启）。
+- 版本与升级：版本名升级为 `V5.0` / `V5.0-qq`，`versionCode` 保持 `3000212`，同签名覆盖安装不丢数据。
 
 ## 历史版本（V4.4）改动摘要
 
