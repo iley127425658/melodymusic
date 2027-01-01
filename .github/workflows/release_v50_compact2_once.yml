@@ -1,0 +1,108 @@
+name: release-v50-compact2-once
+on:
+  push:
+    paths:
+      - .github/workflows/release_v50_compact2_once.yml
+permissions:
+  contents: write
+concurrency:
+  group: release-v50-compact2-once
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: iley127425658/melodymusic
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download and verify payload
+        env:
+          URL_PAYLOAD: https://aka.doubaocdn.com/s/YN8cSSzDYj
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/v50
+          curl -fL --retry 8 --retry-delay 5 --retry-all-errors --connect-timeout 25 --max-time 900 -o /tmp/v50/payload.zip "$URL_PAYLOAD"
+          test "$(sha256sum /tmp/v50/payload.zip | awk '{print $1}')" = "1a503497b95ef837567029b7d9a965f65b1642573f9f8ef1fd57c840c64094b6"
+          cd /tmp/v50
+          unzip -o -q payload.zip
+          test "$(stat -c%s /tmp/v50/MelodyMusicV5.0-qq.apk)" = "19227539"
+          test "$(stat -c%s /tmp/v50/MelodyMusicV5.0-coexist.apk)" = "19227539"
+          test "$(sha256sum /tmp/v50/MelodyMusicV5.0-qq.apk | awk '{print $1}')" = "90ce9b1361b96b1b08a931c316127aa71591654a15626a91ab9b46a9b0af93e7"
+          test "$(sha256sum /tmp/v50/MelodyMusicV5.0-coexist.apk | awk '{print $1}')" = "c380a5525b5a06689d4a961ec5134b82e9e8fccdeccf443ac73b0558826a6699"
+          grep -q "cdn.jsdelivr.net/gh/iley127425658/melodymusic@downloads-v50/MelodyMusicV5.0-qq.apk" /tmp/v50/index.html
+          grep -q "cdn.jsdelivr.net/gh/iley127425658/melodymusic@downloads-v50/" /tmp/v50/README.md
+          test "$(grep -c "@downloads/" /tmp/v50/index.html || true)" = "0"
+          grep -q "18.34 MiB" /tmp/v50/index.html
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Update main README and mirrors
+        run: |
+          set -euo pipefail
+          cp /tmp/v50/README.md README.md
+          cp /tmp/v50/update_mirrors.json update_mirrors.json
+          git add README.md update_mirrors.json
+          git diff --cached --quiet || git commit -m "chore: release compact V5.0 (downloads-v50 jsDelivr) README and mirrors"
+          git push origin main
+      - name: Publish downloads and downloads-v50 branches
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/v50/dl
+          mkdir -p /tmp/v50/dl
+          cp /tmp/v50/MelodyMusicV5.0-qq.apk /tmp/v50/MelodyMusicV5.0-coexist.apk /tmp/v50/dl/
+          cd /tmp/v50/dl
+          git init -q
+          git checkout -q -b downloads-v50
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "V5.0 compact APK downloads (jsDelivr downloads-v50 <20MB)"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git push -f origin downloads-v50
+          git push -f origin downloads-v50:downloads
+      - name: Purge jsDelivr cache
+        run: |
+          set -euo pipefail
+          for ref in downloads-v50 downloads; do
+            for f in MelodyMusicV5.0-qq.apk MelodyMusicV5.0-coexist.apk; do
+              curl -sS --max-time 30 "https://purge.jsdelivr.net/gh/iley127425658/melodymusic@${ref}/${f}" || true
+              echo
+            done
+          done
+          sleep 5
+      - name: Create or update GitHub Release V5.0
+        run: |
+          set -euo pipefail
+          if gh release view V5.0 --repo "$REPO" >/dev/null 2>&1; then
+            gh release edit V5.0 --repo "$REPO" --title "MelodyMusic V5.0" --notes-file /tmp/v50/release_body.md
+          else
+            gh release create V5.0 --repo "$REPO" --target main --title "MelodyMusic V5.0" --notes-file /tmp/v50/release_body.md
+          fi
+          gh release upload V5.0 /tmp/v50/MelodyMusicV5.0-qq.apk /tmp/v50/MelodyMusicV5.0-coexist.apk --repo "$REPO" --clobber
+      - name: Deploy website to gh-pages
+        run: |
+          set -euo pipefail
+          git fetch origin gh-pages
+          rm -rf /tmp/v50/ghpages
+          git worktree add --detach /tmp/v50/ghpages origin/gh-pages
+          cp /tmp/v50/index.html /tmp/v50/ghpages/index.html
+          cd /tmp/v50/ghpages
+          git add index.html
+          git diff --cached --quiet || git commit -m "deploy compact MelodyMusic V5.0 website index.html (downloads-v50 jsDelivr)"
+          git push origin HEAD:gh-pages
+      - name: Cleanup temporary workflow
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          git pull --rebase origin main
+          git rm .github/workflows/release_v50_compact2_once.yml
+          git commit -m "chore: cleanup compact2 V5.0 release workflow"
+          git push origin main
