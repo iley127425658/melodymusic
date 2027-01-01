@@ -320,7 +320,8 @@ public final class SearchFx {
 
     public static boolean showCategoryChips(boolean orig) {
         try {
-            return orig && !isLyricModeState();
+            // Keep native category tabs visible even when the lyrics category is selected.
+            return orig;
         } catch (Throwable t) {
             return orig;
         }
@@ -865,6 +866,7 @@ public final class SearchFx {
         try {
             if (model != null) sModelRef = new WeakReference<Object>(model);
             if (query != null) sCurrentQuery = query;
+            if (lyricMode != sLyricMode) setLyricModeNow(lyricMode);
             if (firstPage) {
                 sBatchGen++;
                 sBatchHasRenderedRows = false;
@@ -1851,6 +1853,7 @@ public final class SearchFx {
     private static RenderEffect sBlurChain = null;
     private static float sBlurLastR = -1f;
     private static float sBlurLastTop = -1f;
+    private static float sBlurLastBottom = -1f;
     private static float sBlurLastW = -1f;
     private static float sBlurLastH = -1f;
 
@@ -1866,22 +1869,19 @@ public final class SearchFx {
         "    return content.eval(clamp(c + float2(dx, 0.0), float2(0.5), uSize - 0.5));\n" +
         "}\n" +
         "half4 main(float2 c) {\n" +
-        "    float3 flat = float3(243.0 / 255.0, 243.0 / 255.0, 247.0 / 255.0);\n" +
-        "    if (c.y >= uBottom) return half4(flat, 1.0);\n" +
+        "    if (c.y >= uBottom) return half4(243.0 / 255.0, 243.0 / 255.0, 247.0 / 255.0, 1.0);\n" +
         "    float2 cc = clamp(c, float2(0.5), uSize - 0.5);\n" +
         "    float t = smoothstep(uTop, uTop + uFeather, c.y);\n" +
-        "    float4 outv = float4(content.eval(cc));\n" +
-        "    if (t > 0.001) {\n" +
-        "        float st = uStep;\n" +
-        "        float4 b = float4(tap(c, 0.0)) * 0.2042\n" +
-        "            + float4(tap(c, st) + tap(c, -st)) * 0.1802\n" +
-        "            + float4(tap(c, st * 2.0) + tap(c, -st * 2.0)) * 0.1238\n" +
-        "            + float4(tap(c, st * 3.0) + tap(c, -st * 3.0)) * 0.0663\n" +
-        "            + float4(tap(c, st * 4.0) + tap(c, -st * 4.0)) * 0.0276;\n" +
-        "        outv = mix(outv, b, t);\n" +
-        "    }\n" +
+        "    if (t <= 0.001) return content.eval(cc);\n" +
+        "    float st = uStep;\n" +
+        "    float4 b = float4(tap(c, 0.0)) * 0.2042\n" +
+        "        + float4(tap(c, st) + tap(c, -st)) * 0.1802\n" +
+        "        + float4(tap(c, st * 2.0) + tap(c, -st * 2.0)) * 0.1238\n" +
+        "        + float4(tap(c, st * 3.0) + tap(c, -st * 3.0)) * 0.0663\n" +
+        "        + float4(tap(c, st * 4.0) + tap(c, -st * 4.0)) * 0.0276;\n" +
+        "    float4 outv = mix(float4(content.eval(cc)), b, t);\n" +
         "    float t2 = smoothstep(uBottom - uFade, uBottom, c.y);\n" +
-        "    outv = mix(outv, float4(flat, 1.0), t2);\n" +
+        "    outv = mix(outv, float4(243.0 / 255.0, 243.0 / 255.0, 247.0 / 255.0, 1.0), t2);\n" +
         "    return half4(outv);\n" +
         "}\n";
 
@@ -1897,22 +1897,19 @@ public final class SearchFx {
         "    return content.eval(clamp(c + float2(0.0, dy), float2(0.5), uSize - 0.5));\n" +
         "}\n" +
         "half4 main(float2 c) {\n" +
-        "    float3 flat = float3(243.0 / 255.0, 243.0 / 255.0, 247.0 / 255.0);\n" +
-        "    if (c.y >= uBottom) return half4(flat, 1.0);\n" +
+        "    if (c.y >= uBottom) return half4(243.0 / 255.0, 243.0 / 255.0, 247.0 / 255.0, 1.0);\n" +
         "    float2 cc = clamp(c, float2(0.5), uSize - 0.5);\n" +
         "    float t = smoothstep(uTop, uTop + uFeather, c.y);\n" +
-        "    float4 outv = float4(content.eval(cc));\n" +
-        "    if (t > 0.001) {\n" +
-        "        float st = uStep;\n" +
-        "        float4 b = float4(tap(c, 0.0)) * 0.2042\n" +
-        "            + float4(tap(c, st) + tap(c, -st)) * 0.1802\n" +
-        "            + float4(tap(c, st * 2.0) + tap(c, -st * 2.0)) * 0.1238\n" +
-        "            + float4(tap(c, st * 3.0) + tap(c, -st * 3.0)) * 0.0663\n" +
-        "            + float4(tap(c, st * 4.0) + tap(c, -st * 4.0)) * 0.0276;\n" +
-        "        outv = mix(outv, b, t);\n" +
-        "    }\n" +
+        "    if (t <= 0.001) return content.eval(cc);\n" +
+        "    float st = uStep;\n" +
+        "    float4 b = float4(tap(c, 0.0)) * 0.2042\n" +
+        "        + float4(tap(c, st) + tap(c, -st)) * 0.1802\n" +
+        "        + float4(tap(c, st * 2.0) + tap(c, -st * 2.0)) * 0.1238\n" +
+        "        + float4(tap(c, st * 3.0) + tap(c, -st * 3.0)) * 0.0663\n" +
+        "        + float4(tap(c, st * 4.0) + tap(c, -st * 4.0)) * 0.0276;\n" +
+        "    float4 outv = mix(float4(content.eval(cc)), b, t);\n" +
         "    float t2 = smoothstep(uBottom - uFade, uBottom, c.y);\n" +
-        "    outv = mix(outv, float4(flat, 1.0), t2);\n" +
+        "    outv = mix(outv, float4(243.0 / 255.0, 243.0 / 255.0, 247.0 / 255.0, 1.0), t2);\n" +
         "    return half4(outv);\n" +
         "}\n";
 
@@ -1921,15 +1918,17 @@ public final class SearchFx {
         try {
             if (radiusPx < 0.01f) return null;
             if (Build.VERSION.SDK_INT < 33) {
-                return RenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP);
+                return null;
             }
             android.util.DisplayMetrics dm = android.content.res.Resources.getSystem().getDisplayMetrics();
             float w = dm.widthPixels;
             float h = dm.heightPixels;
-            if (w < 1f || h < 1f) return RenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP);
+            if (w < 1f || h < 1f) return null;
             float top = Math.round(h * 0.6f);
             float sizeW = w;
             float sizeH = h;
+            float density = dm.density > 0f ? dm.density : 3f;
+            float navBottom = 0f;
             try {
                 Context ctx = sLastCtxRef != null ? sLastCtxRef.get() : null;
                 if (ctx != null && Build.VERSION.SDK_INT >= 30) {
@@ -1938,21 +1937,31 @@ public final class SearchFx {
                         Rect rb = wm.getMaximumWindowMetrics().getBounds();
                         if (rb.width() > sizeW) sizeW = rb.width();
                         if (rb.height() > sizeH) sizeH = rb.height();
+                        WindowInsets wi = wm.getCurrentWindowMetrics().getWindowInsets();
+                        if (wi != null) {
+                            navBottom = wi.getInsets(WindowInsets.Type.navigationBars()).bottom;
+                        }
                     }
                 }
             } catch (Throwable ignored) {}
+            if (navBottom <= 0f) {
+                navBottom = Math.round(48f * density);
+            }
+            float bottom = sizeH - navBottom - 28f * density;
+            if (bottom <= top + 160f) bottom = Math.min(sizeH, top + 160f);
+            if (bottom > sizeH) bottom = sizeH;
+            float fade = Math.max(36f, Math.min(bottom - top, bottom * 0.045f));
             float rr = Math.round(radiusPx * 2f) / 2f;
             if (sBlurChain != null && sBlurSh != null
                     && Math.abs(rr - sBlurLastR) < 0.01f
                     && Math.abs(top - sBlurLastTop) < 0.01f
+                    && Math.abs(bottom - sBlurLastBottom) < 0.5f
                     && Math.abs(sizeW - sBlurLastW) < 0.5f
                     && Math.abs(sizeH - sBlurLastH) < 0.5f) {
                 return sBlurChain;
             }
             float step = Math.max(1f, rr / 6f);
             float feather = Math.max(14f, rr * 0.5f);
-            float bottom = top * 3.02f;
-            float fade = Math.max(36f, top * 0.14f);
             if (sBlurSh == null) {
                 sBlurSh = new RuntimeShader[4];
                 sBlurSh[0] = new RuntimeShader(BLUR_H_SRC);
@@ -1975,16 +1984,13 @@ public final class SearchFx {
             sBlurChain = RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(sBlurSh[3], "content"), e2);
             sBlurLastR = rr;
             sBlurLastTop = top;
+            sBlurLastBottom = bottom;
             sBlurLastW = sizeW;
             sBlurLastH = sizeH;
             return sBlurChain;
         } catch (Throwable t) {
             logErr("searchBackdropBlur", t);
-            try {
-                return RenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP);
-            } catch (Throwable t2) {
-                return null;
-            }
+            return null;
         }
     }
 
@@ -2799,6 +2805,8 @@ public final class SearchFx {
 
     // anchorDp: x offset (dp) of the right-side clear icon; toggle is drawn 36dp to its left.
     public static void emitLyricToggleAt(final Object composerObj, final float anchorDp) {
+        // Lyrics search now lives in the native category tab row; keep the in-pill icon disabled.
+        if (true) return;
         try {
             if (composerObj == null) return;
             refreshThemeColors(composerObj);
