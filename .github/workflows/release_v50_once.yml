@@ -5,9 +5,13 @@ on:
       - .github/workflows/release_v50_once.yml
 permissions:
   contents: write
+concurrency:
+  group: release-v50
+  cancel-in-progress: true
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: iley127425658/melodymusic
@@ -21,7 +25,9 @@ jobs:
       - name: Download and verify payload
         env:
           URL_QQ: https://aka.doubaocdn.com/s/WuqmAjfH6y
+          URL_QQ2: https://aka.doubaocdn.com/s/uGX6yri180
           URL_COEXIST: https://aka.doubaocdn.com/s/eUSXPerAYD
+          URL_COEXIST2: https://aka.doubaocdn.com/s/Eaq0nUYzOU
           URL_README: https://aka.doubaocdn.com/s/PBBE9PB4IV
           URL_BODY: https://aka.doubaocdn.com/s/2WzRB9ZUUU
           URL_MIRRORS: https://aka.doubaocdn.com/s/yk2UtTtDNa
@@ -29,12 +35,29 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/v50
-          curl -fL --retry 6 --retry-delay 3 --retry-all-errors -o /tmp/v50/MelodyMusicV5.0-qq.apk "$URL_QQ"
-          curl -fL --retry 6 --retry-delay 3 --retry-all-errors -o /tmp/v50/MelodyMusicV5.0-coexist.apk "$URL_COEXIST"
-          curl -fL --retry 6 --retry-delay 3 --retry-all-errors -o /tmp/v50/README.md "$URL_README"
-          curl -fL --retry 6 --retry-delay 3 --retry-all-errors -o /tmp/v50/release_body.md "$URL_BODY"
-          curl -fL --retry 6 --retry-delay 3 --retry-all-errors -o /tmp/v50/update_mirrors.json "$URL_MIRRORS"
-          curl -fL --retry 6 --retry-delay 3 --retry-all-errors -o /tmp/v50/index.html "$URL_INDEX"
+          fetch() {
+            local out="$1"
+            shift
+            local attempt url
+            for attempt in 1 2 3 4; do
+              for url in "$@"; do
+                echo "attempt ${attempt}: ${url}"
+                if curl -fL --connect-timeout 15 --max-time 240 --speed-limit 15000 --speed-time 20 -o "${out}.part" "$url"; then
+                  mv "${out}.part" "$out"
+                  return 0
+                fi
+                rm -f "${out}.part"
+                sleep 2
+              done
+            done
+            return 1
+          }
+          fetch /tmp/v50/MelodyMusicV5.0-qq.apk "$URL_QQ" "$URL_QQ2"
+          fetch /tmp/v50/MelodyMusicV5.0-coexist.apk "$URL_COEXIST" "$URL_COEXIST2"
+          fetch /tmp/v50/README.md "$URL_README"
+          fetch /tmp/v50/release_body.md "$URL_BODY"
+          fetch /tmp/v50/update_mirrors.json "$URL_MIRRORS"
+          fetch /tmp/v50/index.html "$URL_INDEX"
           test "$(stat -c%s /tmp/v50/MelodyMusicV5.0-qq.apk)" = "35984275"
           test "$(stat -c%s /tmp/v50/MelodyMusicV5.0-coexist.apk)" = "35984275"
           test "$(sha256sum /tmp/v50/MelodyMusicV5.0-qq.apk | awk '{print $1}')" = "5d232c1aa3c29e0a40099f3d14f0163bd6021c6a699208fc706beeb336f681ea"
