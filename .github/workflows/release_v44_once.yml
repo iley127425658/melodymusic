@@ -1,0 +1,31 @@
+name: Release V4.4 Once
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/release_v44_once.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: "${{ !startsWith(github.event.head_commit.message, 'chore') && !contains(github.event.head_commit.message, 'deploy') }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Download payload and verify sha256
+        run: |
+          set -e
+          curl -4 -fsSL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 3 -o payload.zip "https://aka.doubaocdn.com/s/4Uzh4VX7lv"
+          echo "d9e43c7f9b7a18c06f46eb9ad7d00f2689a3cddfdeebb200327c7f8be451e1a7  payload.zip" | sha256sum -c -
+          unzip -q payload.zip -d payload
+          find payload -maxdepth 3 -type f | sort
+      - name: Apply release, README and website
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          python3 payload/apply_once.py
