@@ -1,0 +1,33 @@
+name: Release V4.5 Once
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/release_v45_once.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: "${{ !startsWith(github.event.head_commit.message, 'chore: cleanup V4.5 release workflow') && !startsWith(github.event.head_commit.message, 'chore: release MelodyMusic V4.5 README') && !contains(github.event.head_commit.message, 'deploy MelodyMusic V4.5 website') }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Prepare V4.5 payload
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/v45_payload
+          mkdir -p /tmp/v45_payload
+          cd /tmp/v45_payload
+          curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 300 -o payload.zip "https://aka.doubaocdn.com/s/Vnd8VSS1O2"
+          echo "546ae060f8b7485e3e9acd1e3c522c481ebfd4eef7a770b93c96126edd8fd1f2  payload.zip" | sha256sum -c -
+          unzip -q payload.zip -d .
+          rm -f payload.zip
+          ls -la /tmp/v45_payload
+      - name: Run V4.5 release orchestrator script
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 /tmp/v45_payload/apply_once.py
