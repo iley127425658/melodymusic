@@ -68,7 +68,7 @@ public final class KugouHeal {
                 }
             } catch (Throwable ignored) {}
 
-            // 3) Compute exact cacheKey via PlaybackService.P(uri) -> fa5.d, then clear stale trial flags & disk clip.
+            // 3) Compute exact cacheKey via PlaybackService.P(uri) -> fa5.d, then clear stale trial flags & disk clip at most once per 24h per key (V4.5 traffic fix).
             Method mP = svc.getClass().getMethod("P", Uri.class);
             Object fa5 = mP.invoke(svc, uri);
             if (fa5 != null) {
@@ -77,7 +77,7 @@ public final class KugouHeal {
                 if (key != null && key.length() > 0) {
                     Long last = sClearedKeys.get(key);
                     long now = System.currentTimeMillis();
-                    if (last == null || now - last.longValue() > 20000L) {
+                    if (last == null || now - last.longValue() > 86400000L) {
                         if (sClearedKeys.size() > 256) sClearedKeys.clear();
                         sClearedKeys.put(key, Long.valueOf(now));
                         // Evict possibly cached 30s clip BEFORE clearing trial flags (same qf6 cache used by PS.m).

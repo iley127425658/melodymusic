@@ -30,7 +30,7 @@ public final class SmartDiag {
             if (ctx == null) return;
             Class<?> c95 = Class.forName("s95", true, SmartDiag.class.getClassLoader());
             Method mA = c95.getMethod("a", Context.class, String.class, String.class);
-            mA.invoke(null, ctx, "smart-switch-failed", "auto-dump V4.3.18");
+            mA.invoke(null, ctx, "smart-switch-failed", "auto-dump V4.5");
             Log.i("AuraPlaybackDiag", "SmartDiag dumped to last_playback_stall.txt");
             final Context fctx = ctx;
             try {

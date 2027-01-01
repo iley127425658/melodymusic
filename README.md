@@ -24,20 +24,20 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 
 完整的逐项归属、作者与许可证对照见 [`NOTICE.md`](NOTICE.md)。
 
-## 下载与版本（V4.4）
+## 下载与版本（V4.5）
 
-前往仓库右侧 **发布**（标签 `V4.4`）下载（官网：https://iley127425658.github.io/melodymusic/）。Releases 同步保留 `V4.2.1`、`V4.2.2`、`V4.3.1`、`V4.3.2`、`V4.3.5` 与 `V4.4` 各版本双包：
+前往仓库右侧 **发布**（标签 `V4.5`）下载（官网：https://iley127425658.github.io/melodymusic/）。Releases 同步保留 `V4.2.1`、`V4.2.2`、`V4.3.1`、`V4.3.2`、`V4.3.5`、`V4.4` 与 `V4.5` 各版本双包：
 
 | 版本 | 安装包文件名（Release 附件） | 包名 (`applicationId`) | `versionName` | `versionCode` | 应用名（桌面图标） | 用途 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 独立版 | `MelodyMusicV4.4-coexist.apk` | `com.melodymusic` | `V4.4` | `3000212` | `Melody Music` | 独立包名与图标，可与官方App同时安装，数据目录相互独立 |
-| 同名版 | `MelodyMusicV4.4-qq.apk` | `com.tencent.qqmusic` | `V4.4-qq` | `3000212` | `QQ音乐` | 针对**ColorOS系统锁屏歌词**优化 |
+| 独立版 | `MelodyMusicV4.5-coexist.apk` | `com.melodymusic` | `V4.5` | `3000212` | `Melody Music` | 独立包名与图标，可与官方App同时安装，数据目录相互独立 |
+| 同名版 | `MelodyMusicV4.5-qq.apk` | `com.tencent.qqmusic` | `V4.5-qq` | `3000212` | `QQ音乐` | 针对**ColorOS系统锁屏歌词**优化 |
 
-- 两个安装包使用同一签名证书（证书 SHA1：`CD:AE:98:3B:A2:F9:41:5B:D5:16:E0:14:29:21:D0:2C:72:CD:A0:8D`，纯 v3 签名），V4.4 的 `versionCode` 均为 `3000212`，可在同签名下平级覆盖更新且不丢失数据（早期 V4.2.1 / V4.2.2 的 `versionCode` 为 `3000206`）。
-- 独立版的文件级差异：Manifest 包名、自定义 Provider `authorities` 改为 `com.melodymusic`、`versionName` 改为 `V4.4`、`android:label="Melody Music"`、界面与 smali 中硬编码版本串同步为 `V4.4`。独立版基于同名版构建树临时叠加生成，构建后自动恢复同名版树。
-- V4.4 安装包 SHA256：
-  - 独立版 `MelodyMusicV4.4-coexist.apk`：`9e5a58a55284945caaad4b5defdc520364fd72f8e0aca06efcaecb2621c0bf05`
-  - 同名版 `MelodyMusicV4.4-qq.apk`：`60fc3953ba8e8d2dd737cb5f2ca1c8fa735e5700b3c602dbb1cdb8f8a81035db`
+- 两个安装包使用同一签名证书（证书 SHA1：`CD:AE:98:3B:A2:F9:41:5B:D5:16:E0:14:29:21:D0:2C:72:CD:A0:8D`，纯 v3 签名），V4.5 的 `versionCode` 均为 `3000212`，可在同签名下平级覆盖更新且不丢失数据（早期 V4.2.1 / V4.2.2 的 `versionCode` 为 `3000206`）。
+- 独立版的文件级差异：Manifest 包名、自定义 Provider `authorities` 改为 `com.melodymusic`、`versionName` 改为 `V4.5`、`android:label="Melody Music"`、界面与 smali 中硬编码版本串同步为 `V4.5`。独立版基于同名版构建树临时叠加生成，构建后自动恢复同名版树。
+- V4.5 安装包 SHA256：
+  - 独立版 `MelodyMusicV4.5-coexist.apk`：`62e78222b71eda14d0088290883d91baaab0af0e12c33f67571ee0d4aad3604d`
+  - 同名版 `MelodyMusicV4.5-qq.apk`：`1f8c2871ddd540a78868c1f011e38615705f02294efb7163e39e8c85af3fb104`
 
 ## 应用内检查更新（GitHub Releases 驱动）
 
@@ -47,9 +47,18 @@ MelodyMusic 是一款「本地与云端一体化高解析度音乐播放器」�
 - 通过公开 GitHub REST API 拉取 Releases 列表，忽略 `draft` / `prerelease`，按数值段比较 `versionName`（如 `4.2.0 > 4.1.0`）；按当前包名自动匹配附件：同名版选 `-qq.apk`，独立版选 `-coexist.apk`。
 - 通过内置应用下载器 `UpdateDownloader` 下载：远端 `update_mirrors.json` 镜像列表与直连测速选源、4 路 HTTP Range 分块并行与断点续传、SHA-256 与文件大小校验、前台通知栏进度（完成后通知点击拉起安装）、设置页下载进度卡片；失败或超时支持一键「用浏览器打开发布页」兜底，缺少「安装未知应用」权限时跳转系统设置引导，安装通过内置 `UpdateFileProvider` 授权临时读取 APK。
 - 原生 `f53` 更新检查接口桥接到 GitHub 结果（远端较新时返回 `localVc + 1` 的合成 code 通过原生比较，真机包 `versionCode` 始终不变）。
-- **发布新版时的约定**：新建一个非草稿、非预发布的 Release，Tag 写目标版本号（例如 `V4.4`），同时上传同名版附件 `MelodyMusicV4.4-qq.apk` 与独立版附件 `MelodyMusicV4.4-coexist.apk`（后缀供两端各自稳定选包）。
+- **发布新版时的约定**：新建一个非草稿、非预发布的 Release，Tag 写目标版本号（例如 `V4.5`），同时上传同名版附件 `MelodyMusicV4.5-qq.apk` 与独立版附件 `MelodyMusicV4.5-coexist.apk`（后缀供两端各自稳定选包）。
 
-## 本版本（V4.4）近期改动摘要
+## 本版本（V4.5）近期改动摘要
+
+- 异常流量消耗修复：修正封面预热的流量保护判断反向（移动网络原先仍在后台批量预热封面），并将单次预热上限从 160 张降至 16 张；仅在 Wi-Fi / 非计费网络预热。
+- 封面原始数据磁盘缓存：新增 `ArtDiskCache`（64MB 上限，单张 4MB 上限），封面原图下载后落盘到缓存目录 `art2`，滚动列表与重启应用不再重复下载同一封面。
+- 混音流量控制：`MixFix` 不再强制默认开启混音过渡，V4.5 首次启动时执行一次性重置为关闭；`pv` 在移动网络下跳过远程头预解码。
+- 酷狗换源缓存复用：`KugouHeal` 清理试听 / 负缓存与磁盘片段的间隔从 20 秒放宽到 24 小时，重播同一首不再反复清缓存、重复下载。
+- 流头探测保护：`StreamHeadProbe` 仅在 Wi-Fi / 非计费网络探测，移动网络下跳过约 256KB 的音频头探测流量。
+- 版本与升级：版本名升级为 `V4.5` / `V4.5-qq`，`versionCode` 保持 `3000212`，同签名覆盖安装不丢数据。
+
+## 历史版本（V4.4）改动摘要
 
 - 智能换源修复：修复智能换源打分阶段原曲引用在协程恢复路径被重置为空、导致候选全部被判无效的问题；修复后 QQ 音乐受限或收藏曲目可自动换源至酷狗 / 网易云音乐正常播放。
 - 智能换源匹配与容错：搜索匹配结果剥离 HTML 高亮标签并提高精确标题权重，放宽歌手与时长筛选边界；智能换源搜索超时调整为 6s / 6s / 8s，新增换源评分诊断日志与外部诊断文件自动导出。

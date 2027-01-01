@@ -112,6 +112,9 @@ public final class CoverOverlay {
     }
 
     private static Bitmap loadBitmap(String urlStr, int reqPx) {
+        // V4.5: reuse persisted original cover bytes before hitting the network again.
+        Bitmap diskHit = ArtDiskCache.load(urlStr, reqPx);
+        if (diskHit != null) return diskHit;
         HttpURLConnection conn = null;
         InputStream in = null;
         try {
@@ -131,6 +134,7 @@ public final class CoverOverlay {
                 if (total > 8 * 1024 * 1024) return null;
             }
             byte[] data = bos.toByteArray();
+            ArtDiskCache.save(urlStr, data);
             BitmapFactory.Options bounds = new BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(data, 0, data.length, bounds);
